@@ -1054,7 +1054,8 @@ function calcHtml(mid){
     ${(d.g||[]).length?`<div class="payh">الأحداث (${d.g.length})</div>`+(d.g||[]).slice().reverse().map(evRow).join(''):'<div class="none">اضغط + عند كل هدف</div>'}
     <div class="payh" style="margin-top:12px">🧤 الحراس بالمباراة</div>
     <div>${parts.map(u=>`<button class="pc ${gkSet.has(u)?'on':''}" data-gkt="${esc(u)}">${esc(nameOf(u))}</button>`).join('')}</div>
-    <div class="hint">اضغط اللاعب عشان تحدده حارس بهذي المباراة (تقدر تحدد أكثر من واحد للتناوب). بونص الحارس (+${W.gkb} على كل هدف وأسيست له) والشباك النظيف ينحسبون له تلقائيًا.</div>
+    <div class="hint">اضغط اللاعب عشان تحدده حارس بهذي المباراة (تقدر تحدد أكثر من واحد للتناوب). الشباك النظيف ينحسب له تلقائيًا، وبونص الحارس (+${W.gkb} على كل هدف وأسيست) يتفعل من خانة «هل لعب المباراة كاملة كحارس؟» تحتها.</div>
+    ${gks.some(u=>gkSet.has(u))?`<div class="payh" style="margin-top:12px">🧤 هل لعب المباراة كاملة كحارس؟</div>${gks.filter(u=>gkSet.has(u)).map(u=>`<div class="svr"><span>${avatar(u,'sm')}${esc(nameOf(u))}</span><span><button class="opt ${gkFull(u,mid)?'on':''}" data-gkf="${esc(u)}" style="width:auto">${gkFull(u,mid)?'أي ✓':'لا'}</button></span></div>`).join('')}<div class="hint">إذا «أي»، أهدافه وتمريراته بهذي المباراة تنحسب بزيادة ${W.gkb} نقطة لكل واحد عن اللاعب العادي. اللي ما لعب طول المباراة كحارس يبقى «لا».</div>`:''}
     <div class="payh" style="margin-top:12px">🧤 تصديات الحراس (حد ${SV_CAP} للمباراة بالنقاط)</div>
     ${gks.length?gks.map(svRow).join(''):'<div class="none">ما فيه حارس بين المشاركين</div>'}
     ${others.length?`<select id="svAdd" style="margin-top:8px;width:100%"><option value="">＋ تصدية للاعب آخر…</option>${others.map(u=>`<option value="${esc(u)}">${esc(nameOf(u))}</option>`).join('')}</select>`:''}`;
@@ -1397,7 +1398,7 @@ $('#shBody').addEventListener('click',e=>{const fg=e.target.closest('figure');if
   }
   if(b.dataset.gkf){
     if(!isAdmin())return;const u=b.dataset.gkf,mid=openId;
-    saveEv(mid,cur=>{const a=Array.isArray(cur.gkf)?cur.gkf.slice():[];const i=a.indexOf(u);if(i>=0)a.splice(i,1);else a.push(u);cur.gkf=a;return cur},false);return;
+    saveEv(mid,cur=>{const a=Array.isArray(cur.gkf)?cur.gkf.slice():partUids(mid).filter(x=>isGKIn(x,mid)&&gkFull(x,mid));const i=a.indexOf(u);if(i>=0)a.splice(i,1);else a.push(u);cur.gkf=a;return cur},false);return;
   }
   if(b.dataset.gkt){
     if(!isAdmin())return;const u=b.dataset.gkt,mid=openId;
@@ -1645,7 +1646,8 @@ const hasGK=uid=>posList(uid).includes('GK');
 const posText=uid=>posList(uid).join(' · ');
 const roleChoiceNeeded=uid=>hasGK(uid)&&posList(uid).length>1;
 /* هل اللاعب حارس في هذي المباراة؟ تحديد الأدمن ثم اختيار اللاعب ثم مركزه القديم */
-const gkFull=(uid,mid)=>{const d=S.events[mid];return !!(d&&Array.isArray(d.gkf)&&d.gkf.includes(uid))};
+const GKF_FROM='2026-11-30'; /* المباريات قبل هذا التاريخ: بونص الحارس تلقائي (كما انحسب سابقًا)، وبعدها يفعّله الأدمن لكل حارس لعب طول المباراة */
+const gkFull=(uid,mid)=>{const d=S.events[mid];if(d&&Array.isArray(d.gkf))return d.gkf.includes(uid);const m=S.matches.find(x=>x.id===mid);return !!(m&&m.date&&m.date<GKF_FROM)};
 function isGKIn(uid,mid){
   const d=S.events[mid];if(d&&Array.isArray(d.gk))return d.gk.includes(uid);
   const r=((S.rsvps[uid]||{}).m||{})[mid];
@@ -2873,7 +2875,7 @@ function totalsP(uid,pred,only){
     const m=S.matches.find(x=>x.id===k);if(!m||!isFB(m)||!isDone(m)||!pred(m.date||''))return;
     n++;const gkM=isGKIn(uid,k);np+=gkM?W.nGK:W.n;
     const r=mRec(uid,k);
-    if(r){g+=r.goals;a+=r.assists;const x=r.saves;sv+=x;svc+=Math.min(x,SV_CAP);if(gkM)gkb+=W.gkb*(r.goals+r.assists)}
+    if(r){g+=r.goals;a+=r.assists;const x=r.saves;sv+=x;svc+=Math.min(x,SV_CAP);if(gkM&&gkFull(uid,k))gkb+=W.gkb*(r.goals+r.assists)}
     const T=S.teams[k],side=teamOf(T,uid),sc=mScore(k);
     if(side&&sc){
       const mine=side==='g'?sc.gs:sc.cs,opp=side==='g'?sc.cs:sc.gs;
@@ -3210,7 +3212,7 @@ function renderBoard(){
     const title=per.mode==='month'?'Player of the Month':per.mode==='year'?'Player of the Year':'Overall Best Player';
     const winner=aw&&aw.winner?aw.winner:(top&&top.ov>0?top.uid:null);
     if(winner)note+=`<div class="crown"><b>👑 ${title}</b><span>${esc(perLabel())}${per.mode!=='all'?(aw&&aw.winner?' · معتمد ✅':' · مؤقت'):''}</span><div class="nm2">${esc(nameOf(winner))}</div></div>`;
-    note+=`<div class="sub">${useVotes?`النتيجة النهائية من 100 = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت`:`نقاط الإحصائيات: مباراة ${W.n} (الحارس ${W.nGK}) · هدف ${W.g} · أسيست ${W.a} · تصدية ${W.sv} (حد ${SV_CAP} بالمباراة) · فوز ${W.win} · شباك نظيف: حارس ${W.csGK} / مدافع ${W.csDef} · رجل المباراة ${W.motm} · صخرة الدفاع ${W.rock} · الحارس +${W.gkb} على كل هدف وأسيست${per.mode!=='all'?' · التصويت يُضاف بعد اعتماد الجائزة':''}`}</div>`;
+    note+=`<div class="sub">${useVotes?`النتيجة النهائية من 100 = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت`:`نقاط الإحصائيات: مباراة ${W.n} (الحارس ${W.nGK}) · هدف ${W.g} · أسيست ${W.a} · تصدية ${W.sv} (حد ${SV_CAP} بالمباراة) · فوز ${W.win} · شباك نظيف: حارس ${W.csGK} / مدافع ${W.csDef} · رجل المباراة ${W.motm} · صخرة الدفاع ${W.rock} · الحارس +${W.gkb} على كل هدف وأسيست إذا لعب المباراة كاملة حارس${per.mode!=='all'?' · التصويت يُضاف بعد اعتماد الجائزة':''}`}</div>`;
   }else if(boardTab==='avg')note='<div class="sub">معدل الأهداف في المباراة (حد أدنى 3 مباريات)</div>';
   else if(boardTab==='sv')note='<div class="sub">تصديات الحراس</div>';
   $('#lbNote').innerHTML=note;
