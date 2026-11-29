@@ -39,8 +39,10 @@ h2{font-size:17px;font-weight:800;margin:26px 0 10px;color:var(--wood)}
 .ann>div:not(.more):not(.d){flex:1;min-width:0}
 .when{background:linear-gradient(135deg,var(--wood-d),var(--wood) 55%,var(--olive-d));color:var(--paper);border-radius:14px;padding:10px 12px;margin:6px 0;display:grid;gap:6px}
 .when .wtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.when .wd{font-size:13px;opacity:.92;font-weight:700}
+.when .wd{font-size:22px;opacity:.97;font-weight:800;line-height:1.25}
 .when .wt{font-size:26px;font-weight:800;line-height:1.15}
+.when .wp{font-size:20px}
+.when .wp span{line-height:1.3}
 .when .rel{background:#e9c46a;color:var(--wood-d);border-radius:20px;padding:2px 11px;font-size:13px;font-weight:800;white-space:nowrap}
 .when .wp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:800;border-top:1px solid rgba(244,239,227,.25);padding-top:7px}
 .when .wp span{flex:1;min-width:0}
@@ -548,6 +550,10 @@ button.mv.on{background:#e4ebcf;border-color:var(--olive)}
   <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="goalBody" style="clear:both"></div>
 </dialog>
+<dialog class="sheet" id="dMsgReg">
+  <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="mrBody" style="clear:both"></div>
+</dialog>
 <dialog class="sheet" id="dShare">
   <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="shrBody" style="clear:both"></div>
@@ -1000,6 +1006,8 @@ function ensureAdminOk(){
   const rec={status:'ok',ts:Date.now()};if(!used)rec.no=1;
   db.doc('access/'+myId).set(rec).then(()=>{S.access[myId]=rec;renderAll();assignNumbers()}).catch(()=>{}).finally(()=>{setTimeout(()=>{adminSeeded=false},20000)});
 }
+let rndT=0;
+function scheduleRender(){if(rndT)return;rndT=setTimeout(()=>{rndT=0;renderAll()},40)}
 function renderAll(){try{if(!$('#v-fantasy').hidden||isAdmin())renderFantasy()}catch(e){}renderTour();ensureAdminOk();ensureLevelCfg();ensurePushSub();renderSugBox();renderAnn();renderTops();renderGal();renderToast();checkSync();if(openId&&$("#dSheet").open)renderSheet();if($("#dPlayer").open){renderPlayerHead();renderPlayerDyn();if(formSig()!==lastSig)renderPlayerForm()}if($("#dAdmin").open)renderAdmin();renderStatus();updateBell();renderMedia();renderLog();renderBoard();renderAwardsPage();renderFeed();renderNotifCard();finalizeMotm();updateBadge();updateChip();if($('#dVote').open)renderVote()}
 
 /* ---------- تذييل تفاصيل الإعلان ---------- */
@@ -1052,17 +1060,18 @@ function calcHtml(mid){
     ${others.length?`<select id="svAdd" style="margin-top:8px;width:100%"><option value="">＋ تصدية للاعب آخر…</option>${others.map(u=>`<option value="${esc(u)}">${esc(nameOf(u))}</option>`).join('')}</select>`:''}`;
 }
 let evUndo=null;
+let evPend=0,evLocal={};
 function saveEv(mid,fn,live=true){
-  chain=chain.then(async()=>{
-    if(!db||!isAdmin())return;
-    const cur=JSON.parse(JSON.stringify(S.events[mid]||{g:[],sv:{}}));
-    cur.g=cur.g||[];cur.sv=cur.sv||{};
-    const next=fn(cur);if(!next)return;
-    next.ts=Date.now();if(live)next.live=true;
-    await db.doc('events/'+mid).set(next);
-    S.events[mid]=next;
-  }).catch(()=>note('ما انحفظ، جرب مرة ثانية'));
-  return chain.then(()=>{renderSheet();renderAnn();renderTops()});
+  if(!db||!isAdmin())return Promise.resolve();
+  const cur=JSON.parse(JSON.stringify(evLocal[mid]||S.events[mid]||{g:[],sv:{}}));
+  cur.g=cur.g||[];cur.sv=cur.sv||{};
+  const next=fn(cur);if(!next)return Promise.resolve();
+  next.ts=Date.now();if(live)next.live=true;
+  S.events[mid]=next;evLocal[mid]=next;evPend++;
+  renderSheet();renderAnn();renderTops();
+  const snap=JSON.parse(JSON.stringify(next));
+  chain=chain.then(()=>db.doc('events/'+mid).set(snap)).catch(()=>note('ما انحفظ، جرب مرة ثانية')).finally(()=>{if(--evPend<=0){evPend=0;evLocal={}}});
+  return chain;
 }
 let gl=null;
 function glOpts(side,placeholder,excl){
@@ -1173,7 +1182,7 @@ function renderSheet(){
   const agL=evAgg(openId);
   const liveCard=agL?`<div class="livecard"><small>${past?'النتيجة النهائية':'🔴 مباشر'}</small><b>🟢 ${agL.gs} - ${agL.cs} 🎨</b></div>`:'';
   const adm=isAdmin()?sec('adm','🛠 أدوات الأدمن','',`<div class="payh">📣 النشر والتنظيم</div>
-    <div class="row wrap"><button data-share="${esc(openId)}">📤 شارك بالواتساب</button><button class="ghost" data-guestsw="${guestsOpen(m)?'0':'1'}">${guestsOpen(m)?'🚫 اقفل الضيوف':'✅ افتح الضيوف'}</button>${(L.going.length||S.teams[openId]||S.teamsDraft[openId])?`<button data-teams="${esc(openId)}">⚔️ تقسيمة الفريقين</button><button class="ghost" data-autoteams="${esc(openId)}">⚖️ سوّ التشكيلة تلقائيًا</button>`:''}</div>
+    <div class="row wrap"><button data-share="${esc(openId)}">📤 شارك بالواتساب</button><button class="ghost" data-msgreg="${esc(openId)}">💬 رسالة للمسجلين</button><button class="ghost" data-guestsw="${guestsOpen(m)?'0':'1'}">${guestsOpen(m)?'🚫 اقفل الضيوف':'✅ افتح الضيوف'}</button>${(L.going.length||S.teams[openId]||S.teamsDraft[openId])?`<button data-teams="${esc(openId)}">⚔️ تقسيمة الفريقين</button><button class="ghost" data-autoteams="${esc(openId)}">⚖️ سوّ التشكيلة تلقائيًا</button>`:''}</div>
     <div class="payh">⚙️ حالة المباراة</div>
     <div class="row wrap">${m.tid?tourBtns(m):past&&m.done===true?`<button class="ghost" data-mkdone="0">↩️ رجّعها قادمة</button>`:!past?`<button class="ghost" data-mkdone="1">✅ حوّلها إلى «انلعبت» الحين</button>`:''}${m.cancelled?`<button class="ghost" data-cnxundo="1">↩️ رجّع المباراة</button>`:!past?`<button class="ghost" data-cnxask="1">🚫 إلغاء المباراة</button>`:''}</div>
     ${cnxAsk===openId&&!m.cancelled?`<div class="grp"><h4><span>🚫 إلغاء المباراة</span></h4><div class="hint">يوصل إشعار فوري لكل المسجلين (Going والمشاهد والاحتياط).</div><input id="cnxR" maxlength="100" placeholder="السبب (اختياري، مثال: الطقس)" style="width:100%"><div class="row"><button data-cnxgo="1" style="background:#b3432f">تأكيد الإلغاء</button><button class="ghost" data-cnxno="1">رجوع</button></div></div>`:''}
@@ -1418,6 +1427,7 @@ $('#shBody').addEventListener('click',e=>{const fg=e.target.closest('figure');if
     })();return;
   }
   if(b.dataset.share){const m=S.matches.find(x=>x.id===b.dataset.share);if(m)openShare(m);return}
+  if(b.dataset.msgreg){if(isAdmin())openMsgReg(b.dataset.msgreg);return}
   if(b.dataset.teams){if(isAdmin())openTeams(b.dataset.teams);return}
   if(b.dataset.autoteams){if(isAdmin())openTeams(b.dataset.autoteams,true);return}
   const my=(S.rsvps[myId]&&S.rsvps[myId].m&&S.rsvps[myId].m[openId])||{};
@@ -2037,6 +2047,36 @@ function pkRows(ids,attr,has,o={}){
   return ids.map(u=>{const d=o.dis&&o.dis(u),x=o.extra&&o.extra(u);return `<label class="pk ${has(u)?'on':''} ${d?'dis':''}"><input type="checkbox" data-${attr}="${esc(u)}" ${has(u)?'checked':''} ${d?'disabled':''}>${avatar(u,'sm')}<span class="nm">${esc(nameOf(u))}</span>${x?`<small>${esc(x)}</small>`:no(u)?`<small>#${esc(no(u))}</small>`:''}${d?`<small>${esc(d)}</small>`:''}</label>`}).join('')||'<div class="empty">لا يوجد لاعبين</div>';
 }
 const pkMark=e=>{const l=e.target.closest('.pk');if(l)l.classList.toggle('on',e.target.checked)};
+let mrCtx=null;
+function mrTargets(){
+  const mid=mrCtx.mid,L=layout(mid),set=new Set(L.going.map(p=>p.uid));
+  if(mrCtx.sub)L.queue.concat(L.vol||[]).forEach(p=>{const r=S.rsvps[p.uid]&&S.rsvps[p.uid].m&&S.rsvps[p.uid].m[mid];if(r&&r.s==='sub')set.add(p.uid)});
+  if(mrCtx.watch)Object.keys(S.rsvps).forEach(u=>{const r=S.rsvps[u]&&S.rsvps[u].m&&S.rsvps[u].m[mid];if(r&&r.s==='watch'&&isOk(u))set.add(u)});
+  return [...set].filter(isOk);
+}
+function openMsgReg(mid){mrCtx={mid,sub:false,watch:false,tx:''};renderMsgReg();$('#dMsgReg').showModal()}
+function renderMsgReg(){
+  const m=S.matches.find(x=>x.id===mrCtx.mid);if(!m)return;
+  const n=mrTargets().length;
+  $('#mrBody').innerHTML=`<h3>💬 رسالة للمسجلين</h3><div class="sub">${esc(matchTitle(m))}</div>
+    <div class="hint">توصل للمؤكدين حضورهم (Going) في هذي المباراة، تظهر في 🔔 داخل الموقع وإشعار على الجهاز.</div>
+    <textarea class="sht" id="mrTx" maxlength="300" placeholder="اكتب رسالتك…">${esc(mrCtx.tx)}</textarea>
+    <label class="tgl"><span>إضافة الاحتياط</span><input type="checkbox" id="mrSub" ${mrCtx.sub?'checked':''}></label>
+    <label class="tgl"><span>إضافة المشاهدين</span><input type="checkbox" id="mrWatch" ${mrCtx.watch?'checked':''}></label>
+    <div class="row"><button id="mrSend" ${n&&mrCtx.tx.trim()?'':'disabled'}>📨 أرسل (${n})</button></div>`;
+}
+$('#mrBody').addEventListener('input',e=>{if(e.target.id==='mrTx'){mrCtx.tx=e.target.value;const b=$('#mrSend');if(b)b.disabled=!(mrTargets().length&&mrCtx.tx.trim())}});
+$('#mrBody').addEventListener('change',e=>{if(e.target.id==='mrSub'||e.target.id==='mrWatch'){mrCtx.sub=$('#mrSub').checked;mrCtx.watch=$('#mrWatch').checked;renderMsgReg()}});
+$('#mrBody').addEventListener('click',async e=>{
+  const b=e.target.closest('#mrSend');if(!b||!isAdmin()||!mrCtx)return;
+  const text=mrCtx.tx.trim(),to=mrTargets();if(!text||!to.length)return;
+  b.disabled=true;b.textContent='جاري الإرسال…';
+  const ts=Date.now(),tg=ts.toString(36),mid=mrCtx.mid;
+  const list=to.map(u=>['inbox/'+u+'_n'+tg,{to:u,k:'adm',t:text,ts,mid}]);
+  try{await db.batchSet(list)}catch(err){note('تعذّر الإرسال، جرب مرة ثانية');setTimeout(()=>note(''),3000);b.disabled=false;b.textContent='📨 أرسل ('+to.length+')';return}
+  let rc=0;try{const r=await fetch('/api/push',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({to,t:'📣 رسالة من الإدارة',b:text,u:'/'})});if(r.ok)rc=(await r.json()).reached||0}catch(err){}
+  playSnd('in');$('#dMsgReg').close();note(`✅ انرسلت لـ ${to.length} · وصل إشعار الجهاز لـ ${rc}`);setTimeout(()=>note(''),4500);
+});
 let apCtx=null;
 function askApprove(u,setAccess){
   const g=Object.entries(S.groups||{});
@@ -2810,7 +2850,7 @@ const NOW=new Date();
 let boardTab='ov',lbSig='',per={mode:'all',y:NOW.getFullYear(),m:NOW.getMonth()+1};
 const W={gkb:1,g:3,a:2,n:1,nGK:2,sv:0.5,win:1,csGK:2,csDef:1,motm:3,rock:3}; /* هدف 3، أسيست 2، مباراة 1 (الحارس 2)، تصدية 0.5 (حد 15/مباراة)، فوز +1، شباك نظيف: حارس +2 ومدافع +1 */
 const SV_CAP=15;const DEF=new Set(['CB','LB','RB','LWB','RWB']);
-const VOTE={w:0.3,monthDays:3,yearDays:7}; /* وزن التصويت 30%، يفتح آخر 3 أيام من الشهر وآخر 7 أيام من ديسمبر */
+const VOTE={w:0.3,monthDays:3,yearDays:7,minShared:3,minVoters:3}; /* وزن التصويت 30%، يفتح آخر 3 أيام من الشهر وآخر 7 أيام من ديسمبر */
 const statScore=(t,gk)=>t.g*W.g+t.a*W.a+(t.np!==undefined?t.np:t.n*(gk?W.nGK:W.n))+t.svc*W.sv+t.win*W.win+t.csp+(t.mv||0)*W.motm+(t.rk||0)*W.rock+(t.gkb||0);
 const BOARD=[['ov','🏅 Overall'],['g','⚽ Goals'],['a','🎯 Assists'],['ga','⭐ G+A'],['n','🔥 Appearances'],['sv','🧤 Saves'],['mv','🌟 MOTM'],['rk','🛡 صخرة الدفاع'],['avg','📈 معدل الأهداف']];
 const MONTHS=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleDateString('ar-KW',{month:'long'}));
@@ -3276,18 +3316,35 @@ function awardsAdminHtml(){
   return `<h2>🏆 جوائز بانتظار الاعتماد (${pend.length})</h2>${pend.length?pend.map(pr).join(''):'<div class="empty">ما فيه</div>'}`+
     (done.length?`<h2>الجوائز المعتمدة (${done.length})</h2>${done.map(dn).join('')}`:'');
 }
+/* شروط تصويت لاعب الشهر: المصوّت لازم يكون لعب بالشهر، والمرشح لازم يكونون لعبوا مع بعض 3 مباريات أو أكثر */
+function playedIds(uid,pred){
+  const e=(S.stats[uid]&&S.stats[uid].m)||{};const ids=new Set(Object.keys(e));
+  for(const k of Object.keys(S.teams))if(teamOf(S.teams[k],uid))ids.add(k);
+  for(const k of Object.keys(S.events)){if(mRec(uid,k)||layout(k).going.some(p=>p.uid===uid))ids.add(k)}
+  const out=new Set();
+  ids.forEach(k=>{const m=S.matches.find(x=>x.id===k);if(m&&isFB(m)&&isDone(m)&&pred(m.date||''))out.add(k)});
+  return out;
+}
+function sharedCount(a,b,pred,cache){
+  const P=u=>cache[u]||(cache[u]=playedIds(u,pred));
+  let n=0;const pb=P(b);P(a).forEach(k=>{if(pb.has(k))n++});return n;
+}
 /* ترتيب مرشحي فترة: إحصائيات + أصوات (الأصوات يشوفها الأدمن بس) */
 function awardRows(type,key){
-  const pr=predFor(type,key);const votes={};
+  const pr=predFor(type,key);const votes={};const pc={};let nv=0;
   for(const [voter,v] of Object.entries(S.votes)){
     if(!isOk(voter))continue;
     const t=v&&(type==='month'?v.m:v.y)&&(type==='month'?v.m:v.y)[key];
-    if(t&&t!==voter&&isOk(t))votes[t]=(votes[t]||0)+1;
+    if(t&&t!==voter&&isOk(t)){
+      if(type==='month'&&(!playedIds(voter,pr).size||sharedCount(voter,t,pr,pc)<VOTE.minShared))continue;
+      votes[t]=(votes[t]||0)+1;nv++;
+    }
   }
+  const vOk=nv>=VOTE.minVoters;if(!vOk)for(const k of Object.keys(votes))votes[k]=0;
   const rows=regList().map(uid=>{const t=totalsP(uid,pr);return {uid,...t,st:statScore(t,isGK((S.players[uid]||{}).pos)),v:votes[uid]||0}}).filter(r=>r.n>0);
   const maxS=Math.max(0,...rows.map(r=>r.st)),maxV=Math.max(0,...rows.map(r=>r.v));
-  rows.forEach(r=>{r.fin=100*((1-VOTE.w)*(maxS?r.st/maxS:0)+VOTE.w*(maxV?r.v/maxV:0))});
-  return rows.sort((x,y)=>y.fin-x.fin||y.g-x.g||y.a-x.a);
+  rows.forEach(r=>{r.fin=100*((1-VOTE.w)*(maxS?r.st/maxS:0)+VOTE.w*(vOk&&maxV?r.v/maxV:0))});
+  rows.sort((x,y)=>y.fin-x.fin||y.st-x.st||y.g-x.g||y.a-x.a);rows.nv=nv;rows.vOk=vOk;return rows;
 }
 let awCtx=null;
 function openAward(str){
@@ -3301,6 +3358,7 @@ function renderAward(){
   if(!awCtx.pick&&rows[0])awCtx.pick=rows[0].uid;
   $('#awBody').innerHTML=`<h3>🏆 ${type==='month'?'Player of the Month':'Player of the Year'}</h3><div class="sub">${esc(periodName(type,key))} · اختر الفائز ثم اعتمد</div>
     <div class="hint">النتيجة = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. الأصوات ظاهرة لك أنت بس.</div>
+    ${rows.vOk?'':`<div class="msg ban">⚠️ الأصوات الصحيحة ${rows.nv||0} فقط، والحد الأدنى ${VOTE.minVoters}. ما ينحسب التصويت والنتيجة من الإحصائيات بس.</div>`}
     ${rows.length?rows.map((r,i)=>`<div class="lb ${r.uid===awCtx.pick?'pick':''}" data-pick="${esc(r.uid)}"><span class="rk">${i+1}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a} · نقاط ${+r.st.toFixed(1)} · 🗳 <b>${r.v}</b></small></div><span class="val">${+r.fin.toFixed(1)}</span></div>`).join(''):'<div class="empty">ما فيه مرشحين</div>'}
     <div class="row"><button data-ok="1" ${awCtx.pick?'':'disabled'}>اعتماد الفائز</button><button class="ghost" data-skip="1">تخطي هذي الفترة</button></div>`;
 }
@@ -3333,17 +3391,20 @@ function renderVote(){
   const w=voCtx&&openWindows().find(x=>x.type===voCtx.type&&x.key===voCtx.key);
   if(!w){$('#voBody').innerHTML='<h3>التصويت</h3><div class="empty">التصويت مسكّر</div>';return}
   const cur=myVote(w);const pr=predFor(w.type,w.key);
-  const cands=regList().filter(u=>u!==myId).map(uid=>({uid,...totalsP(uid,pr)})).filter(r=>r.n>0);
+  const isM=w.type==='month';const pc={};
+  const iPlayed=!isM||(myId&&playedIds(myId,pr).size>0);
+  const cands=iPlayed?regList().filter(u=>u!==myId).map(uid=>({uid,...totalsP(uid,pr),sh:isM?sharedCount(myId,uid,pr,pc):0})).filter(r=>r.n>0&&(!isM||r.sh>=VOTE.minShared)):[];
   ensureNames(cands.map(c=>c.uid));
   $('#voBody').innerHTML=`<h3>🗳 ${w.type==='month'?'Player of the Month':'Player of the Year'}</h3>
     <div class="sub">${esc(w.label)} · يقفل ${esc(w.closes)}</div>
-    <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.</div>
-    ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a}</small></div></div>`).join(''):'<div class="empty">ما فيه مرشحين للحين</div>'}`;
+    <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.${isM?` تصوّت فقط للاعبين اللي لعبت معهم ${VOTE.minShared} مباريات أو أكثر هذا الشهر.`:''}</div>
+    ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة${isM?' · لعبتم مع بعض '+r.sh:''} · ⚽ ${r.g} · 🎯 ${r.a}</small></div></div>`).join(''):`<div class="empty">${iPlayed?'ما فيه لاعب لعبت معه '+VOTE.minShared+' مباريات أو أكثر هذا الشهر':'ما لعبت أي مباراة هذا الشهر، فما تقدر تصوّت'}</div>`}`;
 }
 $('#voBody').addEventListener('click',e=>{
   const c=e.target.closest('[data-cand]');if(!c||!voCtx||myStatus()!=='ok'&&!isAdmin())return;
   const w=openWindows().find(x=>x.type===voCtx.type&&x.key===voCtx.key);if(!w)return;
   const target=c.dataset.cand;const k=w.type==='month'?'m':'y';
+  if(w.type==='month'){const pr=predFor(w.type,w.key);if(!playedIds(myId,pr).size||sharedCount(myId,target,pr,{})<VOTE.minShared)return}
   saveOwn('votes',cur=>{
     const mp={...(cur[k]||{})};
     if(mp[w.key]===target)delete mp[w.key];else mp[w.key]=target;
@@ -3812,7 +3873,8 @@ function sub(path,key,toMap){
     if(!sn.metadata.fromCache)S.ready[key]=true;
     if(toMap){S[key]={};sn.docs.forEach(d=>S[key][d.id]=d.data())}
     else S[key]=sn.docs.map(d=>({id:d.id,...d.data()}));
-    renderAll();
+    if(key==='events'&&evPend>0)Object.assign(S.events,evLocal);
+    scheduleRender();
     if(key==='access'||key==='config')assignNumbers();
   },e=>{clearTimeout(timer);note('تعذر تحميل البيانات')});
 }
