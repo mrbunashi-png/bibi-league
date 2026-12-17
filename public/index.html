@@ -398,6 +398,37 @@ button.mv.on{background:#e4ebcf;border-color:var(--olive)}
 .tgl{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;font-size:14px}
 .tgl input{width:20px;height:20px}
 @media(min-width:560px){.tops{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== تحديث الواجهة: تباعد وأحجام موحدة + ترتيب شاشات الجوال ===== */
+:root{--r:14px;--g1:6px;--g2:10px;--g3:16px;--fs-s:12px;--fs-m:14px}
+.ic{display:inline-block;vertical-align:-3px;flex:none}
+nav.bar a .i{display:flex;justify-content:center;align-items:center;height:30px}
+nav.bar a .i .ic{width:22px;height:22px}
+.mr .ic{width:20px;height:20px;color:var(--olive-d)}
+.mr .ic.ic,.mr>.ic{margin-top:2px}
+.sheet a .ic{margin-inline-end:2px}
+.x{float:none;position:sticky;top:0;margin:0 auto 6px 0;display:flex;box-shadow:0 0 0 6px var(--card),0 2px 8px rgba(62,40,28,.25)}
+dialog>h3:first-of-type,.sheet>h3{margin-top:2px}
+#adBody h2{font-size:16px;margin:18px 0 8px}
+.ent button.ico{padding:6px;line-height:0;min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#9a3b2e;border:1px solid var(--line)}.ent button.ico.sure,.ent button.ico[data-sure]{background:#9a3b2e;color:#fff;line-height:1.4;font-size:12px}
+details.okd{margin-top:18px}
+details.okd>summary{font-size:16px;font-weight:800;color:var(--wood);cursor:pointer;padding:6px 0 8px}
+details.okd[open]>summary{margin-bottom:2px}
+.mst{justify-content:flex-start;gap:12px;padding:6px 10px}
+.mst .mnm{flex:0 1 auto;min-width:0}
+.stc{display:flex;gap:4px;flex:none}
+.stc i{font-style:normal;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.grp h4 .tgl{font-weight:600;color:var(--mute);font-size:13px}
+.lbtabs{padding:2px 2px 8px;scroll-padding-inline:8px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px);mask-image:linear-gradient(to right,transparent 0,#000 26px)}
+.lbtabs::after{content:"";flex:0 0 24px}
+.lb{gap:10px}
+.lb .val{min-width:56px;text-align:center;background:var(--paper);border-radius:10px;padding:2px 8px;font-size:20px;line-height:1.5}
+.lb.t1 .val,.lb.t2 .val,.lb.t3 .val{background:rgba(255,255,255,.65)}
+details.ptsx{margin:2px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+details.ptsx>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--wood)}
+.ptl{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px;color:var(--ink)}
+.ptl li{background:var(--paper);border-radius:8px;padding:4px 8px}
+.ptl li.w{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -415,14 +446,14 @@ button.mv.on{background:#e4ebcf;border-color:var(--olive)}
 
 <div class="wrap">
   <nav class="bar" id="nav">
-    <a data-v="home" class="on"><span class="i">🏠</span>الرئيسية</a>
-    <a data-v="log"><span class="i">📅</span>Log</a>
-    <a data-v="board"><span class="i">🏆</span>Leaderboard</a>
+    <a data-v="home" class="on"><span class="i" data-ic="house"></span>الرئيسية</a>
+    <a data-v="log"><span class="i" data-ic="calendar-days"></span>السجل</a>
+    <a data-v="board"><span class="i" data-ic="trophy"></span>المتصدرين</a>
     <a data-v="fantasy"><span class="i"><img class="nvl" src="/fantasy-logo-sm.png" alt="" width="26" height="26"></span>Bibi's<br>Fantasy</a>
-    <a data-v="awards"><span class="i">🏅</span>Bibi<br>Awards</a>
+    <a data-v="awards"><span class="i" data-ic="award"></span>Bibi<br>Awards</a>
     <a data-v="tour" id="navTour" hidden><span class="i">🏟</span>البطولات</a>
-    <a data-v="media"><span class="i">📸</span>صور<br>وفيديو</a>
-    <a data-v="rules"><span class="i">📜</span>قوانين<br>اللعب</a>
+    <a data-v="media"><span class="i" data-ic="image"></span>صور<br>وفيديو</a>
+    <a data-v="rules"><span class="i" data-ic="scroll-text"></span>قوانين<br>اللعب</a>
   </nav>
   <div id="toast"></div>
   <div id="status"></div>
@@ -448,13 +479,13 @@ button.mv.on{background:#e4ebcf;border-color:var(--olive)}
   </main>
 
   <main id="v-log" hidden>
-    <h2>Log</h2>
+    <h2>السجل</h2>
     <div class="sub" id="logSum"></div>
     <div class="tabs" id="logTabs"><button data-t="all" class="on">الكل</button><button data-t="up">القادمة</button><button data-t="past">المنتهية</button></div>
     <div id="logList"></div>
   </main>
   <main id="v-board" hidden>
-    <h2>Leaderboard</h2>
+    <h2>المتصدرين</h2>
     <div class="tabs" id="lbMode"></div>
     <div class="selrow" id="lbSel"></div>
     <div class="lbtabs" id="lbTabs"></div>
@@ -763,6 +794,8 @@ button.mv.on{background:#e4ebcf;border-color:var(--olive)}
 </script>
 <script>
 const $=s=>document.querySelector(s);
+const IC={"trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />", "calendar-days": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "scroll-text": "<path d=\"M15 12h-5\" /> <path d=\"M15 8h-5\" /> <path d=\"M19 17V5a2 2 0 0 0-2-2H4\" /> <path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\" />", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />", "calendar": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />"};
+const ic=(n,z)=>`<svg class="ic" width="${z||18}" height="${z||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const APP_URL=location.origin+'/';
 const S={matches:[],stats:{},players:{},gallery:[],rsvps:{},names:{},access:{},config:{},votes:{},awards:{},teams:{},teamsDraft:{},feed:[],reacts:{},motm:{},bans:{},inbox:{},views:{},events:{},suggestions:{},alerts:{},rock:{},groups:{},thanks:{},tournaments:{},emails:{},fantasy:{},fround:{},ready:{}};
@@ -940,7 +973,7 @@ function matchStatsHtml(mid){
   if(!rows.length)return '';
   rows.sort((x,y)=>(y.g+y.a)-(x.g+x.a)||y.g-x.g||y.sv-x.sv);
   const tg=rows.reduce((n,r)=>n+r.g,0);
-  return `<div class="grp"><h4><span>📊 إحصائيات المباراة</span><span>⚽ ${tg}</span></h4>${rows.map(r=>`<div class="mst"><span>${avatar(r.uid,'sm')}${nameLink(r.uid)}</span><span>⚽ ${r.g} · 🎯 ${r.a}${r.gk||r.sv?` · 🧤 ${r.sv}`:''}</span></div>`).join('')}</div>`;
+  return `<div class="grp"><h4><span>📊 إحصائيات المباراة</span><span class="tgl">إجمالي الأهداف: ${tg}</span></h4>${rows.map(r=>`<div class="mst"><span class="mnm">${avatar(r.uid,'sm')}${nameLink(r.uid)}</span><span class="stc"><i title="أهداف">⚽ ${r.g}</i><i title="أسيست">🎯 ${r.a}</i>${r.gk||r.sv?`<i title="تصديات">🧤 ${r.sv}</i>`:''}</span></div>`).join('')}</div>`;
 }
 const isPaid=(mid,uid)=>!!(S.rsvps[uid]&&S.rsvps[uid].p&&S.rsvps[uid].p[mid]);
 const nameOf=uid=>(S.players[uid]&&S.players[uid].name)||S.names[uid]||'لاعب';
@@ -958,14 +991,14 @@ function renderTops(){
   const ids=[...new Set(Object.keys(S.stats).concat(evUids()).concat(Object.values(S.motm).map(d=>d&&d.winner).filter(Boolean)).concat(Object.keys(S.rock).flatMap(rockWinners)))].filter(isOk);
   ensureNames(ids);
   const all=ids.map(uid=>({uid,...totals(uid)}));
-  const defs=[['⚽ Top Scorer','g','هدف'],['🎯 Top Assists','a','Assist'],['🔥 Top Appearances','n','مباراة'],['🌟 Man of the Match','mv','مرة'],['🛡 صخرة الدفاع','rk','مرة']];
+  const defs=[['⚽ الهدّاف','g','هدف'],['🎯 صانع الأهداف','a','أسيست'],['🔥 Top Appearances','n','مباراة'],['🌟 Man of the Match','mv','مرة'],['🛡 صخرة الدفاع','rk','مرة']];
   const tile=(cls,title,key,unit)=>{
     const rows=all.filter(r=>r[key]>0).sort((x,y)=>y[key]-x[key]||x.uid.localeCompare(y.uid));
     if(!rows.length)return `<div class="tt ${cls}"><div class="tl">${title}</div><div class="t2">بعد أول مباراة</div></div>`;
     const r=rows[0],tie=rows.filter(x=>x[key]===r[key]).length-1;
     return `<div class="tt ${cls}"><div class="tl">${title}</div>${avatar(r.uid,'big')}<div class="tn">${nameLink(r.uid)}</div><div class="tcn">${r[key]}<small>${unit}</small></div>${tie>0?`<div class="t2">تعادل مع ${tie}</div>`:rows[1]?`<div class="t2">الثاني: ${esc(nameOf(rows[1].uid))} · ${rows[1][key]}</div>`:''}</div>`;
   };
-  $('#tops2').innerHTML=tile('','⚽ Top Scorer','g','هدف')+tile('as','🎯 Top Assists','a','Assist');
+  $('#tops2').innerHTML=tile('','⚽ الهدّاف','g','هدف')+tile('as','🎯 صانع الأهداف','a','أسيست');
   $('#tops').innerHTML=defs.slice(2).map(([title,key,unit])=>{
     const rows=all.filter(r=>r[key]>0).sort((x,y)=>y[key]-x[key]||x.uid.localeCompare(y.uid)).slice(0,3);
     if(!rows.length)return `<div class="card top"><h3>${title}</h3><div class="empty">بعد أول مباراة</div></div>`;
@@ -1156,9 +1189,9 @@ function renderSheet(){
   const row=(ic,l,v)=>`<div class="mr"><span class="ic">${ic}</span><div><small>${l}</small><b>${v}</b></div></div>`;
   const head=matchBadge(m)+`<div class="mhead"><h3>${esc(matchTitle(m))}</h3>${past?'<span class="tag done">انلعبت</span>':'<span class="tag up">قادمة</span>'}
     <div class="mrows">
-      ${!past&&!m.cancelled?whenBlock(m):row('📅','الموعد',esc(f.wk)+' '+esc(f.day)+' '+esc(f.mon)+(m.time?' · '+esc(time12(m.time)):''))+row('📍','المكان',esc(m.place||'يُحدد لاحقًا')+(url?` <a href="${esc(url)}" target="_blank" rel="noopener">Location</a>`:''))}
-      ${m.fee?row('💰','القطية',esc(m.fee)+' د.ك على الشخص'):''}
-      ${L.cap!==Infinity?row('👥','السعة',`${L.used}/${L.cap} (${esc(m.format)} ضد ${esc(m.format)})`):''}
+      ${!past&&!m.cancelled?whenBlock(m):row(ic('calendar',18),'الموعد',esc(f.wk)+' '+esc(f.day)+' '+esc(f.mon)+(m.time?' · '+esc(time12(m.time)):''))+row(ic('map-pin',18),'المكان',esc(m.place||'يُحدد لاحقًا')+(url?` <a href="${esc(url)}" target="_blank" rel="noopener">${ic('map-pin',14)} الخريطة</a>`:''))}
+      ${m.fee?row(ic('banknote',18),'القطية',esc(m.fee)+' د.ك على الشخص'):''}
+      ${L.cap!==Infinity?row(ic('users',18),'السعة',`${L.used}/${L.cap} (${esc(m.format)} ضد ${esc(m.format)})`):''}
     </div>${m.note?`<div class="mnote">📝 ${esc(m.note)}</div>`:''}</div>`;
   const mine=past?(myId&&my.s?`<div class="msg">حالتك: ${stLabel}</div>`:''):`<div class="mine"><div class="mlab">تسجيلك <b>${stLabel}</b></div>
     <div class="opts">${STATUS.map(([k,l,ic])=>`<button class="opt ${my.s===k?'on':''}" data-s="${k}" ${myStatus()==='ok'&&!(bi&&(k==='in'||k==='sub'))&&!(debt.length&&(k==='in'||k==='sub')&&my.s!==k)?'':'disabled'}>${ic} ${l}</button>`).join('')}</div>
@@ -2728,6 +2761,7 @@ function sancHtml(){
     ${bans.length?'<h3 style="margin:14px 0 4px">العقوبات المسجلة</h3>'+bans.map(u=>{const i=banInfo(u);return `<div class="bn"><div><b>${esc(nameOf(u))}</b><small>${i.active?`بقي ${i.left} من ${i.b.games} قيمز`:'منتهي'} · ${esc(i.b.reason||'')}</small></div><button class="ghost red" data-scdel="${esc(u)}">رفع</button></div>`}).join(''):''}
   </div>`;
 }
+let admOk=false;
 function renderAdmin(){
   const ids=Object.keys(S.players);
   const g={pending:[],ok:[],no:[]};
@@ -2740,7 +2774,7 @@ function renderAdmin(){
   const nSg=sgList().filter(x=>x.st==='new').length;
   $('#adBody').innerHTML=me+(bkStale()?`<div class="msg ban">⚠️ ما فيه نسخة احتياطية بآخر 8 أيام. افتح «النسخ الاحتياطي» واحفظ نسخة.</div>`:'')+`<div class="atools"><button class="ghost" data-stats="1">📊 إحصائيات المشتركين</button><button class="ghost" data-sugg="1">📬 بريد الأدمن${nSg?' ('+nSg+')':''}</button><button class="ghost" data-notify="1">📣 إشعار مخصص</button><button class="ghost" data-ntest="1">🧪 جرّب الإشعارات على نفسي</button><button class="ghost" data-lvl="1">🎖 المستويات والألقاب</button><button class="ghost" data-grp="1">👥 المجموعات</button><button class="ghost" data-mynp="1">🔔 إعدادات إشعاراتي</button><button class="ghost" data-thx="1">🙏 شكر المواظبين</button><button class="ghost" data-bk="1">💾 النسخ الاحتياطي</button></div>`+awardsAdminHtml()+sancHtml()+
     sec('بانتظار الموافقة',g.pending,u=>row(u,btn('ap',u,'قبول','ok')+btn('no',u,'رفض','red')))+
-    sec('المعتمدين',g.ok,u=>row(u,u===myId?'':btn('rm',u,'حذف','red')))+
+    `<details class="okd" ${admOk?'open':''}><summary>المعتمدين (${g.ok.length})</summary>${g.ok.length?g.ok.sort(byName).map(u=>row(u,u===myId?'':`<button class="red ico" data-rm="${esc(u)}" aria-label="حذف ${esc(nameOf(u))}">${ic('trash-2',16)}</button>`)).join(''):'<div class="empty">لا أحد</div>'}</details>`+
     sec('المرفوضين',g.no,u=>row(u,btn('ap',u,'قبول','ok')+btn('rm',u,'حذف','red')));
 }
 function updateBadge(){
@@ -2854,7 +2888,7 @@ const W={gkb:1,g:3,a:2,n:1,nGK:2,sv:0.5,win:1,csGK:2,csDef:1,motm:3,rock:3}; /* 
 const SV_CAP=15;const DEF=new Set(['CB','LB','RB','LWB','RWB']);
 const VOTE={w:0.3,monthDays:3,yearDays:7,minShared:3,minVoters:3}; /* وزن التصويت 30%، يفتح آخر 3 أيام من الشهر وآخر 7 أيام من ديسمبر */
 const statScore=(t,gk)=>t.g*W.g+t.a*W.a+(t.np!==undefined?t.np:t.n*(gk?W.nGK:W.n))+t.svc*W.sv+t.win*W.win+t.csp+(t.mv||0)*W.motm+(t.rk||0)*W.rock+(t.gkb||0);
-const BOARD=[['ov','🏅 Overall'],['g','⚽ Goals'],['a','🎯 Assists'],['ga','⭐ G+A'],['n','🔥 Appearances'],['sv','🧤 Saves'],['mv','🌟 MOTM'],['rk','🛡 صخرة الدفاع'],['avg','📈 معدل الأهداف']];
+const BOARD=[['ov','🏅 الأفضل'],['g','⚽ الأهداف'],['a','🎯 الأسيست'],['ga','⭐ أهداف+أسيست'],['n','🔥 الحضور'],['sv','🧤 التصديات'],['mv','🌟 رجل المباراة'],['rk','🛡 صخرة الدفاع'],['avg','📈 معدل الأهداف']];
 const MONTHS=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleDateString('ar-KW',{month:'long'}));
 function lbYears(){const ys=new Set([NOW.getFullYear(),per.y]);S.matches.forEach(m=>m.date&&ys.add(+m.date.slice(0,4)));return [...ys].sort((a,b)=>b-a)}
 function perPred(){
@@ -3209,10 +3243,10 @@ function renderBoard(){
   let note='';
   if(boardTab==='ov'){
     const top=list[0];
-    const title=per.mode==='month'?'Player of the Month':per.mode==='year'?'Player of the Year':'Overall Best Player';
+    const title=per.mode==='month'?'Player of the Month':per.mode==='year'?'Player of the Year':'أفضل لاعب (الكل)';
     const winner=aw&&aw.winner?aw.winner:(top&&top.ov>0?top.uid:null);
     if(winner)note+=`<div class="crown"><b>👑 ${title}</b><span>${esc(perLabel())}${per.mode!=='all'?(aw&&aw.winner?' · معتمد ✅':' · مؤقت'):''}</span><div class="nm2">${esc(nameOf(winner))}</div></div>`;
-    note+=`<div class="sub">${useVotes?`النتيجة النهائية من 100 = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت`:`نقاط الإحصائيات: مباراة ${W.n} (الحارس ${W.nGK}) · هدف ${W.g} · أسيست ${W.a} · تصدية ${W.sv} (حد ${SV_CAP} بالمباراة) · فوز ${W.win} · شباك نظيف: حارس ${W.csGK} / مدافع ${W.csDef} · رجل المباراة ${W.motm} · صخرة الدفاع ${W.rock} · الحارس +${W.gkb} على كل هدف وأسيست إذا لعب المباراة كاملة حارس${per.mode!=='all'?' · التصويت يُضاف بعد اعتماد الجائزة':''}`}</div>`;
+    note+=useVotes?`<div class="sub">النتيجة النهائية من 100 = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت</div>`:`<details class="ptsx"><summary>كيف تنحسب النقاط؟</summary><ul class="ptl"><li>مباراة: ${W.n} (الحارس ${W.nGK})</li><li>هدف: ${W.g}</li><li>أسيست: ${W.a}</li><li>تصدية: ${W.sv} (حد ${SV_CAP} بالمباراة)</li><li>فوز: ${W.win}</li><li>شباك نظيف: حارس ${W.csGK} / مدافع ${W.csDef}</li><li>رجل المباراة: ${W.motm}</li><li>صخرة الدفاع: ${W.rock}</li><li class="w">الحارس: +${W.gkb} على كل هدف وأسيست إذا لعب المباراة كاملة حارس</li>${per.mode!=='all'?'<li class="w">التصويت يُضاف بعد اعتماد الجائزة</li>':''}</ul></details>`;
   }else if(boardTab==='avg')note='<div class="sub">معدل الأهداف في المباراة (حد أدنى 3 مباريات)</div>';
   else if(boardTab==='sv')note='<div class="sub">تصديات الحراس</div>';
   $('#lbNote').innerHTML=note;
@@ -3881,6 +3915,7 @@ function sub(path,key,toMap){
   },e=>{clearTimeout(timer);note('تعذر تحميل البيانات')});
 }
 async function init(){
+  document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic,22)});
   sndBtnRender();renderRules();renderAll();
   try{user=await claude.use('user');}catch(e){}
   try{db=await claude.use('db');}catch(e){}
@@ -3896,6 +3931,7 @@ async function init(){
 
 /* ---------- نماذج الأدمن ---------- */
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#adBody').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('okd'))admOk=e.target.open},true);
 $('#mSport').onchange=()=>{$('#mSportOther').hidden=$('#mSport').value!=='other'};
 let audSel=new Set(),audQ='';
 function renderAudBox(){
