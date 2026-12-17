@@ -6,7 +6,10 @@
 <title>تقسيمة بوبيبي للأنشطة الرياضية</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<meta name="theme-color" content="#3e281c">
+<meta name="theme-color" content="#0B1B3A">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -506,6 +509,51 @@ button.ghost{border:2px solid var(--ink);color:var(--ink);background:transparent
 .pr .b button.rmi,span.rmi.off{width:40px;height:40px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;margin:0;position:relative}
 span.rmi.off small{display:none}
 .pr .b button.rmi .ok{position:absolute;top:-4px;inset-inline-start:-4px;font-size:10px;background:var(--yl);color:var(--ink);border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center}
+
+/* ===== 43-51 ===== */
+html,body{overflow-x:clip;max-width:100%}
+.wrap{overflow-x:clip}
+/* 43: الهدّاف على كحلي */
+.tt:not(.as):not(.ap):not(.mv):not(.rk) .tn,.tt:not(.as):not(.ap):not(.mv):not(.rk) .tn a{color:#fff}
+.tt:not(.as):not(.ap):not(.mv):not(.rk) .tcn{color:var(--yl)}
+.tt:not(.as):not(.ap):not(.mv):not(.rk) .av{background:var(--yl);color:var(--ink)}
+.tt:not(.as):not(.ap):not(.mv):not(.rk) .tcn small,.tt:not(.as):not(.ap):not(.mv):not(.rk) .t2{color:#fff;opacity:.85}
+.tt:not(.as):not(.ap):not(.mv):not(.rk) .tl{color:var(--yl)}
+/* 46: حقول النماذج */
+dialog input,dialog select,dialog textarea,.card input,.card select{max-width:100%;min-width:0;box-sizing:border-box}
+dialog input[type=time],dialog input[type=date],dialog input[type=datetime-local],dialog input[type=number],dialog select{width:100%;display:block;-webkit-appearance:none;appearance:none;text-align:start;min-height:44px}
+dialog input[type=time]::-webkit-date-and-time-value,dialog input[type=date]::-webkit-date-and-time-value{text-align:start}
+.mg2>*{min-width:0}
+dialog input[type=time],dialog input[type=date]{padding-inline:8px;font-size:15px}
+dialog .row>*,dialog .grid2>*,dialog label{min-width:0}
+/* 51: شعار الهيدر */
+.hero h1{line-height:0;margin:0 0 6px}
+.hero h1 .bl{display:block;width:210px;max-width:66%;height:auto}
+/* 48: السجل */
+.logstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.logstrip button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;border:2px solid var(--ink);background:#fff;color:var(--ink);min-height:0}
+.logstrip button b{font-size:26px;line-height:1;font-weight:800}.logstrip button span{font-size:12px;font-weight:700}
+.logstrip button.on{background:var(--wood);color:#fff;border-color:var(--wood)}.logstrip button.on b{color:var(--yl)}
+details.logsec{margin:0 0 10px}details.logsec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:15px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+details.logsec>summary::-webkit-details-marker{display:none}
+details.logsec>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;margin-inline-start:8px}
+details.logsec[open]>summary::after{transform:rotate(-135deg)}
+details.logsec>summary em{font-style:normal;margin-inline-start:auto;background:var(--wood);color:#fff;border-radius:99px;padding:0 10px;font-size:13px;min-width:26px;text-align:center}
+/* 47: إحصائيات المشتركين */
+.stq{width:100%;margin:6px 0 8px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);font:inherit}
+.stsort{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.stsort button{flex:none;color:var(--ink);border-radius:99px;border:1px solid var(--line);background:#fff;min-height:36px;padding:0 14px;font-size:13px}
+.stsort button.on{background:var(--wood);color:#fff;border-color:var(--wood)}
+details.mcard{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:8px;overflow:hidden}
+details.mcard>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px}
+details.mcard>summary::-webkit-details-marker{display:none}
+.stn{flex:none;min-width:28px;height:28px;border-radius:9px;background:var(--wood);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+details.mcard .pl{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stk{display:flex;gap:10px;flex:none}
+.stk>div,.stg>div{display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.stk b{font-size:17px}.stk span,.stg span{font-size:10px;color:var(--mute)}
+.std{padding:4px 12px 12px;border-top:1px dashed var(--line)}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px;padding:10px 0}.stg b{font-size:18px}
+.stx{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -517,7 +565,7 @@ span.rmi.off small{display:none}
   <button class="me adm" id="adminBtn" hidden>🛠 الأدمن <b id="admCnt" hidden></b></button>
   <button class="me adm2" id="memBtn" hidden aria-label="اللاعبين"><span>👥 <b id="mReg">0</b></span><span>🔥 <b id="mAct">0</b></span></button>
   <div class="ball">⚽</div>
-  <h1>تقسيمة بوبيبي للأنشطة الرياضية</h1>
+  <h1><img class="bl" src="/logo-lockup.svg" alt="تقسيمة بوبيبي للأنشطة الرياضية" width="230" height="110"></h1>
   <p>موعدنا، أهدافنا، وذكرياتنا</p>
 </header>
 
@@ -556,8 +604,8 @@ span.rmi.off small{display:none}
 
   <main id="v-log" hidden>
     <h2>السجل</h2>
+    <div class="logstrip" id="logTabs"></div>
     <div class="sub" id="logSum"></div>
-    <div class="tabs" id="logTabs"><button data-t="all" class="on">الكل</button><button data-t="up">القادمة</button><button data-t="past">المنتهية</button></div>
     <div id="logList"></div>
   </main>
   <main id="v-board" hidden>
@@ -797,7 +845,7 @@ span.rmi.off small{display:none}
 (function(){
   const cache={};let rev='0',me=null,polling=false,timer=null,quiet=0;const subs={};
   let gateRes;const gate=new Promise(r=>gateRes=r);
-  const css=document.createElement('style');css.textContent='#lg{position:fixed;inset:0;z-index:9999;background:#3e281c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-family:Tajawal,sans-serif}#lg h1{font-size:26px;margin:0}#lg p{opacity:.85;margin:0;max-width:320px;line-height:1.7}#lg button{font:inherit;font-weight:800;font-size:17px;padding:14px 26px;border:0;border-radius:14px;background:#fff;color:#222;cursor:pointer}#lgout{position:fixed;bottom:6px;left:6px;font:12px Tajawal,sans-serif;opacity:.5;background:none;border:0;color:inherit;cursor:pointer;z-index:5}';document.head.appendChild(css);
+  const css=document.createElement('style');css.textContent='#lg{position:fixed;inset:0;z-index:9999;background:#0B1B3A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-family:Tajawal,sans-serif}#lg h1{font-size:26px;margin:0}#lg p{opacity:.85;margin:0;max-width:320px;line-height:1.7}#lg button{font:inherit;font-weight:800;font-size:17px;padding:14px 26px;border:0;border-radius:14px;background:#fff;color:#222;cursor:pointer}#lgout{position:fixed;bottom:6px;left:6px;font:12px Tajawal,sans-serif;opacity:.5;background:none;border:0;color:inherit;cursor:pointer;z-index:5}';document.head.appendChild(css);
   function loginScreen(msg){
     const d=document.createElement('div');d.id='lg';
     d.innerHTML='<h1>⚽ تقسيمة بوبيبي</h1><p>'+(msg||'سجّل دخولك بحساب قوقل عشان تشوف الإعلانات وتأكد حضورك')+'</p><button id="lgb">الدخول بحساب قوقل</button>';
@@ -1013,16 +1061,21 @@ function renderAnn(){
   $('#ann2').innerHTML=list.slice(2).map(matchCard).join('');
 }
 let logTab='all';
+let logOpen={up:true,past:true};
 function renderLog(){
-  const t=todayStr();
   const all=S.matches.filter(m=>!m.priv).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.time||'').localeCompare(a.time||''));
-  const nCx=all.filter(m=>m.cancelled).length,nUp=all.filter(m=>!isDone(m)&&!m.cancelled).length;
-  $('#logSum').textContent=`${all.length} مباراة · ${all.length-nUp-nCx} منتهية · ${nUp} قادمة${nCx?' · '+nCx+' ملغاة':''}`;
-  for(const b of document.querySelectorAll('#logTabs button'))b.classList.toggle('on',b.dataset.t===logTab);
-  let list=all.filter(m=>logTab==='all'||(logTab==='up'?(!isDone(m)&&!m.cancelled):isDone(m)));
-  if(logTab==='up')list.reverse();
-  $('#logList').innerHTML=list.length?list.map(matchCard).join(''):'<div class="card empty">ما فيه مباريات هني</div>';
+  const up=all.filter(m=>!isDone(m)&&!m.cancelled).reverse(),past=all.filter(m=>isDone(m)),nCx=all.filter(m=>m.cancelled).length;
+  const box=(t,n,l)=>`<button data-t="${t}" class="${logTab===t?'on':''}"><b>${n}</b><span>${l}</span></button>`;
+  $('#logTabs').innerHTML=box('all',all.length,'الإجمالي')+box('past',past.length,'المنتهية')+box('up',up.length,'القادمة');
+  $('#logSum').textContent=nCx?`منها ${nCx} ملغاة`:'';
+  const sec=(k,title,arr)=>arr.length?`<details class="logsec" data-k="${k}"${logOpen[k]?' open':''}><summary>${title} <em>${arr.length}</em></summary>${arr.map(matchCard).join('')}</details>`:'';
+  let h;
+  if(logTab==='up')h=sec('up','القادمة',up);
+  else if(logTab==='past')h=sec('past','المنتهية',past);
+  else{const cx=all.filter(m=>m.cancelled&&!isDone(m));h=sec('up','القادمة',up)+sec('past','المنتهية',past)+(cx.length?`<details class="logsec" data-k="cx"><summary>الملغاة <em>${cx.length}</em></summary>${cx.map(matchCard).join('')}</details>`:'')}
+  $('#logList').innerHTML=h||'<div class="card empty">ما فيه مباريات هني</div>';
 }
+$('#logList').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('logsec')&&d.dataset.k in logOpen)logOpen[d.dataset.k]=d.open},true);
 $('#logTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){logTab=b.dataset.t;renderLog()}});
 
 /* ---------- آلة المباراة: الأحداث تغذي الإحصائيات ---------- */
@@ -2037,17 +2090,28 @@ function memberRows(){
     return {uid,name:nameOf(uid),no:+ac.no||1e9,lv:L.lv?L.lv.i+' '+L.lv.n+(L.honor||L.custom.length?' 🏅':''):'—',lvn:L.idx,n:t.n,g:t.g,a:t.a,sv:t.sv,ov:+statScore(t,hasGK(uid)).toFixed(1),inn,out,sub,watch,none,voted,novote:elig-voted,aw:mo+yr+mm+fxn+rkn,awt:chips.join('')};
   });
 }
-function renderStats(){
+let stQ='';
+function renderStatsList(){
   const rows=memberRows();ensureNames(rows.map(r=>r.uid));
   const k=stSort.k;
   rows.sort((x,y)=>{const a=k==='lv'?x.lvn:x[k],b=k==='lv'?y.lvn:y[k];const c=typeof a==='string'?a.localeCompare(b,'ar'):a-b;return (c||x.no-y.no)*stSort.d});
-  const cols=[['name','اللاعب'],['no','#'],['lv','المستوى'],['n','مباريات'],['g','⚽'],['a','🎯'],['sv','🧤'],['ov','نقاط'],['inn','شارك'],['out','Not Going'],['sub','احتياط'],['watch','مشاهد'],['none','بدون تسجيل'],['voted','صوّت'],['novote','ما صوّت'],['aw','جوائز']];
-  $('#stBody').innerHTML=`<h3>📊 إحصائيات المشتركين</h3><div class="hint">المباريات المنتهية فقط. «شارك» يشمل الاحتياط اللي تصعّد. «بدون تسجيل» = ما اختار أي خيار. «ما صوّت» = مرات كان يحق له التصويت لرجل المباراة وما صوّت. اضغط على العمود للترتيب، وعلى الاسم لفتح ملفه. رموز الجوائز: 🌟 رجل المباراة · 🛡 صخرة الدفاع · 📅 لاعب الشهر · 🏆 لاعب السنة · ⚽ Fantasy.</div>
-  <div class="stwrap"><table class="stt"><tr>${cols.map(([c,l])=>`<th data-sk="${c}">${l}${stSort.k===c?(stSort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>
-  ${rows.map(r=>`<tr><td><a class="pl" data-uid="${esc(r.uid)}">${esc(r.name)}</a></td><td>${r.no>1e8?'—':r.no}</td><td>${esc(r.lv)}</td><td>${r.n}</td><td>${r.g}</td><td>${r.a}</td><td>${r.sv}</td><td>${r.ov}</td><td>${r.inn}</td><td>${r.out}</td><td>${r.sub}</td><td>${r.watch}</td><td>${r.none}</td><td>${r.voted}</td><td>${r.novote}</td><td>${r.awt||'—'}</td></tr>`).join('')}</table></div>`;
+  const q=stQ.trim(),list=q?rows.filter(r=>(r.name||'').includes(q)||String(r.no)===q):rows;
+  const cell=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  $('#stList').innerHTML=list.length?list.map(r=>`<details class="mcard"><summary><span class="stn">${r.no>1e8?'—':r.no}</span><a class="pl" data-uid="${esc(r.uid)}">${esc(r.name)}</a><span class="stk">${cell(r.n,'مباريات')}${cell(r.g,'أهداف')}${cell(r.ov,'نقاط')}</span></summary>
+  <div class="std"><div class="stg">${cell(r.a,'أسيست')}${cell(r.sv,'تصديات')}${cell(r.inn,'شارك')}${cell(r.out,'Not Going')}${cell(r.sub,'احتياط')}${cell(r.watch,'مشاهد')}${cell(r.none,'بدون تسجيل')}${cell(r.voted,'صوّت')}${cell(r.novote,'ما صوّت')}</div>
+  <div class="stx"><span>المستوى: ${esc(r.lv)}</span>${r.awt?`<span class="awr">${r.awt}</span>`:''}</div></div></details>`).join(''):'<div class="empty">ما فيه نتائج</div>';
+}
+function renderStats(){
+  const sorts=[['no','الرقم'],['n','الحضور'],['g','الأهداف'],['ov','النقاط'],['name','الاسم']];
+  $('#stBody').innerHTML=`<h3>إحصائيات المشتركين</h3><div class="hint">المباريات المنتهية فقط. «شارك» يشمل الاحتياط اللي تصعّد. «بدون تسجيل» = ما اختار أي خيار. «ما صوّت» = مرات كان يحق له التصويت لرجل المباراة وما صوّت. اضغط على اللاعب لعرض التفاصيل.</div>
+  <input type="search" id="stQ" class="stq" placeholder="ابحث باسم اللاعب أو رقمه" value="${esc(stQ)}">
+  <div class="stsort">${sorts.map(([c,l])=>`<button data-sk="${c}" class="${stSort.k===c?'on':''}">${l}${stSort.k===c?(stSort.d>0?' ▲':' ▼'):''}</button>`).join('')}</div>
+  <div id="stList"></div>`;
+  renderStatsList();
 }
 function openStats(){renderStats();$('#dStats').showModal()}
-$('#stBody').addEventListener('click',e=>{const th=e.target.closest('th[data-sk]');if(!th)return;const k=th.dataset.sk;if(stSort.k===k)stSort.d*=-1;else{stSort.k=k;stSort.d=(k==='name'||k==='no')?1:-1}renderStats()});
+$('#stBody').addEventListener('input',e=>{if(e.target.id==='stQ'){stQ=e.target.value;renderStatsList()}});
+$('#stBody').addEventListener('click',e=>{const th=e.target.closest('button[data-sk]');if(!th)return;const k=th.dataset.sk;if(stSort.k===k)stSort.d*=-1;else{stSort.k=k;stSort.d=(k==='name'||k==='no')?1:-1}renderStats()});
 
 /* ---------- اقتراحات القوانين ---------- */
 function renderSugBox(){
