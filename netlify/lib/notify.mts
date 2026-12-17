@@ -300,3 +300,50 @@ export async function onWelcome(uid: string) {
   const body = `🎉 مبروك${nm ? ' يا ' + nm : ''}! تم قبولك في تقسيمة بوبيبي للأنشطة الرياضية. حياك الله معنا ⚽ سجّل حضورك من إعلانات اللعب، ومن 🔔 تقدر تتحكم بالإشعارات اللي توصلك.`;
   await notifyUsers({ uids: [uid], key: 'welcome', kind: 'welcome', h: '🎉 مبروك القبول', t: body, title: '🎉 مبروك، تم قبولك' });
 }
+
+
+export async function onTeamsChanged(mid: string, prev: any, data: any) {
+  const m: any = (await readColl('matches'))[mid]; if (!m || m.cancelled) return;
+  const sideOf = (T: any, u: string) => (T && Array.isArray(T.g) && T.g.includes(u) ? 'g' : T && Array.isArray(T.c) && T.c.includes(u) ? 'c' : '');
+  const ts = Date.now().toString(36);
+  for (const side of ['g', 'c']) {
+    const uids = (Array.isArray(data && data[side]) ? data[side] : []).filter((x: any) => typeof x === 'string' && !x.startsWith('g:') && sideOf(prev, x) !== side);
+    if (uids.length) await notifyUsers({ uids, key: 't' + mid + side + ts, kind: 'teams', h: '📋 التشكيلة', t: T.team(m, side), title: '📋 تحديث التشكيلة', mid });
+  }
+}
+
+/* انسحب لاعب بعد نشر التشكيلة: يدخل بدله أول لاعب غير موزّع (الاحتياطي اللي تصعّد) بنفس الفريق، بدون إشعار */
+export async function syncTeams() {
+  const [matches, rsvps, access, teams, drafts] = await Promise.all([readColl('matches'), readColl('rsvps'), readColl('access'), readColl('teams'), readColl('teamsDraft')]);
+  const now = Date.now();
+  for (const [mid, T] of Object.entries<any>(teams)) {
+    const m: any = matches[mid]; if (!m || m.cancelled || !T) continue;
+    const st = startMs(m); if (!isFinite(st) || st < now) continue;
+    const cap = +m.format ? 2 * +m.format : Infinity, gOpen = m.guests !== false;
+    const ents: any[] = [];
+    for (const [u, r] of Object.entries<any>(rsvps)) {
+      if (!access[u] || access[u].status !== 'ok') continue;
+      const x = r && r.m && r.m[mid]; if (x && x.s) ents.push({ uid: u, s: x.s, g: gOpen ? Math.max(0, Math.min(5, +x.g || 0)) : 0, ts: +x.ts || 0, vol: x.s === 'sub' && x.w === 0 });
+    }
+    ents.sort((a, b) => a.ts - b.ts || (a.uid < b.uid ? -1 : 1));
+    const going = new Map<string, number>(); let used = 0;
+    for (const p of ents.filter((p) => p.s === 'in' || (cap !== Infinity && p.s === 'sub' && !p.vol))) {
+      if (cap !== Infinity && used >= cap) break;
+      const g = cap === Infinity ? p.g : Math.max(0, Math.min(p.g, cap - used - 1));
+      going.set(p.uid, g); used += 1 + g;
+    }
+    const valid = (id: string) => { if (id.startsWith('g:')) { const [, u, i] = id.split(':'); return going.has(u) && +i <= (going.get(u) as number); } return going.has(id); };
+    const oldG: string[] = Array.isArray(T.g) ? T.g : [], oldC: string[] = Array.isArray(T.c) ? T.c : [];
+    const g = oldG.filter(valid), c = oldC.filter(valid);
+    const remG = oldG.filter((id) => !id.startsWith('g:') && !valid(id)).length, remC = oldC.filter((id) => !id.startsWith('g:') && !valid(id)).length;
+    const used2 = new Set([...g, ...c]);
+    const free = [...going.keys()].filter((u) => !used2.has(u));
+    for (let i = 0; i < remG && free.length; i++) g.push(free.shift() as string);
+    for (let i = 0; i < remC && free.length; i++) c.push(free.shift() as string);
+    if (JSON.stringify(g) === JSON.stringify(oldG) && JSON.stringify(c) === JSON.stringify(oldC)) continue;
+    const gn: Record<string, any> = {}; for (const [k, v] of Object.entries<any>(T.gn || {})) if (g.includes(k) || c.includes(k)) gn[k] = v;
+    const ts = Date.now();
+    await mutate('teams', (cur) => ({ ...cur, [mid]: { ...(cur[mid] || {}), g, c, gn, ts } }));
+    if (drafts[mid]) await mutate('teamsDraft', (cur) => ({ ...cur, [mid]: { ...(cur[mid] || {}), g, c, gn, ts } }));
+  }
+}

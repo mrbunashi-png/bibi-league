@@ -1,7 +1,7 @@
 import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
 import * as webpush from 'web-push';
-import { checkFull, onTeamsPublished, onCancel, queueGallery, sendTests, onTourMatch, onTourResult, onWelcome } from '../lib/notify.mts';
+import { checkFull, syncTeams, onTeamsChanged, onTeamsPublished, onCancel, queueGallery, sendTests, onTourMatch, onTourResult, onWelcome } from '../lib/notify.mts';
 import { saveFantasy, ridOf } from '../lib/fantasy.mts';
 import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom } from '../lib/backup.mts';
 
@@ -296,6 +296,7 @@ export default async (req: Request) => {
       if (admin && c === 'access' && (o.op === 'set' || o.op === 'update') && o.data && o.data.status === 'ok') {
         try { const pa: any = (await readColl('access'))[id]; if (!pa || pa.status !== 'ok') postHook = () => onWelcome(id); } catch {}
       }
+      let prevTeams: any = null; if (c === 'teams' && o.op === 'set') { try { prevTeams = (await readColl('teams'))[id]; } catch {} }
       if (o.op === 'delete') await mutate(c, (cur) => { const n = { ...cur }; delete n[id]; return n; });
       else if (o.op === 'update') await mutate(c, (cur) => ({ ...cur, [id]: { ...(cur[id] || {}), ...(o.data || {}) } }));
       else if (o.op === 'set' || o.op === 'add') {
@@ -305,12 +306,12 @@ export default async (req: Request) => {
       out.push({ path: c + '/' + id });
       try {
         if (postHook) await postHook();
-        if (admin && c === 'teams' && o.op === 'set') await onTeamsPublished(id, o.data);
+        if (admin && c === 'teams' && o.op === 'set') { if (o.notifyChanged) await onTeamsChanged(id, prevTeams, o.data); else if (!o.silent) await onTeamsPublished(id, o.data); }
         if (admin && c === 'gallery' && o.op === 'add') await queueGallery(o.data && o.data.mid ? String(o.data.mid) : undefined, uid);
       } catch {}
     }
     await bump();
-    if (ops.some((x: any) => String(x.path || '').startsWith('rsvps'))) { try { await checkFull(); } catch {} }
+    if (ops.some((x: any) => String(x.path || '').startsWith('rsvps'))) { try { await checkFull(); } catch {} try { await syncTeams(); } catch {} }
     return json({ ok: true, out });
   }
 
