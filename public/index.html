@@ -227,6 +227,9 @@ a.pl{color:var(--ink);font-weight:700;text-decoration:underline dotted;text-unde
 .pib small{display:block;color:var(--mute);font-size:11px;margin-bottom:3px}
 .pib b{font-size:18px}
 .pch{display:flex;flex-wrap:wrap;gap:6px}
+.pch .gch{display:inline-flex;align-items:center;gap:6px;padding-inline-end:4px}
+.gch .gx{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(11,27,58,.14);color:#0B1B3A}
+.gch .gx:active{background:rgba(11,27,58,.3)}
 .pch span{background:var(--y,#FFD23F);color:#0B1B3A;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
 .cmpc{border:1px solid var(--line,rgba(120,120,140,.25));border-radius:14px;padding:10px;margin:8px 0}
 .cmpc small{color:var(--mute)}
@@ -2196,8 +2199,8 @@ function renderPlayerHead(){
   else if(isAdmin()&&st!=='ok')msg=st==='no'?'مرفوض':'بانتظار الموافقة';
   const gear=canEditP(uid)&&p.name?`<button class="gear" data-gear="1" aria-label="تعديل البيانات" title="تعديل البيانات">⚙️</button>`:'';
   const no=S.access[uid]&&S.access[uid].no?`<span class="pbadge">عضو #${S.access[uid].no}</span>`:'';
-  const gB=(uid===myId||isAdmin())?Object.values(S.groups||{}).filter(g=>g&&!g.arch&&(g.members||[]).includes(uid)).map(g=>`<span>${g.def?'⭐ ':''}${esc(g.name)}</span>`).join(''):'';
-  const gLv=(uid===myId)?Object.entries(S.groups||{}).filter(([,g])=>g&&!g.arch&&(g.members||[]).includes(uid)).map(([id,g])=>`<button class="pleavebtn" data-gleave="${esc(id)}">خروج من «${esc(g.name)}»</button>`).join(''):'';
+  const gB=(uid===myId||isAdmin())?Object.entries(S.groups||{}).filter(([,g])=>g&&!g.arch&&(g.members||[]).includes(uid)).map(([id,g])=>`<span class="gch">${g.def?'⭐ ':''}${esc(g.name)}${uid===myId?`<button class="gx" data-gleave="${esc(id)}" aria-label="خروج من ${esc(g.name)}" title="خروج من القروب"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>`:''}</span>`).join(''):'';
+  const gLv='';
   const lvB=(L.lv?`<span class="pbadge">${esc(L.lv.i)} ${esc(L.lv.n)}</span>`:'');
   const pinfo=(no||pl.length||gB)?`<div class="pinfo">${no?`<div class="pib"><small>رقم العضوية</small><b>${esc(S.access[uid].no)}#</b></div>`:''}${pl.length?`<div class="pib"><small>المركز</small><div class="pch">${pl.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}${gB?`<div class="pib wide"><small>القروبات</small><div class="pch">${gB}</div></div>`:''}</div>`:'';
   const fq=(()=>{try{const q=fRankOf(uid);return q?`<span class="pbadge" style="background:#ffd9ea;color:#a3205f">⚽ Bibi's Fantasy: المركز ${q.rank} من ${q.of} · ${q.tot} نقطة</span>`:''}catch(e){return ''}})();
