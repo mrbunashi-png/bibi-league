@@ -571,6 +571,7 @@ ul.pl{list-style:none;margin:0;padding:0}
 .chip button{padding:0 4px;min-height:0;border:0;background:transparent;color:var(--mute);font-size:13px}
 .mgm{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px;max-height:140px;overflow:auto}
 #geSub{flex:1;min-width:0}
+.grpbox label{display:flex;align-items:center;gap:8px;margin:6px 0}.grpbox input[type=checkbox]{width:auto;flex:0 0 auto}
 .admchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px}.admchips button{flex:0 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}.admchips button.on{background:var(--wood);color:#fff;border-color:var(--wood)}.admchips b{margin-inline-start:4px}
 
 /* ---------- الوضع الداكن ---------- */
@@ -908,6 +909,10 @@ html[data-theme=dark] body:not(.fan) .tt.as .av{background:#0B1B3A;color:#FFD23F
   <div class="mfs"><b>👥 لمن؟</b>
     <select id="mAud"><option value="all">للجميع</option><option value="groups">مجموعة أو أكثر</option><option value="players">لاعبون محددون (حدث خاص)</option></select>
     <div id="mAudBox" hidden></div>
+    <div id="mGstWrap" hidden><label class="mgchk"><input type="checkbox" id="mGstOn"> 🤝 محتاجين نكمل العدد (ادعُ ضيوف من قروبات ثانية)</label>
+      <div id="mGstBox" hidden><label>عدد مقاعد الضيوف</label><input id="mGstSeats" type="number" min="1" max="50" value="2" inputmode="numeric">
+      <label>طريقة القبول</label><select id="mGstMode"><option value="auto">تلقائي (أول من يسجل)</option><option value="approve">بموافقتك</option></select>
+      <label>القروبات المدعوة</label><div id="mGstGrps" class="grpbox"></div></div></div>
   </div>
   <div class="row"><button id="mSave">نشر</button><button class="ghost" data-close>إلغاء</button></div>
 </dialog>
@@ -1073,7 +1078,7 @@ function deemoji(root){
 (()=>{let q=0;const run=()=>{q=0;deemoji(document.body)};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,characterData:true});document.addEventListener('DOMContentLoaded',run)})();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const APP_URL=location.origin+'/';
-const S={reports:{},audit:{},matches:[],stats:{},players:{},gallery:[],rsvps:{},names:{},access:{},config:{},votes:{},awards:{},teams:{},teamsDraft:{},feed:[],reacts:{},motm:{},bans:{},inbox:{},views:{},events:{},suggestions:{},alerts:{},rock:{},groups:{},thanks:{},tournaments:{},emails:{},fantasy:{},fround:{},ready:{}};
+const S={greq:{},gnames:{},reports:{},audit:{},matches:[],stats:{},players:{},gallery:[],rsvps:{},names:{},access:{},config:{},votes:{},awards:{},teams:{},teamsDraft:{},feed:[],reacts:{},motm:{},bans:{},inbox:{},views:{},events:{},suggestions:{},alerts:{},rock:{},groups:{},thanks:{},tournaments:{},emails:{},fantasy:{},fround:{},ready:{}};
 let db=null,user=null,assets=null,timer=null,myId=null,openId=null,syncing=false,adminSeeded=false,numbering=false,chain=Promise.resolve();
 
 /* ---------- الوقت والعنوان ---------- */
@@ -1158,7 +1163,7 @@ function latestMatchId(){let b=null;for(const m of S.matches){if(m.priv)continue
 function liveLine(mid){const ag=evAgg(mid);return ag?`<div class="s live">⚽ النتيجة: 🔵 ${ag.gs} - ${ag.cs} 🔴</div>`:''}
 function audHas(m,u){const a=m&&m.aud;if(!a||!a.ids||!a.ids.length)return true;if(a.t==='players')return a.ids.includes(u);const g=S.groups||{};return a.ids.some(id=>g[id]&&(g[id].members||[]).includes(u))}
 function audName(m){if(m&&m.tid)return '';const a=m&&m.aud;if(!a||!a.ids||!a.ids.length)return m&&m.audName||'';if(a.t==='players')return 'لاعبين مختارين ('+a.ids.length+')';const g=S.groups||{};return a.ids.map(id=>g[id]&&g[id].name).filter(Boolean).join(' + ')||'مجموعة'}
-function matchBadge(m){const n=audName(m);return (m.tid?`<div class="audb" style="background:#7a4fb0">🏆 ${esc(m.tn||'بطولة')}${m.rdn?' · '+esc(m.rdn):''}</div>`:'')+(n?`<div class="audb">🔒 خاص بـ ${esc(n)}</div>`:'')+matchBadge0(m)}
+function matchBadge(m){const n=audName(m);const gb=m.gst?`<div class="audb" style="background:#2e7d4f">🤝 ${m.guest?'محتاجين نكمل العدد — أنت مدعو كضيف':'محتاجين نكمل العدد ('+m.gst.seats+' مقاعد)'}</div>`:'';return gb+(m.tid?`<div class="audb" style="background:#7a4fb0">🏆 ${esc(m.tn||'بطولة')}${m.rdn?' · '+esc(m.rdn):''}</div>`:'')+(n?`<div class="audb">🔒 خاص بـ ${esc(n)}</div>`:'')+matchBadge0(m)}
 function matchBadge0(m){
   if(m.cancelled)return `<div class="bigcx">🚫 مباراة ملغاة${m.cancelReason?' · '+esc(m.cancelReason):''}</div>`;
   if(isDone(m))return '<div class="bigdone">🏁 انتهت المباراة</div>';
@@ -1520,7 +1525,7 @@ function renderSheet(){
       types.map(t=>t.i+' '+t.l).join(' · ')+'. اضغط الأيقونة ينرسل الإشعار فورًا ويظهر ✓ بعد الإرسال.');
   }
   const calc=(canMgr(openId)&&isFB(m))?sec('calc','🎮 آلة المباراة (لك فقط)',agL?`${agL.gs}-${agL.cs}`:'',calcHtml(openId),'الأهداف والأسيست والتصديات تنحسب للاعبين تلقائيًا بعد ما تصير المباراة «انلعبت».'):'';
-  $('#shBody').innerHTML=head+liveCard+mine+
+  $('#shBody').innerHTML=head+guestReqBlock(m)+guestBlock(m,past)+liveCard+((m.guest&&m.gst&&m.gst.mode==='approve'&&!m.gme&&!past)?'':mine)+
     (teams?`<details class="sec" data-sec="teams" ${secOpen.teams?'open':''}><summary><span>⚔️ التشكيلة</span><b></b></summary>${teams}</details>`:'')+
     sec('going','✅ Going',L.cap===Infinity?L.used:L.used+'/'+L.cap,list(L.going,false))+
     ((L.queue.length+L.vol.length)?sec('queue','🪑 احتياط',L.queue.length+L.vol.length,list(L.queue.concat(L.vol),true)):'')+
@@ -2021,6 +2026,7 @@ function renderPlayerHead(){
   const gear=canEditP(uid)&&p.name?`<button class="gear" data-gear="1" aria-label="تعديل البيانات" title="تعديل البيانات">⚙️</button>`:'';
   const no=S.access[uid]&&S.access[uid].no?`<span class="pbadge">عضو #${S.access[uid].no}</span>`:'';
   const gB=(uid===myId||isAdmin())?Object.values(S.groups||{}).filter(g=>g&&(g.members||[]).includes(uid)).map(g=>`<span class="pbadge">👥 ${esc(g.name)}</span>`).join(''):'';
+  const gLv=(uid===myId&&!isAdmin())?Object.entries(S.groups||{}).filter(([,g])=>g&&(g.members||[]).includes(uid)).map(([id,g])=>`<button class="ghost" data-gleave="${esc(id)}" style="font-size:12px">خروج من «${esc(g.name)}»</button>`).join(''):'';
   const lvB=(L.lv?`<span class="pbadge">${esc(L.lv.i)} ${esc(L.lv.n)}</span>`:'')+gB;
   const fq=(()=>{try{const q=fRankOf(uid);return q?`<span class="pbadge" style="background:#ffd9ea;color:#a3205f">⚽ Bibi's Fantasy: المركز ${q.rank} من ${q.of} · ${q.tot} نقطة</span>`:''}catch(e){return ''}})();
   const hon=(L.honor?`<span class="pbadge">${esc(L.cfg.honor.i)} ${esc(L.cfg.honor.n)}</span>`:'')+L.custom.map(c=>`<span class="pbadge">🎖 ${esc(c)}</span>`).join('');
@@ -2032,7 +2038,7 @@ function renderPlayerHead(){
   const ban=bi&&bi.active?`<div class="pban">⛔ عقوبة حرمان من اللعب<br>النوع: ${esc(bi.b.reason||'—')}<br>الحرمان: ${bi.b.games} ${bi.b.games>10?'':'مباراة'} · المتبقي: ${bi.left}</div>`:'';
   $('#plHead').innerHTML=`<div class="pcover"></div><div class="pbody">${gear}<div class="pav">${avatar(uid,'big')}</div>
     <h3 class="pn">${esc(nameOf(uid))}</h3>
-    <div class="pmeta">${pl.map(x=>`<span class="pbadge">${esc(x)}</span>`).join('')}${no}${lvB}${fq}${hon}</div>
+    <div class="pmeta">${pl.map(x=>`<span class="pbadge">${esc(x)}</span>`).join('')}${no}${lvB}${fq}${hon}</div>${gLv?`<div class="row" style="flex-wrap:wrap">${gLv}</div>`:''}
     ${uid===myId?'<div class="sub">هذا ملفك</div>':''}</div>
     <div class="pst">${cell(t.n,'مباراة')}${cell(t.g,'⚽ أهداف')}${cell(t.a,'🎯 تمريرات')}${gk?cell(t.sv,'🧤 تصديات'):cell(t.g+t.a,'مساهمات')}${cell(t.mv||0,'🌟 رجل المباراة')}${cell(rk,'🛡 صخرة')}${cell(+statScore(t,gk).toFixed(1),'نقاط')}${cell(L.lv?esc(L.lv.i):'—',L.lv?esc(L.lv.n):'بدون مستوى')}</div>
     ${ban}${emH}${msg?`<div class="msg">${msg}</div>`:''}`;
@@ -2450,7 +2456,7 @@ function renderGroups(){
   const g=Object.entries(S.groups||{}).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||'','ar'));
   bx.innerHTML=`<h3>👥 المجموعات</h3><div class="hint">المجموعة تستخدمها لتوجيه إعلان اللعب لناس محددين، فيظهر لهم فقط ولا يقدر غيرهم يسجل.</div>`+
     (g.length?g.map(([id,x])=>`<div class="ent"><div class="who"><div><b>${esc(x.name)}</b><small>${(x.members||[]).length} لاعب</small></div></div><div class="b"><button class="ghost" data-gedit="${esc(id)}">تعديل</button><button class="red" data-gdel="${esc(id)}">حذف</button></div></div>`).join(''):'<div class="empty">ما عندك مجموعات للحين</div>')+
-    `<div class="row"><button data-gnew="1">➕ مجموعة جديدة</button></div>`;
+    `<div class="row"><button data-gnew="1">➕ مجموعة جديدة</button></div>`+(g.some(([,x])=>x.def)?'':`<div class="row"><button class="ghost" data-gdef="1">⭐ إنشاء «قروب اللعب الودي» من كل اللاعبين</button></div><div class="hint">المباريات القديمة (بدون قروب) تنحسب تلقائياً ضمنه في الليدربورد والفلاتر.</div>`);
 }
 $('#grpBody').addEventListener('input',e=>{
   if(!grpEd)return;
@@ -2467,6 +2473,7 @@ $('#grpBody').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!isAdmin())return;const d=b.dataset;
   if(d.gnew){grpEd={id:null,name:'',sel:new Set(),subs:new Set(),q:''};renderGroups();return}
   if(d.gback){grpEd=null;renderGroups();return}
+  if(d.gdef){b.disabled=true;try{const id='g'+Date.now().toString(36);const gd={name:'قروب اللعب الودي',members:regList(),subs:[],def:true,ts:Date.now()};await db.doc('groups/'+id).set(gd);S.groups[id]=gd;renderGroups();renderAll()}catch(err){b.disabled=false;note('ما انحفظ')}return}
   if(d.gall){regList().filter(u=>!grpEd.q||nameOf(u).includes(grpEd.q)).forEach(u=>grpEd.sel.add(u));renderGroups();return}
   if(d.gnone){grpEd.sel=new Set();renderGroups();return}
   if(d.gsubadd){const v=$('#geSub').value;if(v){grpEd.subs.add(v);renderGroups()}return}
@@ -2486,7 +2493,7 @@ $('#grpBody').addEventListener('click',async e=>{
     b.disabled=true;
     try{
       const id=grpEd.id||('g'+Date.now().toString(36));
-      const old0=S.groups[id]||{};const gd={name,members:[...grpEd.sel],subs:[...(grpEd.subs||[])],ts:Date.now()};if(old0.inv)gd.inv=old0.inv;await db.doc('groups/'+id).set(gd);
+      const old0=S.groups[id]||{};const gd={name,members:[...grpEd.sel],subs:[...(grpEd.subs||[])],ts:Date.now()};if(old0.inv)gd.inv=old0.inv;if(old0.pub)gd.pub=true;if(old0.def)gd.def=true;await db.doc('groups/'+id).set(gd);
       S.groups[id]=gd;grpEd=null;renderGroups();renderAll();
     }catch(err){b.disabled=false;note('ما انحفظت، جرب مرة ثانية');setTimeout(()=>note(''),2500)}
   }
@@ -3267,7 +3274,8 @@ for(const id of ['#gal','#mediaGrid'])$(id).addEventListener('click',e=>{const g
 
 /* ---------- Leaderboard ---------- */
 const NOW=new Date();
-let grpF='all';const inGrpF=m=>grpF==='all'||mGroups(m).includes(grpF);
+let grpF='all';const defG=()=>{const e=Object.entries(S.groups||{}).find(([,g])=>g&&g.def);return e?e[0]:null};
+const inGrpF=m=>{if(grpF==='all')return true;const g=mGroups(m);return g.length?g.includes(grpF):grpF===defG()};
 let boardTab='ov',lbSig='',per={mode:'all',y:NOW.getFullYear(),m:NOW.getMonth()+1};
 const W={gkb:1,g:3,a:2,n:1,nGK:2,sv:0.5,win:1,csGK:2,csDef:1,motm:3,rock:3}; /* هدف 3، أسيست 2، مباراة 1 (الحارس 2)، تصدية 0.5 (حد 15/مباراة)، فوز +1، شباك نظيف: حارس +2 ومدافع +1 */
 const SV_CAP=15;const DEF=new Set(['CB','LB','RB','LWB','RWB']);
@@ -3616,7 +3624,6 @@ function renderBoard(){
   if(lbSig!==per.mode+'|'+lbYears().join('')+'|'+Object.keys(S.groups||{}).join())renderBoardControls();
   const pred=perPred();
   let ids=regList();if(isAdmin()&&myId&&!ids.includes(myId))ids.unshift(myId);
-  if(grpF!=='all'){const gm=((S.groups||{})[grpF]||{}).members||[];ids=ids.filter(u=>gm.includes(u))}
   ensureNames(ids);
   const no=u=>(+(S.access[u]||{}).no)||1e9;
   const rows=ids.map(uid=>{const t=totalsP(uid,pred);const gk=hasGK(uid);return {uid,...t,gk,ga:t.g+t.a,avg:t.n>=3?t.g/t.n:0,ov:statScore(t,gk),v:0}});
@@ -3626,7 +3633,8 @@ function renderBoard(){
     const maxS=Math.max(0,...rows.map(r=>r.ov)),maxV=Math.max(0,...Object.values(aw.tally));
     rows.forEach(r=>{r.v=aw.tally[r.uid]||0;r.ov=100*((1-VOTE.w)*(maxS?r.ov/maxS:0)+VOTE.w*(maxV?r.v/maxV:0))});
   }
-  const list=rows.filter(r=>boardTab!=='sv'||r.gk||r.sv>0)
+  const gmem=grpF==='all'?null:(((S.groups||{})[grpF]||{}).members||[]);
+  const list=rows.filter(r=>!gmem||gmem.includes(r.uid)||r.n>0).filter(r=>boardTab!=='sv'||r.gk||r.sv>0)
     .sort((x,y)=>y[boardTab]-x[boardTab]||y.g-x.g||y.a-x.a||y.n-x.n||no(x.uid)-no(y.uid));
   const fmt=v=>boardTab==='avg'?(v>0?v.toFixed(2):'—'):boardTab==='ov'?String(+v.toFixed(1)):String(v);
   let note='';
@@ -4341,7 +4349,7 @@ async function init(){
   try{if(user&&user.id)myId=await user.id()}catch(e){}
   if(!db){note('سجّل دخولك عشان تشوف البيانات');return}
   timer=setTimeout(()=>note('البيانات ما وصلت للحين، ممكن تكون قديمة'),10000);
-  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('fantasy','fantasy',true);sub('fround','fround',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);if(isAdmin()){sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
+  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('fantasy','fantasy',true);sub('fround','fround',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);sub('greq','greq',true);sub('gnames','gnames',true);if(isAdmin()){sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
   if(myId&&!isAdmin()){$('#meBtn').hidden=false;$('#bellBtn').hidden=false}
   if(isAdmin()){$('#adminBtn').hidden=false;$('#memBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm')}
   if(user&&user.canEdit&&user.canEdit()){document.querySelectorAll('[data-admin]').forEach(e=>e.classList.add('show'))}
@@ -4354,7 +4362,52 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 $('#adBody').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('okd'))admOk=e.target.open},true);
 $('#mSport').onchange=()=>{$('#mSportOther').hidden=$('#mSport').value!=='other'};
 let audSel=new Set(),audQ='';
-function renderAudBox(){
+
+let gstSel=new Set();
+const allGroupNames=()=>{const o={};Object.entries(S.gnames||{}).forEach(([id,g])=>{if(g&&g.name)o[id]=g.name});Object.entries(S.groups||{}).forEach(([id,g])=>{if(g&&g.name)o[id]=g.name});return o};
+function renderGst(){
+  const wrap=$('#mGstWrap');if(!wrap)return;
+  const show=$('#mAud').value==='groups'&&audSel.size>0;
+  wrap.hidden=!show;if(!show)return;
+  const on=$('#mGstOn').checked;$('#mGstBox').hidden=!on;if(!on)return;
+  const names=allGroupNames();
+  const opts=Object.entries(names).filter(([id])=>!audSel.has(id));
+  $('#mGstGrps').innerHTML=opts.length?opts.map(([id,n])=>`<label><input type="checkbox" data-gg="${esc(id)}" ${gstSel.has(id)?'checked':''}> ${esc(n)}</label>`).join(''):'<div class="hint">ما فيه قروبات ثانية</div>';
+}
+$('#mGstOn').addEventListener('change',renderGst);
+$('#mGstGrps').addEventListener('change',e=>{const g=e.target.dataset.gg;if(!g)return;if(e.target.checked)gstSel.add(g);else gstSel.delete(g)});
+function guestBlock(m,past){
+  if(past||!m||!m.gst)return '';
+  if(m.guest){
+    const st=(S.greq||{})[m.id]&&(S.greq[m.id][myId]);
+    let h=`<div class="msg">🤝 أنت ضيف من قروب ثاني — ${m.gst.seats} مقاعد للضيوف ${m.gst.mode==='approve'?'(بموافقة المشرف)':'(أول من يسجل)'}</div>`;
+    if(m.gst.mode==='approve'&&!m.gme)h+=st?`<div class="msg">⏳ طلبك عند المشرف، بيوصلك إشعار</div>`:`<div class="mine"><button data-greq="1">🤝 اطلب مقعد</button></div>`;
+    return h;
+  }
+  return '';
+}
+function guestReqBlock(m){
+  if(!m||!m.gst||!canMgr(m.id))return '';
+  const q=(S.greq||{})[m.id]||{};const ids=Object.keys(q);
+  const nm=Object.keys(allGroupNames()).filter(id=>(m.gst.ids||[]).includes(id)).map(id=>allGroupNames()[id]).join(' + ');
+  let h=`<div class="msg">🤝 محتاجين نكمل العدد: ${m.gst.seats} مقاعد · ${m.gst.mode==='approve'?'بموافقتك':'تلقائي'} · ${esc(nm)}</div>`;
+  if(m.gst.mode==='approve'){ensureNames(ids);h+=ids.length?ids.map(u=>`<div class="pr"><span>${esc(nameOf(u))}</span><span><button data-gok="${esc(u)}">قبول</button> <button class="ghost" data-gno="${esc(u)}">رفض</button></span></div>`).join(''):'<div class="hint">ما فيه طلبات</div>';
+    const ok=m.gok||[];if(ok.length){ensureNames(ok);h+=`<div class="hint">المقبولين: ${ok.map(u=>esc(nameOf(u))).join('، ')}</div>`}}
+  return h;
+}
+async function gPost(path,body){const r=await fetch('/api/'+path,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'fail');return j}
+document.addEventListener('click',async e=>{
+  const lb=e.target.closest('[data-gleave]');
+  if(lb){if(!lb.dataset.sure){lb.dataset.sure='1';lb.textContent='تأكيد الخروج؟';return}
+    try{await gPost('leave',{gid:lb.dataset.gleave});note('✅ خرجت من القروب');setTimeout(()=>note(''),1500);try{await window.__refreshNow()}catch(_){}renderAll();const d=document.querySelector('#dPlayer');if(d&&d.open)d.close()}catch(_){note('ما تمت العملية')}return}
+  const b=e.target.closest('[data-greq],[data-gok],[data-gno]');if(!b||!openId)return;
+  try{
+    if(b.dataset.greq){await gPost('guestreq',{mid:openId});note('✅ انرسل طلبك')}
+    else await gPost('guestok',{mid:openId,uid:b.dataset.gok||b.dataset.gno,ok:!!b.dataset.gok});
+    setTimeout(()=>note(''),1500);try{await window.__refreshNow()}catch(_){}renderSheet();
+  }catch(_){note('ما تمت العملية')}
+});
+function renderAudBox(){renderGst();
   const k=$('#mAud').value,bx=$('#mAudBox');
   if(k==='all'){bx.hidden=true;bx.innerHTML='';return}
   bx.hidden=false;
@@ -4367,7 +4420,7 @@ function renderAudBox(){
   }
 }
 $('#mAud').onchange=()=>{audSel=new Set();audQ='';renderAudBox()};
-$('#mAudBox').addEventListener('change',e=>{const g=e.target.dataset.ag,u=e.target.dataset.ap;const id=g||u;if(!id)return;if(e.target.checked)audSel.add(id);else audSel.delete(id);if(u){pkMark(e);const h=$('#mAudBox .pkcnt');if(h)h.textContent='المحددين: '+audSel.size}});
+$('#mAudBox').addEventListener('change',e=>{const g=e.target.dataset.ag,u=e.target.dataset.ap;const id=g||u;if(!id)return;if(e.target.checked)audSel.add(id);else audSel.delete(id);gstSel.delete(id);renderGst();if(u){pkMark(e);const h=$('#mAudBox .pkcnt');if(h)h.textContent='المحددين: '+audSel.size}});
 $('#mAudBox').addEventListener('input',e=>{if(e.target.id==='audQ'){audQ=e.target.value.trim();const keep=audSel;renderAudBox();const el=$('#audQ');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(x){}}}});
 /* الملاعب المعتادة: تنحسب من إعلانات سابقة (الاسم + آخر رابط خرائط انستخدم) */
 const venKey=n=>String(n||'').trim().replace(/\s+/g,' ');
@@ -4402,12 +4455,12 @@ $('#mPlace').addEventListener('input',()=>{const n=venKey($('#mPlace').value);if
 function openMatchDlg(m){
   editMid=m?m.id:null;
   $('#mTitle').textContent=m?'✏️ تعديل الإعلان':'إعلان لعب جديد';$('#mSave').textContent=m?'حفظ التعديل':'نشر';
-  audSel=new Set();audQ='';
+  audSel=new Set();audQ='';gstSel=new Set();$('#mGstOn').checked=false;$('#mGstSeats').value=2;$('#mGstMode').value='auto';
   if(m){
     $('#mSport').value=m.sport||'football';$('#mSportOther').hidden=$('#mSport').value!=='other';$('#mSportOther').value=m.sportOther||'';
     $('#mFormat').value=m.format||'';$('#mDate').value=m.date||'';$('#mTime').value=m.time||'';
     $('#mPlace').value=m.place||'';$('#mMap').value=m.mapUrl||'';$('#mFee').value=m.fee||'';$('#mNote').value=m.note||'';
-    $('#mAud').value=m.aud?m.aud.t:'all';if(m.aud)(m.aud.ids||[]).forEach(x=>audSel.add(x));
+    $('#mAud').value=m.aud?m.aud.t:'all';if(m.aud)(m.aud.ids||[]).forEach(x=>audSel.add(x));if(m.gst){$('#mGstOn').checked=true;(m.gst.ids||[]).forEach(x=>gstSel.add(x));$('#mGstSeats').value=m.gst.seats||2;$('#mGstMode').value=m.gst.mode||'auto'}
   }else{
     $('#mSport').value='football';$('#mSportOther').hidden=true;$('#mSportOther').value='';$('#mFormat').value='';
     $('#mPlace').value='';$('#mMap').value='';$('#mFee').value='';$('#mNote').value='';$('#mAud').value='all';$('#mTime').value='19:00';
@@ -4448,6 +4501,7 @@ $('#mSave').onclick=async()=>{
       if(!audSel.size){note(ak==='groups'?'اختر مجموعة وحدة على الأقل':'اختر لاعب وحد على الأقل');setTimeout(()=>note(''),2500);b.disabled=false;return}
       md.aud={t:ak,ids:[...audSel]};
     }else if(editMid)md.aud=null;
+    if($('#mAud').value==='groups'&&$('#mGstOn').checked&&gstSel.size)md.gst={ids:[...gstSel],seats:Math.max(1,Math.min(50,+$('#mGstSeats').value||1)),mode:$('#mGstMode').value};else if(editMid)md.gst=null;
     if(editMid){
       const id=editMid;await db.doc('matches/'+id).update(md);
       const mm=S.matches.find(x=>x.id===id);if(mm){Object.assign(mm,md);if(!md.aud)delete mm.aud}

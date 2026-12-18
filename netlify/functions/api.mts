@@ -7,7 +7,7 @@ import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom } from '../lib/back
 
 /* ---- الصلاحيات (نفس قواعد النسخة القديمة، لكن تُفرض على السيرفر) ---- */
 const READ_ALL = ['matches','gallery','access','config','awards','motm','feed','teams','rsvps','stats','players','reacts','events','profiles','rock','tournaments','fround','fantasy'];
-const ADMIN_ONLY = new Set(['reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
+const ADMIN_ONLY = new Set(['greq','reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
 const SELF_WRITE = new Set(['rsvps','players','reacts','votes','inbox','views','push']); // اللاعب يكتب وثيقته فقط، والأدمن يكتب أي وحدة
 const MAX_DOC = 400_000;
 const MAX_ASSET = 5_800_000;
@@ -91,12 +91,20 @@ async function notifyAdmins(origin: string, t: string, b: string) {
 }
 
 /* الجمهور: null = الكل، وإلا مجموعة uid المسموح لهم */
-function audSet(m: any, groups: Record<string, any>): Set<string> | null {
+function hostSet(m: any, groups: Record<string, any>): Set<string> | null {
   const a = m && m.aud;
   if (!a || !Array.isArray(a.ids) || !a.ids.length) return null;
   if (a.t === 'players') return new Set(a.ids.map(String));
   if (a.t === 'groups') { const s = new Set<string>(); for (const g of a.ids) { const gr = groups[g]; if (gr && Array.isArray(gr.members)) gr.members.forEach((u: any) => s.add(String(u))); } return s; }
   return null;
+}
+/* الجمهور الكامل = أعضاء القروب المضيف + أعضاء القروبات المدعوة كضيوف (محتاجين نكمل العدد) */
+function audSet(m: any, groups: Record<string, any>): Set<string> | null {
+  const h = hostSet(m, groups);
+  if (!h) return null;
+  const g = m && m.gst;
+  if (g && Array.isArray(g.ids)) for (const id of g.ids) { const gr = groups[id]; if (gr && Array.isArray(gr.members)) gr.members.forEach((u: any) => h.add(String(u))); }
+  return h;
 }
 function audLabel(m: any, groups: Record<string, any>): string {
   const a = m && m.aud;
@@ -164,7 +172,7 @@ export default async (req: Request) => {
     }
     if (url.searchParams.get('rev') === rev && rev !== '0') return json({ same: true, rev, me });
     const colls: Record<string, any> = { profiles };
-    const names = READ_ALL.filter((c) => c !== 'profiles').concat(admin ? ['teamsDraft', 'votes', 'bans', 'inbox', 'views', 'suggestions', 'alerts', 'groups', 'thanks', 'emails', 'audit'] : []);
+    const names = READ_ALL.filter((c) => c !== 'profiles').concat(admin ? ['teamsDraft', 'votes', 'bans', 'inbox', 'views', 'suggestions', 'alerts', 'groups', 'thanks', 'emails', 'audit', 'reports', 'greq'] : []);
     const got = await Promise.all(names.map((c) => readColl(c)));
     names.forEach((c, i) => (colls[c] = got[i]));
     if (!admin) {
@@ -175,7 +183,7 @@ export default async (req: Request) => {
         for (const [k, m] of Object.entries(mAll) as any) {
           const set = audSet(m, grp);
           if (!set) { out2[k] = m; continue; }
-          if (set.has(uid)) { const { aud, ...rest } = m; out2[k] = { ...rest, audName: audLabel(m, grp) }; }
+          if (set.has(uid)) { const { aud, gok, ...rest } = m; const hs0 = hostSet(m, grp); out2[k] = { ...rest, audName: audLabel(m, grp), ...(m.gst && hs0 && !hs0.has(uid) ? { guest: true, gme: Array.isArray(gok) && gok.includes(uid) } : {}) }; }
           else out2[k] = { date: m.date, time: m.time, sport: m.sport, sportOther: m.sportOther, format: m.format, createdAt: m.createdAt, cancelled: m.cancelled, done: m.done, priv: true };
         }
         colls.matches = out2;
@@ -188,7 +196,11 @@ export default async (req: Request) => {
         fa[k] = { col: d.col, r };
       }
       colls.fantasy = fa;
+      { const gq: Record<string, any> = await readColl('greq'); const mq: Record<string, any> = await readColl('matches'); const outq: Record<string, any> = {};
+        for (const [mid, d] of Object.entries<any>(gq)) { const mine = managedBy(mq[mid], subOf); const o2: Record<string, any> = {}; for (const [u, v] of Object.entries<any>(d || {})) if (mine || u === uid) o2[u] = v; if (Object.keys(o2).length) outq[mid] = o2; }
+        colls.greq = outq; }
       const gAll = await readColl('groups');
+      colls.gnames = Object.fromEntries(Object.entries<any>(gAll).map(([id, g]) => [id, { name: (g && g.name) || '' }]));
       if (subOf.length) { const rp = await readColl('reports'); colls.reports = Object.fromEntries(Object.entries<any>(rp).filter(([, r]) => r && r.by === uid)); }
       { const gm: Record<string, any> = colls.gallery || {}; const gOut: Record<string, any> = {};
         for (const [k, it] of Object.entries<any>(gm)) {
@@ -232,6 +244,15 @@ export default async (req: Request) => {
     }
     return json({ ok: true, name: g.name || '' });
   }
+  if (path === 'leave' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const gid = String((b && b.gid) || ''); if (!okName(gid)) return bad('bad gid');
+    const g0: any = (await readColl('groups'))[gid]; if (!g0 || !Array.isArray(g0.members) || !g0.members.includes(uid)) return bad('not member', 404);
+    await mutate('groups', (cur) => cur[gid] ? { ...cur, [gid]: { ...cur[gid], members: (cur[gid].members || []).filter((u: string) => u !== uid), subs: (cur[gid].subs || []).filter((u: string) => u !== uid) } } : cur);
+    await bump();
+    try { const tos = (g0.subs || []).filter((u: string) => u !== uid); if (tos.length) { const prof: any = (await readColl('profiles'))[uid] || {}; await notifyUsers({ uids: tos, key: 'leave_' + gid + '_' + uid + '_' + Date.now(), kind: 'welcome', h: '👋 عضو غادر قروبك', t: (prof.name || 'لاعب') + ' غادر قروب «' + g0.name + '»', title: '👋 عضو غادر القروب' }); } } catch {}
+    return json({ ok: true });
+  }
   if (path === 'group' && req.method === 'POST') {
     let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
     const gid = String((b && b.gid) || ''); const act = String((b && b.act) || '');
@@ -260,6 +281,38 @@ export default async (req: Request) => {
     await bump();
     if (!admin) { try { await auditLog(uid, 'groups', act, gid, gid); } catch {} }
     return json({ ok: true, code });
+  }
+
+  /* ---- ضيوف «محتاجين نكمل العدد»: طلب مقعد وموافقة المشرف ---- */
+  if (path === 'guestreq' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const mid = String((b && b.mid) || ''); if (!okName(mid)) return bad('bad mid');
+    const mAll: Record<string, any> = await readColl('matches'); const m = mAll[mid];
+    if (!m || !m.gst || m.gst.mode !== 'approve') return bad('not found', 404);
+    const grp: Record<string, any> = await readColl('groups'); const hs = hostSet(m, grp); const set = audSet(m, grp);
+    if (!set || !set.has(uid) || (hs && hs.has(uid))) return bad('forbidden', 403);
+    await mutate('greq', (cur) => ({ ...cur, [mid]: { ...(cur[mid] || {}), [uid]: Date.now() } }));
+    await bump();
+    try {
+      const prof: any = (await readColl('profiles'))[uid] || {};
+      const tos = new Set<string>(); (matchGroupIds(m) || []).forEach((gid) => ((grp[gid] && grp[gid].subs) || []).forEach((u: string) => tos.add(u)));
+      if (tos.size) await notifyUsers({ uids: [...tos], key: 'greq_' + mid + '_' + uid, kind: 'welcome', h: '🤝 طلب مقعد ضيف', t: (prof.name || 'لاعب') + ' يطلب مقعد في مباراتك ' + (m.date || ''), title: '🤝 طلب مقعد ضيف', mid });
+      await notifyAdmins(url.origin, '🤝 طلب مقعد ضيف', (prof.name || 'لاعب') + ' · ' + (m.date || ''));
+    } catch {}
+    return json({ ok: true });
+  }
+  if (path === 'guestok' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const mid = String((b && b.mid) || ''); const tu = String((b && b.uid) || ''); const okv = !!(b && b.ok);
+    if (!okName(mid) || !okName(tu)) return bad('bad args');
+    const mAll: Record<string, any> = await readColl('matches'); const m = mAll[mid]; if (!m) return bad('not found', 404);
+    if (!admin && !managedBy(m, subGroupsOf(await readColl('groups'), uid))) return bad('forbidden', 403);
+    await mutate('greq', (cur) => { const d = { ...(cur[mid] || {}) }; delete d[tu]; const n = { ...cur }; if (Object.keys(d).length) n[mid] = d; else delete n[mid]; return n; });
+    if (okv) await mutate('matches', (cur) => cur[mid] ? { ...cur, [mid]: { ...cur[mid], gok: [...new Set([...(Array.isArray(cur[mid].gok) ? cur[mid].gok : []), tu])] } } : cur);
+    await bump();
+    try { await notifyUsers({ uids: [tu], key: 'gok_' + mid + '_' + tu + '_' + Date.now(), kind: 'welcome', h: okv ? '✅ تمت الموافقة على مقعدك' : '❌ ما توفر مقعد', t: okv ? 'تقدر تسجل حضورك الحين' : 'المشرف ما وافق على طلبك هالمرة', title: okv ? '✅ مقعد ضيف' : 'مقعد ضيف', mid }); } catch {}
+    if (!admin) { try { await auditLog(uid, 'greq', okv ? 'approve' : 'reject', mid, (matchGroupIds(m) || []).join(','), tu); } catch {} }
+    return json({ ok: true });
   }
 
   /* ---- البريد الداخلي: تقارير المشرف الفرعي للأدمن ---- */
@@ -420,7 +473,16 @@ export default async (req: Request) => {
           const cur0: any = ((await readColl('rsvps'))[uid] || {}).m || {};
           for (const k of Object.keys(mm0)) {
             const mt = mAud[k]; const set = mt ? audSet(mt, grp) : null;
-            if (set && !set.has(uid) && JSON.stringify(mm0[k]) !== JSON.stringify(cur0[k])) return bad('not invited', 403);
+            const chg = JSON.stringify(mm0[k]) !== JSON.stringify(cur0[k]);
+            if (set && !set.has(uid) && chg) return bad('not invited', 403);
+            const hs = mt ? hostSet(mt, grp) : null;
+            if (hs && !hs.has(uid) && chg && mt.gst) {
+              const stn = mm0[k] && mm0[k].s;
+              if (stn === 'in' || stn === 'sub') {
+                if (mt.gst.mode === 'approve') { if (!(Array.isArray(mt.gok) && mt.gok.includes(uid))) return bad('needs approval', 403); }
+                else { const rAll: Record<string, any> = await readColl('rsvps'); let cnt = 0; for (const [u2, d2] of Object.entries<any>(rAll)) { if (u2 !== uid && !hs.has(u2) && d2 && d2.m && d2.m[k] && d2.m[k].s === 'in') cnt++; } if (cnt >= (+mt.gst.seats || 0)) return bad('guest seats full', 403); }
+              }
+            }
           }
         }
         const ban = (await readColl('bans'))[uid];
@@ -432,6 +494,28 @@ export default async (req: Request) => {
       }
       if (priv && c === 'matches' && o.data && typeof o.data === 'object' && 'aud' in o.data) o.data.aud = cleanAud(o.data.aud);
       let postHook: null | (() => Promise<void>) = null;
+      let guestHook: null | (() => Promise<void>) = null;
+      if (priv && c === 'matches' && o.data && typeof o.data === 'object') {
+        delete o.data.gok; delete o.data.guest; delete o.data.gme;
+        if ('gst' in o.data) {
+          const gAll2: Record<string, any> = await readColl('groups'); const prevM: any = (await readColl('matches'))[id];
+          const g0: any = o.data.gst; const host = matchGroupIds({ aud: 'aud' in o.data ? o.data.aud : prevM && prevM.aud }) || [];
+          const ids: string[] = g0 && Array.isArray(g0.ids) ? g0.ids.map(String).filter((x: string) => gAll2[x] && !host.includes(x)).slice(0, 20) : [];
+          const seats = Math.max(1, Math.min(50, Math.floor(+(g0 && g0.seats) || 1))); const mode = g0 && g0.mode === 'approve' ? 'approve' : 'auto';
+          o.data.gst = ids.length ? { ids, seats, mode } : null;
+          const prevIds = prevM && prevM.gst && Array.isArray(prevM.gst.ids) ? prevM.gst.ids : [];
+          if (ids.length && JSON.stringify(ids) !== JSON.stringify(prevIds)) {
+            const mm: any = { ...(prevM || {}), ...o.data };
+            guestHook = async () => {
+              const hs = new Set<string>(); host.forEach((gid: string) => ((gAll2[gid] && gAll2[gid].members) || []).forEach((u: string) => hs.add(u)));
+              const acc: Record<string, any> = await readColl('access'); const tos = new Set<string>();
+              ids.forEach((gid: string) => ((gAll2[gid] && gAll2[gid].members) || []).forEach((u: string) => { if (!hs.has(u) && acc[u] && acc[u].status === 'ok') tos.add(u); }));
+              const hn = host.map((gid: string) => (gAll2[gid] && gAll2[gid].name) || '').filter(Boolean).join(' + ');
+              if (tos.size) await notifyUsers({ uids: [...tos], key: 'gst_' + id + '_' + Date.now(), kind: 'rem', h: '🤝 محتاجين نكمل العدد!', t: 'قروب «' + hn + '» يدعوك تلعب معهم ' + (mm.date || '') + (mm.place ? ' في ' + mm.place : '') + ' — ' + seats + ' مقاعد', title: '🤝 محتاجين نكمل العدد!', mid: id });
+            };
+          }
+        }
+      }
       if (priv && c === 'matches') {
         try {
           const prev: any = (await readColl('matches'))[id];
@@ -466,6 +550,7 @@ export default async (req: Request) => {
       if (subOK) { try { const mm9: any = (await readColl('matches'))[c === 'matches' ? id : id] || {}; const g9 = matchGroupIds(mm9) || matchGroupIds(o.data) || []; await auditLog(uid, c, o.op, id, g9.join(','), (mm9.date || '') ); } catch {} }
       try {
         if (postHook) await postHook();
+        if (guestHook) await guestHook();
         if (priv && c === 'teams' && o.op === 'set') { if (o.notifyChanged) await onTeamsChanged(id, prevTeams, o.data); else if (!o.silent) await onTeamsPublished(id, o.data); }
         if (admin && c === 'gallery' && o.op === 'add') await queueGallery(o.data && o.data.mid ? String(o.data.mid) : undefined, uid);
       } catch {}
