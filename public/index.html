@@ -572,6 +572,7 @@ ul.pl{list-style:none;margin:0;padding:0}
 .mgm{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px;max-height:140px;overflow:auto}
 #geSub{flex:1;min-width:0}
 .grpbox label{display:flex;align-items:center;gap:8px;margin:6px 0}.grpbox input[type=checkbox]{width:auto;flex:0 0 auto}
+.chx{background:none;border:0;color:var(--mute);padding:0 2px;font-size:12px;width:auto;min-height:0}
 .admchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px}.admchips button{flex:0 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}.admchips button.on{background:var(--wood);color:#fff;border-color:var(--wood)}.admchips b{margin-inline-start:4px}
 
 /* ---------- الوضع الداكن ---------- */
@@ -1812,7 +1813,7 @@ function devLine(){
 }
 function npBox(){
   const np=loadNP();{const sv=((S.players[myId]||{}).np)||{};Object.keys(np).filter(k=>k.startsWith('s_')).forEach(k=>{np[k]=sv[k]!==0})}
-  return `<details class="stp" ${inSetOpen?'open':''}><summary><b>⚙️ إعدادات الإشعارات</b></summary>${devLine()}<div class="hint">اختر اللي تبي يوصلك. إشعار إلغاء المباراة يوصلك دائمًا.</div>${NP_LBL.map(([k,l])=>`<label class="tgl"><span>${l}</span><input type="checkbox" data-np="${k}" ${np[k]?'checked':''}></label>`).join('')}</details>`;
+  return `<details class="stp" ${inSetOpen?'open':''}><summary><b>⚙️ إعدادات الإشعارات</b></summary>${devLine()}<div class="hint">اختر اللي تبي يوصلك. إشعار إلغاء المباراة يوصلك دائمًا.</div>${NP_LBL.map(([k,l])=>`<label class="tgl"><span>${l}</span><input type="checkbox" data-np="${k}" ${np[k]?'checked':''}></label>`).join('')}${(()=>{const mg=((S.players[myId]||{}).mg)||[];const gs=Object.entries(S.groups||{}).filter(([,g])=>g&&(g.members||[]).includes(myId));return gs.length?`<div class="hint" style="margin-top:8px">إشعارات القروبات (إلغاء المباراة يوصلك دائماً)</div>`+gs.map(([id,g])=>`<label class="tgl"><span>👥 ${esc(g.name)}</span><input type="checkbox" data-mg="${esc(id)}" ${mg.includes(id)?'':'checked'}></label>`).join(''):''})()}</details>`;
 }
 function renderInbox(){
   const l=inboxMine();
@@ -1820,7 +1821,7 @@ function renderInbox(){
 }
 $('#bellBtn').onclick=openInbox;
 $('#inBody').addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')inSetOpen=e.target.open},true);
-$('#inBody').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.np;if(!k)return;if(k.startsWith('s_')){const v=e.target.checked?1:0;saveOwn('players',cur=>({...cur,np:{...(cur.np||{}),[k]:v}}));return}const np=loadNP();np[k]=e.target.checked;saveNP(np);renderStatus()});
+$('#inBody').addEventListener('change',e=>{const gm=e.target.dataset&&e.target.dataset.mg;if(gm){const on=e.target.checked;saveOwn('players',cur=>{const a=new Set(cur.mg||[]);if(on)a.delete(gm);else a.add(gm);return {...cur,mg:[...a]}});return}const k=e.target.dataset&&e.target.dataset.np;if(!k)return;if(k.startsWith('s_')){const v=e.target.checked?1:0;saveOwn('players',cur=>({...cur,np:{...(cur.np||{}),[k]:v}}));return}const np=loadNP();np[k]=e.target.checked;saveNP(np);renderStatus()});
 $('#inBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ntopen){openNotif();return}
@@ -2547,11 +2548,20 @@ function myReports(){
   const l=Object.entries(S.reports||{}).map(([id,r])=>({id,...r})).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10);
   return l.length?`<h4 style="margin-top:14px">تقاريري</h4>`+l.map(r=>`<div class="pr"><span>${esc(RK[r.kind]||'')} · ${RST[r.status]||''}${r.note?' — '+esc(r.note):''}</span><small>${esc(fmtRt(r.ts))}</small></div>`).join(''):'';
 }
+
+function grpStatsBlock(gid){
+  const x=(S.groups||{})[gid];if(!x)return '';
+  const old=grpF;grpF=gid;
+  let rows=[];try{rows=(x.members||[]).map(u=>({u,...totalsP(u,()=>true)}))}finally{grpF=old}
+  rows.sort((a,b)=>b.n-a.n||b.g-a.g);
+  const fin=S.matches.filter(m=>isDone(m)&&isFB(m)&&(mGroups(m).includes(gid)||(!mGroups(m).length&&defG()===gid))).length;
+  return `<details class="ptsx"><summary>📊 إحصائيات القروب (${fin} مباراة منتهية)</summary>`+(rows.length?`<div class="stt2">`+rows.map(r=>`<div class="pr"><span>${esc(nameOf(r.u))}</span><span class="stk"><small>${r.n} مباراة</small> <small>⚽ ${r.g}</small> <small>🎯 ${r.a}</small></span></div>`).join('')+`</div>`:'<div class="hint">ما فيه أعضاء</div>')+`</details>`;
+}
 function renderMyGrp(){
   const ids=mySubs().filter(g=>S.groups&&S.groups[g]);
   $('#mgBody').innerHTML=`<h3>🛡 قروبي</h3><div class="hint">أنت مشرف فرعي: تعلن لعب لقروبك، تقسم الفريقين، تسجل الأهداف، وتتابع الدفع. الإشعارات المخصصة والمجموعات الثانية من صلاحية الأدمن.</div>`+
   (ids.length?ids.map(g=>{const x=S.groups[g],mem=x.members||[];ensureNames(mem);return `<div class="grp"><h4><span>👥 ${esc(x.name)}</span><b>${mem.length}</b></h4>
-    <div class="mgm">${mem.map(u=>`<span class="chip">${esc(nameOf(u))}</span>`).join('')}</div>${invBlock(g)}
+    <div class="mgm">${mem.map(u=>`<span class="chip">${esc(nameOf(u))}${(x.subs||[]).includes(u)?' 🛡':` <button class="chx" data-gkick="${esc(g)}" data-u="${esc(u)}" aria-label="إزالة">✕</button>`}</span>`).join('')}</div>${grpStatsBlock(g)}${invBlock(g)}
     <label>اسم القروب</label><div class="row"><input id="mgName_${esc(g)}" value="${esc(x.name)}" maxlength="40"><button data-gren="${esc(g)}">حفظ الاسم</button></div>
     <label class="mgchk"><input type="checkbox" data-gpub="${esc(g)}" ${x.pub?'checked':''}> تظهر صور وفيديوهات القروب في الصفحة العامة</label>
     <div class="row"><button class="ghost" data-gup="${esc(g)}">+ صورة أو فيديو للقروب</button></div>${repForm(g)}</div>`}).join('')+myReports():'<div class="empty">ما عندك قروب</div>');
@@ -2563,6 +2573,8 @@ async function grpAct(gid,body){
 }
 $('#mgBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.gren){const v=($('#mgName_'+d.gren)||{}).value||'';try{await grpAct(d.gren,{act:'rename',name:v});note('✅ انحفظ الاسم');setTimeout(()=>note(''),1500);try{await window.__refreshNow()}catch(_){}renderMyGrp()}catch(_){note('ما انحفظ الاسم')}return}
+  if(d.gkick){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='؟ تأكيد';return}
+    try{await grpAct(d.gkick,{act:'kick',uid:d.u});try{await window.__refreshNow()}catch(_){}renderMyGrp()}catch(_){note('ما تمت الإزالة')}return}
   if(d.gup){$('#dMyGrp').close();openPhoto(d.gup);return}
   if(d.rsend){const g=d.rsend,body={act:'send',gid:g,kind:$('#rpK_'+g).value,target:$('#rpT_'+g).value,text:$('#rpX_'+g).value.trim()};if(!body.text){note('اكتب التفاصيل');return}
     try{const r=await fetch('/api/report',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;note('✅ انرسل للأدمن');setTimeout(()=>note(''),1500);try{await window.__refreshNow()}catch(_){}renderMyGrp()}catch(_){note('ما انرسل')}return}

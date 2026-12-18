@@ -84,8 +84,11 @@ type Kind = 'pre' | 'rem' | 'vote' | 'gal' | 'full' | 'teams' | 'cancel' | 'tour
 export async function notifyUsers(o: { uids: string[]; key: string; kind: Kind; h: string; t: string; title: string; mid?: string }) {
   if (!o.uids.length) return 0;
   const [players, access] = await Promise.all([readColl('players'), readColl('access')]);
+  let hostIds: string[] = [];
+  if (o.mid && o.kind !== 'cancel' && o.kind !== 'welcome') { try { const mt: any = (await readColl('matches'))[o.mid]; if (mt && mt.aud && mt.aud.t === 'groups' && Array.isArray(mt.aud.ids)) hostIds = mt.aud.ids.map(String); } catch {} }
   const ids = [...new Set(o.uids)].filter((u) => access[u] && access[u].status === 'ok')
-    .filter((u) => o.kind === 'cancel' || o.kind === 'welcome' || !(players[u] && players[u].np && players[u].np['s_' + o.kind] === 0));
+    .filter((u) => o.kind === 'cancel' || o.kind === 'welcome' || !(players[u] && players[u].np && players[u].np['s_' + o.kind] === 0))
+    .filter((u) => !hostIds.length || !(players[u] && Array.isArray(players[u].mg) && players[u].mg.some((g: string) => hostIds.includes(g))));
   if (!ids.length) return 0;
   const ts = Date.now();
   await mutate('inbox', (cur) => {

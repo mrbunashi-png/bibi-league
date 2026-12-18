@@ -260,6 +260,16 @@ export default async (req: Request) => {
     const gAll: Record<string, any> = await readColl('groups');
     if (!gAll[gid]) return bad('not found', 404);
     if (!admin && !(gAll[gid].subs || []).includes(uid)) return bad('forbidden', 403);
+    if (act === 'kick') {
+      const tu = String((b && b.uid) || ''); if (!okName(tu)) return bad('bad uid');
+      const g1 = gAll[gid]; if (!Array.isArray(g1.members) || !g1.members.includes(tu)) return bad('not member', 404);
+      if (!admin && ((g1.subs || []).includes(tu) || tu === uid)) return bad('forbidden', 403);
+      await mutate('groups', (cur) => cur[gid] ? { ...cur, [gid]: { ...cur[gid], members: (cur[gid].members || []).filter((u: string) => u !== tu), subs: (cur[gid].subs || []).filter((u: string) => u !== tu) } } : cur);
+      await bump();
+      if (!admin) { try { await auditLog(uid, 'groups', 'kick', gid, gid, tu); } catch {} }
+      try { await notifyUsers({ uids: [tu], key: 'kick_' + gid + '_' + Date.now(), kind: 'welcome', h: '👋 تمت إزالتك من قروب', t: 'تمت إزالتك من قروب «' + (g1.name || '') + '»', title: 'القروبات' }); } catch {}
+      return json({ ok: true });
+    }
     if (act === 'media') {
       const pub = !!(b && b.pub);
       await mutate('groups', (cur) => cur[gid] ? { ...cur, [gid]: { ...cur[gid], pub } } : cur);
@@ -534,7 +544,7 @@ export default async (req: Request) => {
         } catch {}
       }
       if (admin && c === 'access' && (o.op === 'set' || o.op === 'update') && o.data && o.data.status === 'ok') {
-        try { const pa: any = (await readColl('access'))[id]; if (!pa || pa.status !== 'ok') postHook = () => onWelcome(id); } catch {}
+        try { const pa: any = (await readColl('access'))[id]; if (!pa || pa.status !== 'ok') { postHook = async () => { await onWelcome(id); try { await mutate('groups', (cur) => { const e = Object.entries<any>(cur).find(([, g]) => g && g.def); if (!e) return cur; const [gid, g] = e; if ((g.members || []).includes(id)) return cur; return { ...cur, [gid]: { ...g, members: [...(g.members || []), id] } }; }); } catch {} }; } } catch {}
       }
       if (admin && c === 'groups' && (o.op === 'set' || o.op === 'update') && o.data) {
         try { const pg: any = (await readColl('groups'))[id] || {}; const oldS: string[] = pg.subs || []; const newS: string[] = Array.isArray(o.data.subs) ? o.data.subs : oldS; const added = newS.filter((u) => !oldS.includes(u)); const gname = String(o.data.name || pg.name || ''); if (added.length) postHook = async () => { await notifyUsers({ uids: added, key: 'sub_' + id + '_' + Date.now(), kind: 'welcome', h: '🛡 صرت مشرف قروب', t: 'عيّنك الأدمن مشرفًا فرعيًا على قروب «' + gname + '». تقدر تعلن لعب لقروبك، تقسم الفريقين، تسجل الأهداف وتتابع الدفع، وتنشر رابط دعوة للقروب. زر «+ إعلان لعب جديد» بالرئيسية.', title: '🛡 صرت مشرف قروب' }); }; } catch {}
