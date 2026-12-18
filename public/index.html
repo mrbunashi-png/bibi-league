@@ -55,6 +55,7 @@ h2{font-size:17px;font-weight:800;margin:26px 0 10px;color:var(--wood)}
 .when .wmap{background:var(--paper);color:var(--wood-d);border-radius:10px;padding:5px 11px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
 .mrows .when{grid-column:1/-1;margin:0}
 .tops2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tt:not(:has(.tn)){justify-content:center}
 .tt{background:linear-gradient(170deg,#fff,#E9EEF5);border:1px solid var(--line);border-top:4px solid var(--olive);border-radius:14px;padding:10px 8px 11px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
 .tt.as{border-top-color:#c9962b}
 .tt .tl{font-size:12px;font-weight:800;color:var(--olive-d)}
@@ -86,6 +87,7 @@ button.ghost{background:transparent;color:var(--olive-d);border:1px dashed var(-
 .admin{display:none;margin-top:8px}
 .admin.show{display:block}
 body.fan{--paper:#06103b;--card:#0e1853;--line:#2a3790;--ink:#fff1f6;--mute:#a9b4ec;--wood:#ff7dbb;--wood-d:#040a2c;--olive:#e83d8c;--olive-d:#ff8cc0}
+body.fan h1 .bl{filter:brightness(2.6) saturate(.9)}
 body.fan header.hero{background:radial-gradient(circle at 50% 0%,#222f94,#06103b 72%)}
 body.fan #note{background:#1b2780;color:#ffd1e6}
 body.fan .pklist{background:#0a1244}body.fan .pk{border-bottom-color:#27338a}
@@ -572,6 +574,7 @@ ul.pl{list-style:none;margin:0;padding:0}
 .mgm{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px;max-height:140px;overflow:auto}
 #geSub{flex:1;min-width:0}
 .grpbox label{display:flex;align-items:center;gap:8px;margin:6px 0}.grpbox input[type=checkbox]{width:auto;flex:0 0 auto}
+.pleave{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:8px 0 2px}.pleavebtn{background:none!important;border:0!important;box-shadow:none!important;color:var(--mute)!important;text-decoration:underline;font-size:13px;width:auto;min-height:0;padding:4px 6px}
 .chx{background:none;border:0;color:var(--mute);padding:0 2px;font-size:12px;width:auto;min-height:0}
 .admchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px}.admchips button{flex:0 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}.admchips button.on{background:var(--wood);color:#fff;border-color:var(--wood)}.admchips b{margin-inline-start:4px}
 
@@ -585,7 +588,7 @@ html[data-theme=dark] .mcard,html[data-theme=dark] .grp{background:var(--card);c
 html[data-theme=dark] .chip{background:#1B2B4F;color:var(--ink)}
 html[data-theme=dark] h1 .bl{filter:brightness(2.6) saturate(.9)}
 html[data-theme=dark] body:not(.fan) .when .wmap{color:var(--ink);border:1px solid var(--line)}
-.thm{position:fixed;left:12px;bottom:148px;z-index:50;width:42px;height:42px;border-radius:50%;padding:0;font-size:19px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);color:var(--ink)}
+.thm{position:fixed;left:62px;bottom:96px;z-index:50;width:42px;height:42px;border-radius:50%;padding:0;font-size:19px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);color:var(--ink)}
 .bdg{background:#c0392b;color:#fff;border-radius:10px;padding:0 7px;font-size:12px}.mgchk{display:flex;gap:8px;align-items:center;margin:10px 0}.mgchk input{width:auto}
 .lbgrp{margin:6px 0}.lbgrp select{width:100%}
 /* dark overrides (auto) */
@@ -1943,7 +1946,7 @@ function renderStatus(){
       const isM=w.type==='month';
       if(!(isM?NP.monthO:NP.yearO))continue;
       const v=myVote(w),left=w.closeMs-now;
-      h+=`<div class="card">🗳 <span>${isM?'Player of the Month':'Player of the Year'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${(isM?NP.monthC:NP.yearC)&&left<=864e5?' · ⏰ باقي '+hrs(left):''}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span><button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button></div>`;
+      h+=`<div class="card">🗳 <span>${isM?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${(isM?NP.monthC:NP.yearC)&&left<=864e5?' · ⏰ باقي '+hrs(left):''}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span><button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button></div>`;
     }
   }
   if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`}
@@ -2027,7 +2030,7 @@ function renderPlayerHead(){
   const gear=canEditP(uid)&&p.name?`<button class="gear" data-gear="1" aria-label="تعديل البيانات" title="تعديل البيانات">⚙️</button>`:'';
   const no=S.access[uid]&&S.access[uid].no?`<span class="pbadge">عضو #${S.access[uid].no}</span>`:'';
   const gB=(uid===myId||isAdmin())?Object.values(S.groups||{}).filter(g=>g&&(g.members||[]).includes(uid)).map(g=>`<span class="pbadge">👥 ${esc(g.name)}</span>`).join(''):'';
-  const gLv=(uid===myId&&!isAdmin())?Object.entries(S.groups||{}).filter(([,g])=>g&&(g.members||[]).includes(uid)).map(([id,g])=>`<button class="ghost" data-gleave="${esc(id)}" style="font-size:12px">خروج من «${esc(g.name)}»</button>`).join(''):'';
+  const gLv=(uid===myId&&!isAdmin())?Object.entries(S.groups||{}).filter(([,g])=>g&&(g.members||[]).includes(uid)).map(([id,g])=>`<button class="pleavebtn" data-gleave="${esc(id)}">خروج من «${esc(g.name)}»</button>`).join(''):'';
   const lvB=(L.lv?`<span class="pbadge">${esc(L.lv.i)} ${esc(L.lv.n)}</span>`:'')+gB;
   const fq=(()=>{try{const q=fRankOf(uid);return q?`<span class="pbadge" style="background:#ffd9ea;color:#a3205f">⚽ Bibi's Fantasy: المركز ${q.rank} من ${q.of} · ${q.tot} نقطة</span>`:''}catch(e){return ''}})();
   const hon=(L.honor?`<span class="pbadge">${esc(L.cfg.honor.i)} ${esc(L.cfg.honor.n)}</span>`:'')+L.custom.map(c=>`<span class="pbadge">🎖 ${esc(c)}</span>`).join('');
@@ -2039,7 +2042,7 @@ function renderPlayerHead(){
   const ban=bi&&bi.active?`<div class="pban">⛔ عقوبة حرمان من اللعب<br>النوع: ${esc(bi.b.reason||'—')}<br>الحرمان: ${bi.b.games} ${bi.b.games>10?'':'مباراة'} · المتبقي: ${bi.left}</div>`:'';
   $('#plHead').innerHTML=`<div class="pcover"></div><div class="pbody">${gear}<div class="pav">${avatar(uid,'big')}</div>
     <h3 class="pn">${esc(nameOf(uid))}</h3>
-    <div class="pmeta">${pl.map(x=>`<span class="pbadge">${esc(x)}</span>`).join('')}${no}${lvB}${fq}${hon}</div>${gLv?`<div class="row" style="flex-wrap:wrap">${gLv}</div>`:''}
+    <div class="pmeta">${pl.map(x=>`<span class="pbadge">${esc(x)}</span>`).join('')}${no}${lvB}${fq}${hon}</div>${gLv?`<div class="pleave">${gLv}</div>`:''}
     ${uid===myId?'<div class="sub">هذا ملفك</div>':''}</div>
     <div class="pst">${cell(t.n,'مباراة')}${cell(t.g,'⚽ أهداف')}${cell(t.a,'🎯 تمريرات')}${gk?cell(t.sv,'🧤 تصديات'):cell(t.g+t.a,'مساهمات')}${cell(t.mv||0,'🌟 رجل المباراة')}${cell(rk,'🛡 صخرة')}${cell(+statScore(t,gk).toFixed(1),'نقاط')}${cell(L.lv?esc(L.lv.i):'—',L.lv?esc(L.lv.n):'بدون مستوى')}</div>
     ${ban}${emH}${msg?`<div class="msg">${msg}</div>`:''}`;
@@ -3652,7 +3655,7 @@ function renderBoard(){
   let note='';
   if(boardTab==='ov'){
     const top=list[0];
-    const title=per.mode==='month'?'Player of the Month':per.mode==='year'?'Player of the Year':'أفضل لاعب (الكل)';
+    const title=per.mode==='month'?'<bdi>Player of the Month</bdi>':per.mode==='year'?'<bdi>Player of the Year</bdi>':'أفضل لاعب (الكل)';
     const winner=aw&&aw.winner?aw.winner:(top&&top.ov>0?top.uid:null);
     if(winner)note+=`<div class="crown"><b>👑 ${title}</b><span>${esc(perLabel())}${per.mode!=='all'?(aw&&aw.winner?' · معتمد ✅':' · مؤقت'):''}</span><div class="nm2">${esc(nameOf(winner))}</div></div>`;
     note+=useVotes?`<div class="sub">النتيجة النهائية من 100 = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت</div>`:`<details class="ptsx"><summary>كيف تنحسب النقاط؟</summary><ul class="ptl"><li>مباراة: ${W.n} (الحارس ${W.nGK})</li><li>هدف: ${W.g}</li><li>أسيست: ${W.a}</li><li>تصدية: ${W.sv} (حد ${SV_CAP} بالمباراة)</li><li>فوز: ${W.win}</li><li>شباك نظيف: حارس ${W.csGK} / مدافع ${W.csDef}</li><li>رجل المباراة: ${W.motm}</li><li>صخرة الدفاع: ${W.rock}</li><li class="w">الحارس: +${W.gkb} على كل هدف وأسيست إذا لعب المباراة كاملة حارس</li>${per.mode!=='all'?'<li class="w">التصويت يُضاف بعد اعتماد الجائزة</li>':''}</ul></details>`;
@@ -3803,7 +3806,7 @@ function openAward(str){
 function renderAward(){
   const {type,key}=awCtx;const rows=awardRows(type,key);
   if(!awCtx.pick&&rows[0])awCtx.pick=rows[0].uid;
-  $('#awBody').innerHTML=`<h3>🏆 ${type==='month'?'Player of the Month':'Player of the Year'}</h3><div class="sub">${esc(periodName(type,key))} · اختر الفائز ثم اعتمد</div>
+  $('#awBody').innerHTML=`<h3>🏆 ${type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3><div class="sub">${esc(periodName(type,key))} · اختر الفائز ثم اعتمد</div>
     <div class="hint">النتيجة = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. الأصوات ظاهرة لك أنت بس.</div>
     ${rows.vOk?'':`<div class="msg ban">⚠️ الأصوات الصحيحة ${rows.nv||0} فقط، والحد الأدنى ${VOTE.minVoters}. ما ينحسب التصويت والنتيجة من الإحصائيات بس.</div>`}
     ${rows.length?rows.map((r,i)=>`<div class="lb ${r.uid===awCtx.pick?'pick':''}" data-pick="${esc(r.uid)}"><span class="rk">${i+1}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a} · نقاط ${+r.st.toFixed(1)} · 🗳 <b>${r.v}</b></small></div><span class="val">${+r.fin.toFixed(1)}</span></div>`).join(''):'<div class="empty">ما فيه مرشحين</div>'}
@@ -3842,7 +3845,7 @@ function renderVote(){
   const iPlayed=!isM||(myId&&playedIds(myId,pr).size>0);
   const cands=iPlayed?regList().filter(u=>u!==myId).map(uid=>({uid,...totalsP(uid,pr),sh:isM?sharedCount(myId,uid,pr,pc):0})).filter(r=>r.n>0&&(!isM||r.sh>=VOTE.minShared)):[];
   ensureNames(cands.map(c=>c.uid));
-  $('#voBody').innerHTML=`<h3>🗳 ${w.type==='month'?'Player of the Month':'Player of the Year'}</h3>
+  $('#voBody').innerHTML=`<h3>🗳 ${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3>
     <div class="sub">${esc(w.label)} · يقفل ${esc(w.closes)}</div>
     <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.${isM?` تصوّت فقط للاعبين اللي لعبت معهم ${VOTE.minShared} مباريات أو أكثر هذا الشهر.`:''}</div>
     ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة${isM?' · لعبتم مع بعض '+r.sh:''} · ⚽ ${r.g} · 🎯 ${r.a}</small></div></div>`).join(''):`<div class="empty">${iPlayed?'ما فيه لاعب لعبت معه '+VOTE.minShared+' مباريات أو أكثر هذا الشهر':'ما لعبت أي مباراة هذا الشهر، فما تقدر تصوّت'}</div>`}`;
@@ -4045,7 +4048,7 @@ function renderAwardsPage(){
   const can=myStatus()==='ok'||isAdmin();
   const wins=openWindows();
   h+='<h2>🗳 التصويت</h2>';
-  h+=wins.length?wins.map(w=>{const v=myVote(w);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span>${w.type==='month'?'Player of the Month':'Player of the Year'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span>${can?`<button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button>`:''}</div>`}).join(''):`<div class="card empty">التصويت مسكّر. يفتح آخر ${VOTE.monthDays} أيام من كل شهر (Player of the Month)، وآخر ${VOTE.yearDays} أيام من ديسمبر (Player of the Year).</div>`;
+  h+=wins.length?wins.map(w=>{const v=myVote(w);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span>${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span>${can?`<button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button>`:''}</div>`}).join(''):`<div class="card empty">التصويت مسكّر. يفتح آخر ${VOTE.monthDays} أيام من كل شهر (<bdi>Player of the Month</bdi>)، وآخر ${VOTE.yearDays} أيام من ديسمبر (<bdi>Player of the Year</bdi>).</div>`;
   h+=block('👑 Player of the Month',MONTHS[+ck.slice(5)-1]+' '+cy,prov('month',ck));
   h+=block('👑 Player of the Year',cy,prov('year',cy));
   const list=Object.values(S.awards).filter(a=>a.winner&&isOk(a.winner)).sort((x,y)=>y.key.localeCompare(x.key)||(x.type<y.type?1:-1));
