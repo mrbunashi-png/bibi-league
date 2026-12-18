@@ -7,6 +7,9 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="theme-color" content="#0B1B3A">
+<script>
+(function(){try{var m=localStorage.getItem('bibi_theme')||'auto';var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');var t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#060E22':'#0B1B3A'}catch(e){}})();
+</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png">
@@ -568,12 +571,118 @@ ul.pl{list-style:none;margin:0;padding:0}
 .chip button{padding:0 4px;min-height:0;border:0;background:transparent;color:var(--mute);font-size:13px}
 .mgm{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px;max-height:140px;overflow:auto}
 #geSub{flex:1;min-width:0}
+.admchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px}.admchips button{flex:0 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}.admchips button.on{background:var(--wood);color:#fff;border-color:var(--wood)}.admchips b{margin-inline-start:4px}
+
+/* ---------- الوضع الداكن ---------- */
+html[data-theme=dark]{color-scheme:dark;--paper:#0A1428;--card:#13203D;--line:#263759;--ink:#E7EDF8;--mute:#9AAACB;--wood:#1E3A72;--wood-d:#0A1A3A;--olive-d:#B8381A}
+html[data-theme=dark] body{background:var(--paper);color:var(--ink)}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:#0D182E;color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] dialog{background:var(--card);color:var(--ink)}
+html[data-theme=dark] dialog::backdrop{background:rgba(0,0,0,.65)}
+html[data-theme=dark] .mcard,html[data-theme=dark] .grp{background:var(--card);color:var(--ink)}
+html[data-theme=dark] .chip{background:#1B2B4F;color:var(--ink)}
+html[data-theme=dark] h1 .bl{filter:brightness(2.6) saturate(.9)}
+html[data-theme=dark] body:not(.fan) .when .wmap{color:var(--ink);border:1px solid var(--line)}
+.thm{position:fixed;left:12px;bottom:148px;z-index:50;width:42px;height:42px;border-radius:50%;padding:0;font-size:19px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);color:var(--ink)}
 .bdg{background:#c0392b;color:#fff;border-radius:10px;padding:0 7px;font-size:12px}.mgchk{display:flex;gap:8px;align-items:center;margin:10px 0}.mgchk input{width:auto}
 .lbgrp{margin:6px 0}.lbgrp select{width:100%}
+/* dark overrides (auto) */
+html[data-theme=dark] body:not(.fan) .tag.up{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .tag.done{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .fp{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .fcb.v{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) input{background:var(--card)}
+html[data-theme=dark] body:not(.fan) textarea{background:var(--card)}
+html[data-theme=dark] body:not(.fan) #note{background:#3B3414;color:#FFE08A}
+html[data-theme=dark] body:not(.fan) select{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .opt{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .guests{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .mfs{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .mven button{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .mhead{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .mr{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .mine{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) details.sec{background:var(--card)}
+html[data-theme=dark] body:not(.fan) details.sec>summary b{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) details.sec li{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) span.rmi.off{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .gav{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .pem{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .vdone{background:#1D3322;color:#A9E5B4}
+html[data-theme=dark] body:not(.fan) button.bellb{background:#3B3414;color:#FFE08A}
+html[data-theme=dark] body:not(.fan) .grp.motm{background:#3B3414;color:#FFE08A}
+html[data-theme=dark] body:not(.fan) .grp li{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .msg{background:#3B3414;color:#FFE08A}
+html[data-theme=dark] body:not(.fan) .pbadge{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .tot div{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .pf{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .ent{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .pav{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .gear{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .pst div{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .pban{background:#3F1F1C;color:#FFB3A6}
+html[data-theme=dark] body:not(.fan) .pklist{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .pk.on{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .sl{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .tr tr.q td{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .tchip{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .awc{background:#3B3414;color:#FFE08A}
+html[data-theme=dark] body:not(.fan) .ntl{background:var(--card)}
+html[data-theme=dark] body:not(.fan) #status .card.cta{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .gal.v .mcard{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .evr{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .svr{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .pc{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .lvb{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .lvb.h{background:#3B3414;color:#FFE08A}
+html[data-theme=dark] body:not(.fan) .lvb.c{background:#1D3322;color:#A9E5B4}
+html[data-theme=dark] body:not(.fan) .lvbar{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .lvcard{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .stwrap{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .stt th{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .stt td:first-child{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .stt th:first-child{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .stt th:first-child{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .sgi{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .guests.off{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .rl th{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .mst{background:var(--card)}
+html[data-theme=dark] body:not(.fan) button.mnob{background:#1D3322;color:#A9E5B4}
+html[data-theme=dark] body:not(.fan) .card.ban{background:#3A301F;color:#EBD7A8}
+html[data-theme=dark] body:not(.fan) .msg.ban{background:#3A301F;color:#EBD7A8}
+html[data-theme=dark] body:not(.fan) .noed{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .tc{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .tmr{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .stp{background:var(--card)}
+html[data-theme=dark] body:not(.fan) dialog textarea.sht{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .hof{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .feeb{background:#3B3414;color:#FFE08A}
+html[data-theme=dark] body:not(.fan) button.pay{background:#3F1F1C;color:#FFB3A6}
+html[data-theme=dark] body:not(.fan) button.pay.on{background:#1D3322;color:#A9E5B4}
+html[data-theme=dark] body:not(.fan) button.rx.on{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) button.mv{background:var(--card)}
+html[data-theme=dark] body:not(.fan) button.mv.on{background:#1B2B4F}
+html[data-theme=dark] body:not(.fan) .tgl{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .card.latest{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .when .wmap{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .tag.up{background:#3F1F1C;color:#FFB3A6}
+html[data-theme=dark] body:not(.fan) .tt.ap{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .tt.mv{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .tt.rk{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .tt.mv{background:#3A301F;color:#EBD7A8}
+html[data-theme=dark] body:not(.fan) .logstrip button{background:var(--card)}
+html[data-theme=dark] body:not(.fan) details.logsec>summary{background:var(--card)}
+html[data-theme=dark] body:not(.fan) .stsort button{background:var(--card)}
+html[data-theme=dark] body:not(.fan) details.mcard{background:var(--card)}
+html[data-theme=dark] body:not(.fan) :is(h3,h4,.sht h3){color:var(--ink)}
+html[data-theme=dark] body:not(.fan) dialog .x{color:#fff}
+html[data-theme=dark] body:not(.fan) .tt.as,html[data-theme=dark] body:not(.fan) .tt.as *{color:#0B1B3A}
+html[data-theme=dark] body:not(.fan) .tt.as .av{background:#0B1B3A;color:#FFD23F}
 </style>
 </head>
 <body>
 <div id="note"></div>
+<button id="themeBtn" class="thm" aria-label="المظهر">🌓</button>
 <button id="sndBtn" class="snd" aria-label="الأصوات">🔊</button>
 <header class="hero">
   <button class="me" id="meBtn" hidden>👤 بروفايلي</button>
@@ -2105,7 +2214,7 @@ let stSort={k:'no',d:1};
 function memberRows(){
   const fin=S.matches.filter(m=>m.date&&isDone(m));
   const mw=Object.values(S.motm);
-  return regList().map(uid=>{
+  return regList().filter(admPass).map(uid=>{
     const t=totalsP(uid,()=>true),ac=S.access[uid]||{},L=lvInfo(uid);
     let inn=0,out=0,sub=0,watch=0,none=0,elig=0,voted=0;
     for(const m of fin){
@@ -2137,6 +2246,7 @@ function renderStatsList(){
 function renderStats(){
   const sorts=[['no','الرقم'],['n','الحضور'],['g','الأهداف'],['ov','النقاط'],['name','الاسم']];
   $('#stBody').innerHTML=`<h3>إحصائيات المشتركين</h3><div class="hint">المباريات المنتهية فقط. «شارك» يشمل الاحتياط اللي تصعّد. «بدون تسجيل» = ما اختار أي خيار. «ما صوّت» = مرات كان يحق له التصويت لرجل المباراة وما صوّت. اضغط على اللاعب لعرض التفاصيل.</div>
+  ${admChips('data-sg')}
   <input type="search" id="stQ" class="stq" placeholder="ابحث باسم اللاعب أو رقمه" value="${esc(stQ)}">
   <div class="stsort">${sorts.map(([c,l])=>`<button data-sk="${c}" class="${stSort.k===c?'on':''}">${l}${stSort.k===c?(stSort.d>0?' ▲':' ▼'):''}</button>`).join('')}</div>
   <div id="stList"></div>`;
@@ -2144,7 +2254,7 @@ function renderStats(){
 }
 function openStats(){renderStats();$('#dStats').showModal()}
 $('#stBody').addEventListener('input',e=>{if(e.target.id==='stQ'){stQ=e.target.value;renderStatsList()}});
-$('#stBody').addEventListener('click',e=>{const th=e.target.closest('button[data-sk]');if(!th)return;const k=th.dataset.sk;if(stSort.k===k)stSort.d*=-1;else{stSort.k=k;stSort.d=(k==='name'||k==='no')?1:-1}renderStats()});
+$('#stBody').addEventListener('click',e=>{const gb=e.target.closest('[data-sg]');if(gb){admG=gb.dataset.sg;updateChip();renderStats();return}const th=e.target.closest('button[data-sk]');if(!th)return;const k=th.dataset.sk;if(stSort.k===k)stSort.d*=-1;else{stSort.k=k;stSort.d=(k==='name'||k==='no')?1:-1}renderStats()});
 
 /* ---------- اقتراحات القوانين ---------- */
 function renderSugBox(){
@@ -3763,29 +3873,46 @@ function activeInfo(){
 }
 let memTab='reg',editNo=null;
 const noOwner=(n,ex)=>regList().find(u=>u!==ex&&+S.access[u].no===n)||null;
+
+/* ---------- فلتر القروب للأدمن (عدد المستخدمين والإحصائيات) ---------- */
+let admG='all';
+const admGroups=()=>Object.entries(S.groups||{}).filter(([,g])=>g&&g.name);
+function admPass(u){
+  if(admG==='all')return true;
+  if(admG==='none')return !admGroups().some(([,g])=>(g.members||[]).includes(u));
+  return (((S.groups||{})[admG]||{}).members||[]).includes(u);
+}
+function admChips(attr){
+  const reg=regList(),gl=admGroups();
+  const noG=reg.filter(u=>!gl.some(([,g])=>(g.members||[]).includes(u))).length;
+  const chip=(k,l,n)=>`<button ${attr}="${esc(k)}" class="${admG===k?'on':''}">${esc(l)} <b>${n}</b></button>`;
+  return `<div class="admchips">${chip('all','الإجمالي',reg.length)}${gl.map(([id,g])=>chip(id,g.name,reg.filter(u=>(g.members||[]).includes(u)).length)).join('')}${gl.length&&noG?chip('none','بدون قروب',noG):''}</div>`;
+}
 function renderMembers(){
   for(const b of document.querySelectorAll('#memTabs button'))b.classList.toggle('on',b.dataset.t===memTab);
-  const reg=regList();ensureNames(reg);
+  const reg=regList().filter(admPass);ensureNames(reg);
   const numOf=u=>S.access[u]&&S.access[u].no?S.access[u].no:'—';
   const noEl=u=>isAdmin()&&memTab==='reg'?`<button class="mno mnob" data-eno="${esc(u)}" title="تعديل رقم العضوية">#${numOf(u)} ✎</button>`:`<span class="mno">#${numOf(u)}</span>`;
   const edRow=u=>editNo===u?`<div class="noed"><div class="r"><input id="noIn" type="number" min="1" inputmode="numeric" placeholder="الرقم الجديد" value="${esc(S.access[u].no||'')}"><button id="noSave" data-nsave="${esc(u)}">حفظ</button><button class="ghost" data-ncancel="1">إلغاء</button></div><div id="noMsg" class="nomsg"></div></div>`:'';
   const row=(u,extra)=>`<div class="ent"><div class="who">${noEl(u)}${avatar(u)}<div>${nameLink(u)}<small>${esc(posText(u)||'')}${extra?(posText(u)?' · ':'')+extra:''}</small></div></div></div>${edRow(u)}`;
+  const chips=admChips('data-ag');
   if(memTab==='reg'){
-    $('#memBody').innerHTML=`<div class="sub">${reg.length} لاعب مسجل، مرتبين من الأقدم للأحدث</div>`+(reg.length?reg.map(u=>row(u,'')).join(''):'<div class="empty">لا أحد للحين</div>');
+    $('#memBody').innerHTML=chips+`<div class="sub">${reg.length} لاعب مسجل، مرتبين من الأقدم للأحدث</div>`+(reg.length?reg.map(u=>row(u,'')).join(''):'<div class="empty">لا أحد للحين</div>');
   }else{
     const {n,cnt}=activeInfo();
-    const list=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||((+(S.access[a]||{}).no)||1e9)-((+(S.access[b]||{}).no)||1e9));
-    $('#memBody').innerHTML=`<div class="sub">${list.length} لاعب شاركوا في آخر ${n} مباريات منتهية</div>`+(list.length?list.map(u=>row(u,cnt[u]+' من '+n)).join(''):'<div class="empty">لا أحد للحين</div>');
+    const list=Object.keys(cnt).filter(admPass).sort((a,b)=>cnt[b]-cnt[a]||((+(S.access[a]||{}).no)||1e9)-((+(S.access[b]||{}).no)||1e9));
+    $('#memBody').innerHTML=chips+`<div class="sub">${list.length} لاعب شاركوا في آخر ${n} مباريات منتهية</div>`+(list.length?list.map(u=>row(u,cnt[u]+' من '+n)).join(''):'<div class="empty">لا أحد للحين</div>');
   }
 }
 function updateChip(){
   if(!isAdmin())return;
-  $('#mReg').textContent=regList().length;
-  $('#mAct').textContent=Object.keys(activeInfo().cnt).length;
+  $('#mReg').textContent=regList().filter(admPass).length;
+  $('#mAct').textContent=Object.keys(activeInfo().cnt).filter(admPass).length;
   if($('#dMembers').open&&!editNo)renderMembers();
 }
 $('#invBtn').onclick=()=>showShare(INVITE_TXT(),'📨 دعوة للانضمام للموقع');
 $('#memBtn').onclick=()=>{editNo=null;renderMembers();$('#dMembers').showModal()};
+$('#memBody').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(b){admG=b.dataset.ag;editNo=null;updateChip();renderMembers()}});
 $('#memTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){memTab=b.dataset.t;editNo=null;renderMembers()}});
 function noCheck(){
   const u=editNo;if(!u)return null;
@@ -4353,6 +4480,15 @@ $('#pSave').onclick=async()=>{
   }catch(e){note('ما انرفع الملف، جرب مرة ثانية')}
   b.disabled=false;
 };
+(function(){
+  const get=()=>{try{return localStorage.getItem('bibi_theme')||'auto'}catch(e){return 'auto'}};
+  const apply=m=>{const d=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');const t=document.querySelector('meta[name=theme-color]');if(t)t.content=document.body&&document.body.classList.contains('fan')?t.content:(d?'#060E22':'#0B1B3A');const b=document.getElementById('themeBtn');if(b)b.textContent=m==='auto'?'🌓':m==='dark'?'🌙':'☀️'};
+  window.__applyTheme=apply;
+  document.getElementById('themeBtn').onclick=()=>{const n={auto:'dark',dark:'light',light:'auto'}[get()];try{localStorage.setItem('bibi_theme',n)}catch(e){}apply(n);note(n==='auto'?'المظهر: حسب الجهاز':n==='dark'?'المظهر: داكن':'المظهر: فاتح');setTimeout(()=>note(''),1200)};
+  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(get()==='auto')apply('auto')})}catch(e){}
+  apply(get());
+})();
+
 init();
 </script>
 </body>
