@@ -1,13 +1,13 @@
 import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
 import * as webpush from 'web-push';
-import { checkFull, syncTeams, onTeamsChanged, onTeamsPublished, onCancel, queueGallery, sendTests, onTourMatch, onTourResult, onWelcome } from '../lib/notify.mts';
+import { checkFull, syncTeams, onTeamsChanged, onTeamsPublished, onCancel, queueGallery, sendTests, onTourMatch, onTourResult, onWelcome, notifyUsers } from '../lib/notify.mts';
 import { saveFantasy, ridOf } from '../lib/fantasy.mts';
 import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom } from '../lib/backup.mts';
 
 /* ---- الصلاحيات (نفس قواعد النسخة القديمة، لكن تُفرض على السيرفر) ---- */
 const READ_ALL = ['matches','gallery','access','config','awards','motm','feed','teams','rsvps','stats','players','reacts','events','profiles','rock','tournaments','fround','fantasy'];
-const ADMIN_ONLY = new Set(['matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround']);
+const ADMIN_ONLY = new Set(['matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
 const SELF_WRITE = new Set(['rsvps','players','reacts','votes','inbox','views','push']); // اللاعب يكتب وثيقته فقط، والأدمن يكتب أي وحدة
 const MAX_DOC = 400_000;
 const MAX_ASSET = 5_800_000;
@@ -111,6 +111,22 @@ function cleanAud(a: any) {
   return { t: a.t, ids };
 }
 
+
+/* ---- المشرف الفرعي: صلاحيات محصورة بقروبه ---- */
+const subGroupsOf = (groups: Record<string, any>, uid: string): string[] =>
+  Object.entries(groups).filter(([, g]: any) => g && Array.isArray(g.subs) && g.subs.includes(uid)).map(([id]) => id);
+const matchGroupIds = (m: any): string[] | null => (m && m.aud && m.aud.t === 'groups' && Array.isArray(m.aud.ids) && m.aud.ids.length ? m.aud.ids.map(String) : null);
+const managedBy = (m: any, subOf: string[]) => { const g = matchGroupIds(m); return !!g && g.every((x) => subOf.includes(x)); };
+async function auditLog(by: string, c: string, op: string, id: string, gid: string, note = '') {
+  const k = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  await mutate('audit', (cur) => {
+    const n: Record<string, any> = { ...cur, [k]: { ts: Date.now(), by, c, op, id, gid, note } };
+    const keys = Object.keys(n).sort(); if (keys.length > 600) for (const x of keys.slice(0, keys.length - 600)) delete n[x];
+    return n;
+  });
+}
+const SUB_COLLS = new Set(['matches', 'events', 'teams', 'teamsDraft']);
+
 export default async (req: Request) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/api\/?/, '');
@@ -130,7 +146,9 @@ export default async (req: Request) => {
     const revDoc: any = await docs().get('rev', { type: 'json' });
     const rev = (revDoc && revDoc.v) || '0';
     if (admin) { const au: any = (await docs().get('adminuids', { type: 'json' })) || {}; if (!au[uid]) { au[uid] = Date.now(); await docs().setJSON('adminuids', au); } }
-    const me = { uid, admin, name: user.name || '', pic: user.pictureUrl || '' };
+    const grpAll0: Record<string, any> = admin ? {} : await readColl('groups');
+    const subOf: string[] = admin ? [] : subGroupsOf(grpAll0, uid);
+    const me = { uid, admin, sub: subOf, name: user.name || '', pic: user.pictureUrl || '' };
     // سجّل الاسم/الصورة العامة مرة وحدة
     let profiles: Record<string, any> = await readColl('profiles');
     const p = profiles[uid];
@@ -145,7 +163,7 @@ export default async (req: Request) => {
     }
     if (url.searchParams.get('rev') === rev && rev !== '0') return json({ same: true, rev, me });
     const colls: Record<string, any> = { profiles };
-    const names = READ_ALL.filter((c) => c !== 'profiles').concat(admin ? ['teamsDraft', 'votes', 'bans', 'inbox', 'views', 'suggestions', 'alerts', 'groups', 'thanks', 'emails'] : []);
+    const names = READ_ALL.filter((c) => c !== 'profiles').concat(admin ? ['teamsDraft', 'votes', 'bans', 'inbox', 'views', 'suggestions', 'alerts', 'groups', 'thanks', 'emails', 'audit'] : []);
     const got = await Promise.all(names.map((c) => readColl(c)));
     names.forEach((c, i) => (colls[c] = got[i]));
     if (!admin) {
@@ -170,7 +188,7 @@ export default async (req: Request) => {
       }
       colls.fantasy = fa;
       const gAll = await readColl('groups');
-      colls.groups = Object.fromEntries(Object.entries<any>(gAll).filter(([, g]) => g && Array.isArray(g.members) && g.members.includes(uid)));
+      colls.groups = Object.fromEntries(Object.entries<any>(gAll).filter(([, g]) => g && ((Array.isArray(g.members) && g.members.includes(uid)) || (Array.isArray(g.subs) && g.subs.includes(uid)))).map(([id, g]: any) => [id, subOf.includes(id) ? g : (({ inv, ...r }) => r)(g)]));
       const v = await readColl('votes');
       colls.votes = v[uid] ? { [uid]: v[uid] } : {};
       const bn = await readColl('bans');
@@ -181,6 +199,43 @@ export default async (req: Request) => {
       colls.inbox = Object.fromEntries(Object.entries(ib).filter(([k]) => k.startsWith(uid + '_')));
     }
     return json({ rev, me, colls });
+  }
+
+
+  /* ---- رابط دعوة القروب ---- */
+  if (path === 'join' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const code = String((b && b.code) || '').trim();
+    if (!/^[A-Za-z0-9]{8,32}$/.test(code)) return bad('bad code', 400);
+    const gAll: Record<string, any> = await readColl('groups');
+    const gid = Object.keys(gAll).find((k) => gAll[k] && gAll[k].inv === code);
+    if (!gid) return bad('invalid code', 404);
+    const g = gAll[gid];
+    if (!(g.members || []).includes(uid)) {
+      await mutate('groups', (cur) => cur[gid] ? { ...cur, [gid]: { ...cur[gid], members: [...new Set([...(cur[gid].members || []), uid])] } } : cur);
+      await bump();
+      try {
+        const pl: any = (await readColl('profiles'))[uid]; const nm = (pl && pl.name) || 'لاعب';
+        const tos = [...(g.subs || [])];
+        if (tos.length) await notifyUsers({ uids: tos, key: 'join_' + gid + '_' + uid, kind: 'welcome', h: '👥 عضو جديد بقروبك', t: nm + ' انضم لقروب «' + g.name + '» برابط الدعوة', title: '👥 عضو جديد بقروبك' });
+        await auditLog(uid, 'groups', 'join', gid, gid, nm);
+      } catch {}
+    }
+    return json({ ok: true, name: g.name || '' });
+  }
+  if (path === 'group' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const gid = String((b && b.gid) || ''); const act = String((b && b.act) || '');
+    if (!okName(gid)) return bad('bad gid');
+    const gAll: Record<string, any> = await readColl('groups');
+    if (!gAll[gid]) return bad('not found', 404);
+    if (!admin && !(gAll[gid].subs || []).includes(uid)) return bad('forbidden', 403);
+    if (act !== 'invnew' && act !== 'invoff') return bad('bad act');
+    const code = act === 'invnew' ? crypto.randomUUID().replace(/-/g, '').slice(0, 12) : '';
+    await mutate('groups', (cur) => { if (!cur[gid]) return cur; const n = { ...cur[gid] }; if (code) n.inv = code; else delete n.inv; return { ...cur, [gid]: n }; });
+    await bump();
+    if (!admin) { try { await auditLog(uid, 'groups', act, gid, gid); } catch {} }
+    return json({ ok: true, code });
   }
 
   /* ---- كتابة ---- */
@@ -249,11 +304,46 @@ export default async (req: Request) => {
       } else if (c === 'push' && !admin) return bad('forbidden', 403);
       const id = idIn || (o.op === 'add' ? crypto.randomUUID().replace(/-/g, '').slice(0, 20) : '');
       if (!id) return bad('no id');
-      if (!admin) {
+      let subOK = false;
+      if (!admin && SUB_COLLS.has(c)) {
+        const subOf = subGroupsOf(await readColl('groups'), uid);
+        if (subOf.length) {
+          const mAll0 = await readColl('matches');
+          const midOf = id;
+          if (c === 'matches') {
+            const prev0: any = mAll0[midOf];
+            if (o.data && typeof o.data === 'object') { delete o.data.tid; delete o.data.subBy; }
+            if (o.op === 'add' || (o.op === 'set' && !prev0)) {
+              const a0 = cleanAud(o.data && o.data.aud);
+              if (!a0 || a0.t !== 'groups' || !a0.ids.every((x: string) => subOf.includes(x))) return bad('forbidden', 403);
+              o.data.aud = a0; o.data.subBy = uid; subOK = true;
+            } else if (prev0 && managedBy(prev0, subOf)) {
+              if (o.data && typeof o.data === 'object' && 'aud' in o.data) { const a1 = cleanAud(o.data.aud); if (!a1 || a1.t !== 'groups' || !a1.ids.every((x: string) => subOf.includes(x))) return bad('forbidden', 403); o.data.aud = a1; }
+              if (o.op === 'delete') {
+                const st1 = startMs(prev0);
+                if (prev0.done === true || (isFinite(st1) && st1 < Date.now() - 3 * 3600000)) return bad('needs admin approval', 403);
+                await notifyAdmins(url.origin, '🗑 مشرف فرعي حذف مباراة', (prev0.date || '') + ' ' + (prev0.place || ''));
+              }
+              if (o.op === 'update' && o.data && prev0.done === true && ('gs' in o.data || 'cs' in o.data || 'score' in o.data || 'res' in o.data)) await notifyAdmins(url.origin, '✏️ مشرف فرعي عدّل نتيجة', (prev0.date || '') + ' ' + (prev0.place || ''));
+              subOK = true;
+            }
+          } else if (managedBy(mAll0[midOf], subOf)) {
+            if (c === 'events' && (o.op === 'set' || o.op === 'update')) {
+              const pv: any = (await readColl('events'))[midOf] || {};
+              const nx = o.op === 'update' ? { ...pv, ...(o.data || {}) } : (o.data || {});
+              if (JSON.stringify(nx).split(uid).length !== JSON.stringify(pv).split(uid).length) return bad('self edit', 403);
+            }
+            subOK = true;
+          }
+          if (!subOK) return bad('forbidden', 403);
+        }
+      }
+      const priv = admin || subOK;
+      if (!priv) {
         if (ADMIN_ONLY.has(c)) return bad('forbidden', 403);
         if (!SELF_WRITE.has(c)) return bad('forbidden', 403);
         if (c === 'inbox' ? !id.startsWith(uid + '_') : id !== uid) return bad('forbidden', 403);
-      } else if (!ADMIN_ONLY.has(c) && !SELF_WRITE.has(c) && c !== 'suggestions') return bad('forbidden', 403);
+      } else if (!subOK && !ADMIN_ONLY.has(c) && !SELF_WRITE.has(c) && c !== 'suggestions') return bad('forbidden', 403);
       if (!admin && c === 'rsvps' && o.op !== 'delete') {
         const mm0 = (o.data && o.data.m) || {};
         const mAll = await readColl('matches');
@@ -274,9 +364,9 @@ export default async (req: Request) => {
           for (const k of Object.keys(mm)) if (ids.has(k) && (mm[k].s === 'in' || mm[k].s === 'sub')) return bad('banned', 403);
         }
       }
-      if (admin && c === 'matches' && o.data && typeof o.data === 'object' && 'aud' in o.data) o.data.aud = cleanAud(o.data.aud);
+      if (priv && c === 'matches' && o.data && typeof o.data === 'object' && 'aud' in o.data) o.data.aud = cleanAud(o.data.aud);
       let postHook: null | (() => Promise<void>) = null;
-      if (admin && c === 'matches') {
+      if (priv && c === 'matches') {
         try {
           const prev: any = (await readColl('matches'))[id];
           if (prev) {
@@ -286,7 +376,7 @@ export default async (req: Request) => {
           }
         } catch {}
       }
-      if (admin && c === 'matches') {
+      if (priv && c === 'matches') {
         try {
           const prev2: any = (await readColl('matches'))[id];
           if (!postHook && (o.op === 'set' || o.op === 'add') && o.data && o.data.tid && !prev2) { const d0 = o.data; postHook = () => onTourMatch(id, d0); }
@@ -296,6 +386,9 @@ export default async (req: Request) => {
       if (admin && c === 'access' && (o.op === 'set' || o.op === 'update') && o.data && o.data.status === 'ok') {
         try { const pa: any = (await readColl('access'))[id]; if (!pa || pa.status !== 'ok') postHook = () => onWelcome(id); } catch {}
       }
+      if (admin && c === 'groups' && (o.op === 'set' || o.op === 'update') && o.data) {
+        try { const pg: any = (await readColl('groups'))[id] || {}; const oldS: string[] = pg.subs || []; const newS: string[] = Array.isArray(o.data.subs) ? o.data.subs : oldS; const added = newS.filter((u) => !oldS.includes(u)); const gname = String(o.data.name || pg.name || ''); if (added.length) postHook = async () => { await notifyUsers({ uids: added, key: 'sub_' + id + '_' + Date.now(), kind: 'welcome', h: '🛡 صرت مشرف قروب', t: 'عيّنك الأدمن مشرفًا فرعيًا على قروب «' + gname + '». تقدر تعلن لعب لقروبك، تقسم الفريقين، تسجل الأهداف وتتابع الدفع، وتنشر رابط دعوة للقروب. زر «+ إعلان لعب جديد» بالرئيسية.', title: '🛡 صرت مشرف قروب' }); }; } catch {}
+      }
       let prevTeams: any = null; if (c === 'teams' && o.op === 'set') { try { prevTeams = (await readColl('teams'))[id]; } catch {} }
       if (o.op === 'delete') await mutate(c, (cur) => { const n = { ...cur }; delete n[id]; return n; });
       else if (o.op === 'update') await mutate(c, (cur) => ({ ...cur, [id]: { ...(cur[id] || {}), ...(o.data || {}) } }));
@@ -304,9 +397,10 @@ export default async (req: Request) => {
         await mutate(c, (cur) => ({ ...cur, [id]: o.data }));
       } else return bad('bad op');
       out.push({ path: c + '/' + id });
+      if (subOK) { try { const mm9: any = (await readColl('matches'))[c === 'matches' ? id : id] || {}; const g9 = matchGroupIds(mm9) || matchGroupIds(o.data) || []; await auditLog(uid, c, o.op, id, g9.join(','), (mm9.date || '') ); } catch {} }
       try {
         if (postHook) await postHook();
-        if (admin && c === 'teams' && o.op === 'set') { if (o.notifyChanged) await onTeamsChanged(id, prevTeams, o.data); else if (!o.silent) await onTeamsPublished(id, o.data); }
+        if (priv && c === 'teams' && o.op === 'set') { if (o.notifyChanged) await onTeamsChanged(id, prevTeams, o.data); else if (!o.silent) await onTeamsPublished(id, o.data); }
         if (admin && c === 'gallery' && o.op === 'add') await queueGallery(o.data && o.data.mid ? String(o.data.mid) : undefined, uid);
       } catch {}
     }

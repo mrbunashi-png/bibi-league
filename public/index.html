@@ -561,6 +561,13 @@ details.mcard .pl{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overfl
 .tt{min-width:0}.tt .tn,.tt .tn a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 ul.pl{list-style:none;margin:0;padding:0}
 .pr .b button.pay,.pr .b button.ghost{white-space:nowrap}
+
+/* 54 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px}
+.chip button{padding:0 4px;min-height:0;border:0;background:transparent;color:var(--mute);font-size:13px}
+.mgm{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px;max-height:140px;overflow:auto}
+#geSub{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -569,6 +576,7 @@ ul.pl{list-style:none;margin:0;padding:0}
 <header class="hero">
   <button class="me" id="meBtn" hidden>👤 بروفايلي</button>
   <button class="me bell" id="bellBtn" hidden aria-label="التنبيهات">🔔 <b id="bellCnt" hidden></b></button>
+  <button class="me adm" id="grpBtn" hidden>🛡 قروبي</button>
   <button class="me adm" id="adminBtn" hidden>🛠 الأدمن <b id="admCnt" hidden></b></button>
   <button class="me adm2" id="memBtn" hidden aria-label="اللاعبين"><span>👥 <b id="mReg">0</b></span><span>🔥 <b id="mAct">0</b></span></button>
   <div class="ball">⚽</div>
@@ -826,6 +834,11 @@ ul.pl{list-style:none;margin:0;padding:0}
   <div id="apBody"></div>
 </dialog>
 
+<dialog class="sheet" id="dMyGrp">
+  <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="mgBody"></div>
+</dialog>
+
 <dialog class="sheet" id="dGroups">
   <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="grpBody"></div>
@@ -848,6 +861,7 @@ ul.pl{list-style:none;margin:0;padding:0}
 
 <script src="/auth.bundle.js"></script>
 <script>
+try{const jq=new URLSearchParams(location.search).get('join');if(jq&&/^[A-Za-z0-9]{8,32}$/.test(jq)){localStorage.setItem('bibi_join',jq);history.replaceState(null,'','/')}}catch(e){}
 /* ===== طبقة الربط مع السيرفر (بدل قدرات claude) ===== */
 (function(){
   const cache={};let rev='0',me=null,polling=false,timer=null,quiet=0;const subs={};
@@ -898,7 +912,7 @@ ul.pl{list-style:none;margin:0;padding:0}
       async delete(){await write([{op:'delete',path:p}]);localApply(p,m=>{delete m[id]});setTimeout(()=>refresh(true),600)}
     }}
   };
-  const userShim={canEdit:()=>!!(me&&me.admin),id:async()=>me&&me.uid,
+  const userShim={canEdit:()=>!!(me&&me.admin),subs:()=>(me&&me.sub)||[],id:async()=>me&&me.uid,
     profiles:async ids=>{const o={};ids.forEach(i=>{const p=(cache.profiles||{})[i];if(p)o[i]={name:p.name}});return o}};
   function shrink(f){return new Promise(res=>{
     if(!/^image\//.test(f.type)||f.size<1.5e6)return res(f);
@@ -1242,7 +1256,7 @@ function calcHtml(mid){
 let evUndo=null;
 let evPend=0,evLocal={};
 function saveEv(mid,fn,live=true){
-  if(!db||!isAdmin())return Promise.resolve();
+  if(!db||!canMgr(mid))return Promise.resolve();
   const cur=JSON.parse(JSON.stringify(evLocal[mid]||S.events[mid]||{g:[],sv:{}}));
   cur.g=cur.g||[];cur.sv=cur.sv||{};
   const next=fn(cur);if(!next)return Promise.resolve();
@@ -1268,7 +1282,7 @@ function goalSel(side,ev){
   if(ev){set('glS',ev.s||'');set('glA',ev.a||'')}
 }
 function openGoal(side,editId){
-  if(!isAdmin()||!openId)return;
+  if(!canMgr(openId)||!openId)return;
   const mid=openId,old=editId?((S.events[mid]||{}).g||[]).find(e=>e.id===editId):null;
   if(editId&&!old)return;
   gl={mid,side:old?old.side:side,edit:editId||''};
@@ -1306,7 +1320,7 @@ $('#goalBody').addEventListener('click',e=>{
   saveEv(mid,cur=>{cur.g.push(ev);return cur});
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='svAdd'&&e.target.value&&openId&&isAdmin()){const u=e.target.value,mid=openId;saveEv(mid,cur=>{cur.sv[u]=(+cur.sv[u]||0)+1;return cur})}
+  if(e.target.id==='svAdd'&&e.target.value&&openId&&canMgr(openId)){const u=e.target.value,mid=openId;saveEv(mid,cur=>{cur.sv[u]=(+cur.sv[u]||0)+1;return cur})}
 });
 let cnxAsk=null;
 function renderSheet(){
@@ -1350,7 +1364,7 @@ function renderSheet(){
     ${accessHint()}</div>`;
   /* الأدمن: القطية والتذكيرات */
   let payHtml='';
-  if(isAdmin()&&m.fee&&L.going.length){
+  if(canMgr(openId)&&m.fee&&L.going.length){
     const unpaid=L.going.filter(p=>!isPaid(openId,p.uid)),paid=L.going.filter(p=>isPaid(openId,p.uid));
     const sent=u=>{const r=S.inbox[u+'_p'+openId];return r&&r.ts?`<small>آخر تذكير: ${esc(fmtTs(r.ts))}</small>`:''};
     payHtml=sec('pay','💰 القطية (لك فقط)',`${paid.length}/${L.going.length}`,
@@ -1361,8 +1375,8 @@ function renderSheet(){
   const teams=teamsHtml(openId);
   const agL=evAgg(openId);
   const liveCard=agL?`<div class="livecard"><small>${past?'النتيجة النهائية':'🔴 مباشر'}</small><b>🔵 ${agL.gs} - ${agL.cs} 🔴</b></div>`:'';
-  const adm=isAdmin()?sec('adm','🛠 أدوات الأدمن','',`<div class="payh">📣 النشر والتنظيم</div>
-    <div class="row wrap"><button data-share="${esc(openId)}">📤 شارك بالواتساب</button><button class="ghost" data-msgreg="${esc(openId)}">💬 رسالة للمسجلين</button><button class="ghost" data-guestsw="${guestsOpen(m)?'0':'1'}">${guestsOpen(m)?'🚫 اقفل الضيوف':'✅ افتح الضيوف'}</button>${(L.going.length||S.teams[openId]||S.teamsDraft[openId])?`<button data-teams="${esc(openId)}">⚔️ تقسيمة الفريقين</button><button class="ghost" data-autoteams="${esc(openId)}">⚖️ سوّ التشكيلة تلقائيًا</button>`:''}</div>
+  const adm=canMgr(openId)?sec('adm','🛠 أدوات الأدمن','',`<div class="payh">📣 النشر والتنظيم</div>
+    <div class="row wrap"><button data-share="${esc(openId)}">📤 شارك بالواتساب</button>${isAdmin()?`<button class="ghost" data-msgreg="${esc(openId)}">💬 رسالة للمسجلين</button>`:''}<button class="ghost" data-guestsw="${guestsOpen(m)?'0':'1'}">${guestsOpen(m)?'🚫 اقفل الضيوف':'✅ افتح الضيوف'}</button>${(L.going.length||S.teams[openId]||S.teamsDraft[openId])?`<button data-teams="${esc(openId)}">⚔️ تقسيمة الفريقين</button><button class="ghost" data-autoteams="${esc(openId)}">⚖️ سوّ التشكيلة تلقائيًا</button>`:''}</div>
     <div class="payh">⚙️ حالة المباراة</div>
     <div class="row wrap">${m.tid?tourBtns(m):past&&m.done===true?`<button class="ghost" data-mkdone="0">↩️ رجّعها قادمة</button>`:!past?`<button class="ghost" data-mkdone="1">✅ حوّلها إلى «انلعبت» الحين</button>`:''}${m.cancelled?`<button class="ghost" data-cnxundo="1">↩️ رجّع المباراة</button>`:!past?`<button class="ghost" data-cnxask="1">🚫 إلغاء المباراة</button>`:''}</div>
     ${cnxAsk===openId&&!m.cancelled?`<div class="grp"><h4><span>🚫 إلغاء المباراة</span></h4><div class="hint">يوصل إشعار فوري لكل المسجلين (Going والمشاهد والاحتياط).</div><input id="cnxR" maxlength="100" placeholder="السبب (اختياري، مثال: الطقس)" style="width:100%"><div class="row"><button data-cnxgo="1" style="background:#b3432f">تأكيد الإلغاء</button><button class="ghost" data-cnxno="1">رجوع</button></div></div>`:''}
@@ -1389,7 +1403,7 @@ function renderSheet(){
       rows.length?(bulk?`<div class="row wrap">${bulk}</div>`:'')+rows.map(r=>`<div class="pr"><div class="who">${avatar(r.u,'sm')}<div>${nameLink(r.u)}</div></div><div class="b">${r.t.map(t=>{const x=S.inbox[r.u+'_'+t.x+openId],z=remState(t.k,m,r.u,past);return z.on?`<button class="bellb rmi" data-rem="${t.k}|${esc(r.u)}" title="${esc(t.l)}${x&&x.ts?' · انرسل '+esc(fmtTs(x.ts)):''}">${t.i}${x&&x.ts?'<i class="ok">✓</i>':''}</button>`:`<span class="rmi off" title="${esc(z.why||'')}">${t.i}<small>${esc(z.why||'')}</small></span>`}).join('')}</div></div>`).join(''):'<div class="none">ما فيه أحد يحتاج تذكير 👏</div>',
       types.map(t=>t.i+' '+t.l).join(' · ')+'. اضغط الأيقونة ينرسل الإشعار فورًا ويظهر ✓ بعد الإرسال.');
   }
-  const calc=(isAdmin()&&isFB(m))?sec('calc','🎮 آلة المباراة (لك فقط)',agL?`${agL.gs}-${agL.cs}`:'',calcHtml(openId),'الأهداف والأسيست والتصديات تنحسب للاعبين تلقائيًا بعد ما تصير المباراة «انلعبت».'):'';
+  const calc=(canMgr(openId)&&isFB(m))?sec('calc','🎮 آلة المباراة (لك فقط)',agL?`${agL.gs}-${agL.cs}`:'',calcHtml(openId),'الأهداف والأسيست والتصديات تنحسب للاعبين تلقائيًا بعد ما تصير المباراة «انلعبت».'):'';
   $('#shBody').innerHTML=head+liveCard+mine+
     (teams?`<details class="sec" data-sec="teams" ${secOpen.teams?'open':''}><summary><span>⚔️ التشكيلة</span><b></b></summary>${teams}</details>`:'')+
     sec('going','✅ Going',L.cap===Infinity?L.used:L.used+'/'+L.cap,list(L.going,false))+
@@ -1488,11 +1502,11 @@ $('#toast').addEventListener('click',e=>{
 for(const id of ['#ann','#ann2','#logList'])$(id).addEventListener('click',e=>{if(e.target.closest('a.wmap'))return;const c=e.target.closest('.ann');if(!c)return;openId=c.dataset.id;renderSheet();$('#dSheet').showModal()});
 $('#shBody').addEventListener('click',e=>{const fg=e.target.closest('figure');if(fg&&fg.dataset.id){openMedia(fg.dataset.id);return}
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.editmatch){if(!isAdmin())return;const mm=S.matches.find(x=>x.id===b.dataset.editmatch);if(mm){$('#dSheet').close();openMatchDlg(mm)}return}
+  if(b.dataset.editmatch){if(!canMgr(openId))return;const mm=S.matches.find(x=>x.id===b.dataset.editmatch);if(mm){$('#dSheet').close();openMatchDlg(mm)}return}
   if(b.dataset.delmatch){
-    if(!isAdmin())return;
+    if(!canMgr(openId))return;
     if(!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد الحذف؟';return}
-    db.doc('matches/'+b.dataset.delmatch).delete().then(()=>$('#dSheet').close()).catch(()=>note('ما انحذف'));return;
+    db.doc('matches/'+b.dataset.delmatch).delete().then(()=>$('#dSheet').close()).catch(e=>{note(String(e&&e.message).includes('needs admin')?'حذف مباراة منتهية يحتاج موافقة الأدمن':'ما انحذف');setTimeout(()=>note(''),3500)});return;
   }
   if(b.dataset.pay==='me'){
     if(!myId)return;const mid=openId;
@@ -1509,20 +1523,20 @@ $('#shBody').addEventListener('click',e=>{const fg=e.target.closest('figure');if
     run.then(n=>{renderSheet();if(n)playSnd('bell');note(n?`✅ انرسل التذكير (${n})`:'ما انرسل، جرب مرة ثانية');setTimeout(()=>note(''),2500)});return;
   }
   if(b.dataset.remind){
-    if(!isAdmin())return;const mid=openId,L2=layout(mid);
+    if(!canMgr(openId))return;const mid=openId,L2=layout(mid);
     const un=L2.going.filter(p=>!isPaid(mid,p.uid)).map(p=>p.uid);
     const uids=b.dataset.remind==='all'?un:[b.dataset.remind];
     b.disabled=true;
     sendPayReminder(mid,uids).then(n=>{renderSheet();if(n)playSnd('bell');note(n?`تم إرسال التذكير (${n})`:'ما انرسل، جرب مرة ثانية');setTimeout(()=>note(''),2500)});return;
   }
-  if(b.dataset.tw){if(!isAdmin())return;const mid=openId,v=b.dataset.tw;db.doc('matches/'+mid).update({tw:v}).then(()=>{const mm=S.matches.find(x=>x.id===mid);if(mm)mm.tw=v;renderAll()}).catch(()=>note('ما انحفظ'));return}
+  if(b.dataset.tw){if(!canMgr(openId))return;const mid=openId,v=b.dataset.tw;db.doc('matches/'+mid).update({tw:v}).then(()=>{const mm=S.matches.find(x=>x.id===mid);if(mm)mm.tw=v;renderAll()}).catch(()=>note('ما انحفظ'));return}
   if(b.dataset.mkdone!==undefined){
-    if(!isAdmin())return;const mid=openId,v=b.dataset.mkdone==='1';
+    if(!canMgr(openId))return;const mid=openId,v=b.dataset.mkdone==='1';
     const mt0=S.matches.find(x=>x.id===mid);
     db.doc('matches/'+mid).update(mt0&&mt0.tid&&!v?{done:false,tw:''}:{done:v}).then(()=>{const mm=S.matches.find(x=>x.id===mid);if(mm)mm.done=v;renderAll()}).catch(()=>note('ما انحفظ'));return;
   }
   if(b.dataset.payu){
-    if(!isAdmin())return;const u=b.dataset.payu,mid=openId;
+    if(!canMgr(openId))return;const u=b.dataset.payu,mid=openId;
     const cur=JSON.parse(JSON.stringify(S.rsvps[u]||{}));const pp={...(cur.p||{})};
     if(pp[mid])delete pp[mid];else pp[mid]=Date.now();
     const next={...cur,p:pp};
@@ -1530,11 +1544,11 @@ $('#shBody').addEventListener('click',e=>{const fg=e.target.closest('figure');if
   }
   if(b.dataset.cnxask){cnxAsk=openId;renderSheet();return}
   if(b.dataset.cnxno){cnxAsk=null;renderSheet();return}
-  if(b.dataset.cnxgo&&isAdmin()){
+  if(b.dataset.cnxgo&&canMgr(openId)){
     const r=($('#cnxR')||{}).value||'';b.disabled=true;
     db.doc('matches/'+openId).update({cancelled:true,cancelReason:r.trim().slice(0,100)}).then(()=>{cnxAsk=null;note('✅ انلغت المباراة وانرسل إشعار للمسجلين');setTimeout(()=>note(''),3500);renderAll()}).catch(()=>{b.disabled=false;note('ما انحفظ، جرب مرة ثانية')});return;
   }
-  if(b.dataset.cnxundo&&isAdmin()){
+  if(b.dataset.cnxundo&&canMgr(openId)){
     db.doc('matches/'+openId).update({cancelled:false,cancelReason:''}).then(()=>{note('✅ رجعت المباراة وانرسل إشعار للمسجلين');setTimeout(()=>note(''),3500);renderAll()}).catch(()=>note('ما انحفظ'));return;
   }
   if(b.dataset.rv||b.dataset.mv||b.dataset.vok||b.dataset.vundo){
@@ -1560,42 +1574,42 @@ $('#shBody').addEventListener('click',e=>{const fg=e.target.closest('figure');if
     saveMine(cur=>({...cur,p:{...(cur.p||{}),[mid]:Date.now()}})).then(()=>{playSnd('cash');renderSheet();renderStatus()});return;
   }
   if(b.dataset.remindreg){
-    if(!isAdmin())return;const mid=openId,m2=S.matches.find(x=>x.id===mid);if(!m2)return;
+    if(!canMgr(openId))return;const mid=openId,m2=S.matches.find(x=>x.id===mid);if(!m2)return;
     const uids=b.dataset.remindreg==='all'?notRegistered(mid):[b.dataset.remindreg];
     b.disabled=true;
     sendRegReminder(mid,uids).then(n=>{renderSheet();if(n)playSnd('bell');note(n?`تم إرسال التذكير (${n})`:'ما انرسل، جرب مرة ثانية');setTimeout(()=>note(''),2500)});return;
   }
   if(b.dataset.evundo){
-    if(!isAdmin()||!evUndo)return;const u=evUndo;evUndo=null;
+    if(!canMgr(openId)||!evUndo)return;const u=evUndo;evUndo=null;
     saveEv(u.mid,cur=>{const i=Math.min(u.idx,cur.g.length);cur.g.splice(i,0,u.ev);return cur});return;
   }
   if(b.dataset.cg){
-    if(!isAdmin())return;const [side,op]=b.dataset.cg.split('|'),mid=openId;
+    if(!canMgr(openId))return;const [side,op]=b.dataset.cg.split('|'),mid=openId;
     if(op==='+')openGoal(side);
     else saveEv(mid,cur=>{let i=-1;for(let k=cur.g.length-1;k>=0;k--)if(cur.g[k].side===side){i=k;break}if(i<0)return null;evUndo={mid,idx:i,ev:cur.g[i]};cur.g.splice(i,1);return cur});
     return;
   }
   if(b.dataset.gkf){
-    if(!isAdmin())return;const u=b.dataset.gkf,mid=openId;
+    if(!canMgr(openId))return;const u=b.dataset.gkf,mid=openId;
     saveEv(mid,cur=>{const a=Array.isArray(cur.gkf)?cur.gkf.slice():partUids(mid).filter(x=>isGKIn(x,mid)&&gkFull(x,mid));const i=a.indexOf(u);if(i>=0)a.splice(i,1);else a.push(u);cur.gkf=a;return cur},false);return;
   }
   if(b.dataset.gkt){
-    if(!isAdmin())return;const u=b.dataset.gkt,mid=openId;
+    if(!canMgr(openId))return;const u=b.dataset.gkt,mid=openId;
     const base=partUids(mid).filter(x=>isGKIn(x,mid));const i=base.indexOf(u);if(i>=0)base.splice(i,1);else base.push(u);
     saveEv(mid,cur=>{cur.gk=base;return cur},false);return;
   }
-  if(b.dataset.evedit){if(isAdmin())openGoal('',b.dataset.evedit);return}
+  if(b.dataset.evedit){if(canMgr(openId))openGoal('',b.dataset.evedit);return}
   if(b.dataset.evdel){
-    if(!isAdmin())return;const id=b.dataset.evdel,mid=openId;
+    if(!canMgr(openId))return;const id=b.dataset.evdel,mid=openId;
     if(!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد؟';return}
     saveEv(mid,cur=>{const i=cur.g.findIndex(e=>e.id===id);if(i<0)return null;evUndo={mid,idx:i,ev:cur.g[i]};cur.g.splice(i,1);return cur});return;
   }
   if(b.dataset.svb){
-    if(!isAdmin())return;const [u,d]=b.dataset.svb.split('|'),mid=openId;
+    if(!canMgr(openId))return;const [u,d]=b.dataset.svb.split('|'),mid=openId;
     saveEv(mid,cur=>{const n=Math.max(0,(+cur.sv[u]||0)+(+d));if(n)cur.sv[u]=n;else delete cur.sv[u];return cur});return;
   }
   if(b.dataset.guestsw){
-    if(!isAdmin())return;const mid=openId,open=b.dataset.guestsw==='1';
+    if(!canMgr(openId))return;const mid=openId,open=b.dataset.guestsw==='1';
     if(!open&&!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد؟ يصفّر كل الـ Guests';return}
     (async()=>{
       try{
@@ -1608,8 +1622,8 @@ $('#shBody').addEventListener('click',e=>{const fg=e.target.closest('figure');if
   }
   if(b.dataset.share){const m=S.matches.find(x=>x.id===b.dataset.share);if(m)openShare(m);return}
   if(b.dataset.msgreg){if(isAdmin())openMsgReg(b.dataset.msgreg);return}
-  if(b.dataset.teams){if(isAdmin())openTeams(b.dataset.teams);return}
-  if(b.dataset.autoteams){if(isAdmin())openTeams(b.dataset.autoteams,true);return}
+  if(b.dataset.teams){if(canMgr(openId))openTeams(b.dataset.teams);return}
+  if(b.dataset.autoteams){if(canMgr(openId))openTeams(b.dataset.autoteams,true);return}
   const my=(S.rsvps[myId]&&S.rsvps[myId].m&&S.rsvps[myId].m[openId])||{};
   if(b.dataset.s){if(b.dataset.s===my.s)setRsvp(null,0);else{if(!((b.dataset.s==='in'||b.dataset.s==='sub')&&banBlocks(myId,openId)))playSnd(b.dataset.s==='in'?'in':b.dataset.s==='out'?'out':'soft');setRsvp(b.dataset.s,b.dataset.s==='in'?(+my.g||0):0)}}
   else if(b.dataset.gd){const n=Math.max(0,Math.min(5,(+my.g||0)+(+b.dataset.gd)));if(n!==(+my.g||0))setRsvp('in',n)}
@@ -1617,6 +1631,10 @@ $('#shBody').addEventListener('click',e=>{const fg=e.target.closest('figure');if
 
 /* ---------- الصلاحيات والموافقات ---------- */
 const isAdmin=()=>!!(user&&user.canEdit&&user.canEdit());
+const mySubs=()=>(user&&user.subs?user.subs():[])||[];
+const isSub=()=>!isAdmin()&&mySubs().length>0;
+const mGroups=m=>m&&m.aud&&m.aud.t==='groups'?(m.aud.ids||[]):[];
+const canMgr=mid=>{if(isAdmin())return true;if(!isSub())return false;const g=mGroups(S.matches.find(x=>x.id===mid));return g.length>0&&g.every(x=>mySubs().includes(x))};
 const isOk=uid=>!!(S.access[uid]&&S.access[uid].status==='ok');
 function statusOf(uid){
   const a=S.access[uid]&&S.access[uid].status;
@@ -1723,7 +1741,7 @@ function remState(k,m,u,past){
   return {on:false,hide:true};
 }
 async function sendVoteRem(k,mid,uids){
-  const m=S.matches.find(x=>x.id===mid);if(!m||!isAdmin()||!db)return 0;let n=0;
+  const m=S.matches.find(x=>x.id===mid);if(!m||!canMgr(mid)||!db)return 0;let n=0;
   for(const u of uids){
     const rec={to:u,k:'vote',mid,t:VOTE_MSG[k](m,u),ts:Date.now()};
     try{await db.doc('inbox/'+u+'_'+k+mid).set(rec);S.inbox[u+'_'+k+mid]=rec;n++;pushTo(u,k==='o'?'🌟 صوّت لرجل المباراة':'🛡 صوّت لصخرة الدفاع',rec.t)}catch(e){}
@@ -1732,7 +1750,7 @@ async function sendVoteRem(k,mid,uids){
 }
 const notRegistered=mid=>regList().filter(u=>u!==myId&&!((S.rsvps[u]||{}).m||{})[mid]);
 async function sendRegReminder(mid,uids){
-  const m=S.matches.find(x=>x.id===mid);if(!m||!isAdmin()||!db)return 0;
+  const m=S.matches.find(x=>x.id===mid);if(!m||!canMgr(mid)||!db)return 0;
   let n=0;
   for(const u of uids){
     const rec={to:u,k:'reg',mid,t:REG_MSG(m,u),ts:Date.now()};
@@ -1741,7 +1759,7 @@ async function sendRegReminder(mid,uids){
   return n;
 }
 async function sendPayReminder(mid,uids){
-  const m=S.matches.find(x=>x.id===mid);if(!m||!isAdmin()||!db)return 0;
+  const m=S.matches.find(x=>x.id===mid);if(!m||!canMgr(mid)||!db)return 0;
   let n=0;
   for(const u of uids){
     const rec={to:u,k:'pay',mid,t:PAY_MSG(m,u),ts:Date.now()};
@@ -1886,7 +1904,8 @@ function renderPlayerHead(){
   else if(isAdmin()&&st!=='ok')msg=st==='no'?'مرفوض':'بانتظار الموافقة';
   const gear=canEditP(uid)&&p.name?`<button class="gear" data-gear="1" aria-label="تعديل البيانات" title="تعديل البيانات">⚙️</button>`:'';
   const no=S.access[uid]&&S.access[uid].no?`<span class="pbadge">عضو #${S.access[uid].no}</span>`:'';
-  const lvB=L.lv?`<span class="pbadge">${esc(L.lv.i)} ${esc(L.lv.n)}</span>`:'';
+  const gB=(uid===myId||isAdmin())?Object.values(S.groups||{}).filter(g=>g&&(g.members||[]).includes(uid)).map(g=>`<span class="pbadge">👥 ${esc(g.name)}</span>`).join(''):'';
+  const lvB=(L.lv?`<span class="pbadge">${esc(L.lv.i)} ${esc(L.lv.n)}</span>`:'')+gB;
   const fq=(()=>{try{const q=fRankOf(uid);return q?`<span class="pbadge" style="background:#ffd9ea;color:#a3205f">⚽ Bibi's Fantasy: المركز ${q.rank} من ${q.of} · ${q.tot} نقطة</span>`:''}catch(e){return ''}})();
   const hon=(L.honor?`<span class="pbadge">${esc(L.cfg.honor.i)} ${esc(L.cfg.honor.n)}</span>`:'')+L.custom.map(c=>`<span class="pbadge">🎖 ${esc(c)}</span>`).join('');
   const rk=Object.keys(S.rock).filter(k=>rockWinners(k).includes(uid)).length;
@@ -2304,6 +2323,10 @@ function renderGroups(){
       <div class="pkbar"><span class="pkcnt">الأعضاء: ${grpEd.sel.size}</span><button class="ghost" data-gall="1">تحديد الكل</button><button class="ghost" data-gnone="1">إلغاء</button></div>
       <div class="pklist">${pkRows(ids,'gu',u=>grpEd.sel.has(u))}</div>
       <div class="hint">اللاعب يقدر ينتمي لأكثر من مجموعة.</div>
+      <div class="payh">🛡 المشرفون الفرعيون</div>
+      <div class="chips">${[...grpEd.subs].map(u=>`<span class="chip">${esc(nameOf(u))}<button class="ghost" data-gsubdel="${esc(u)}" aria-label="إزالة">✕</button></span>`).join('')||'<small style="color:var(--mute)">ما فيه مشرف فرعي</small>'}</div>
+      <div class="row"><select id="geSub"><option value="">اختر من الأعضاء…</option>${[...grpEd.sel].filter(u=>!grpEd.subs.has(u)).map(u=>`<option value="${esc(u)}">${esc(nameOf(u))}</option>`).join('')}</select><button class="ghost" data-gsubadd="1">إضافة</button></div>
+      ${grpEd.id?invBlock(grpEd.id):''}
       <div class="row"><button data-gsave="1" ${grpEd.name.trim()&&grpEd.sel.size?'':'disabled'}>حفظ</button><button class="ghost" data-gback="1">رجوع</button></div>`;
     return;
   }
@@ -2325,11 +2348,14 @@ $('#grpBody').addEventListener('change',e=>{
 });
 $('#grpBody').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!isAdmin())return;const d=b.dataset;
-  if(d.gnew){grpEd={id:null,name:'',sel:new Set(),q:''};renderGroups();return}
+  if(d.gnew){grpEd={id:null,name:'',sel:new Set(),subs:new Set(),q:''};renderGroups();return}
   if(d.gback){grpEd=null;renderGroups();return}
   if(d.gall){regList().filter(u=>!grpEd.q||nameOf(u).includes(grpEd.q)).forEach(u=>grpEd.sel.add(u));renderGroups();return}
   if(d.gnone){grpEd.sel=new Set();renderGroups();return}
-  if(d.gedit){const x=S.groups[d.gedit];if(!x)return;grpEd={id:d.gedit,name:x.name||'',sel:new Set(x.members||[]),q:''};renderGroups();return}
+  if(d.gsubadd){const v=$('#geSub').value;if(v){grpEd.subs.add(v);renderGroups()}return}
+  if(d.gsubdel){grpEd.subs.delete(d.gsubdel);renderGroups();return}
+  if(d.ginv||d.ginvcp){await invAct(d,grpEd.id,()=>renderGroups());return}
+  if(d.gedit){const x=S.groups[d.gedit];if(!x)return;grpEd={id:d.gedit,name:x.name||'',sel:new Set(x.members||[]),subs:new Set(x.subs||[]),q:''};renderGroups();return}
   if(d.gdel){
     if(!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد؟';return}
     try{
@@ -2343,11 +2369,43 @@ $('#grpBody').addEventListener('click',async e=>{
     b.disabled=true;
     try{
       const id=grpEd.id||('g'+Date.now().toString(36));
-      await db.doc('groups/'+id).set({name,members:[...grpEd.sel],ts:Date.now()});
-      S.groups[id]={name,members:[...grpEd.sel],ts:Date.now()};grpEd=null;renderGroups();renderAll();
+      const old0=S.groups[id]||{};const gd={name,members:[...grpEd.sel],subs:[...(grpEd.subs||[])],ts:Date.now()};if(old0.inv)gd.inv=old0.inv;await db.doc('groups/'+id).set(gd);
+      S.groups[id]=gd;grpEd=null;renderGroups();renderAll();
     }catch(err){b.disabled=false;note('ما انحفظت، جرب مرة ثانية');setTimeout(()=>note(''),2500)}
   }
 });
+
+
+/* ---------- المشرف الفرعي: لوحة «قروبي» + رابط الدعوة ---------- */
+const invUrl=c=>location.origin+'/?join='+c;
+function invBlock(gid){
+  const g=(S.groups||{})[gid]||{},c=g.inv;
+  return `<div class="payh">🔗 رابط دعوة القروب</div>`+(c?`<input readonly value="${esc(invUrl(c))}" onclick="this.select()" style="width:100%;direction:ltr"><div class="row wrap"><button data-ginvcp="${esc(gid)}">📋 نسخ</button><button class="ghost" data-ginv="invnew" data-gid="${esc(gid)}">🔄 رابط جديد</button><button class="red" data-ginv="invoff" data-gid="${esc(gid)}">⛔ إلغاء الرابط</button></div><div class="hint">أي أحد يفتح الرابط وينضم للقروب مباشرة. «رابط جديد» يبطل القديم.</div>`:`<div class="row"><button data-ginv="invnew" data-gid="${esc(gid)}">➕ أنشئ رابط دعوة</button></div>`);
+}
+async function invAct(d,gid,after){
+  gid=d.gid||d.ginvcp||gid;if(!gid)return;
+  if(d.ginvcp!==undefined){const c=((S.groups||{})[gid]||{}).inv;if(!c)return;try{await navigator.clipboard.writeText(invUrl(c));note('✅ اننسخ الرابط')}catch(e){note('انسخه يدويًا من الخانة')}setTimeout(()=>note(''),2000);return}
+  try{
+    const r=await fetch('/api/group',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({gid,act:d.ginv})});
+    if(!r.ok)throw 0;const j=await r.json();
+    if(S.groups[gid]){if(j.code)S.groups[gid].inv=j.code;else delete S.groups[gid].inv}
+    after&&after();
+  }catch(e){note('ما تمت العملية، جرب مرة ثانية');setTimeout(()=>note(''),2500)}
+}
+function renderMyGrp(){
+  const ids=mySubs().filter(g=>S.groups&&S.groups[g]);
+  $('#mgBody').innerHTML=`<h3>🛡 قروبي</h3><div class="hint">أنت مشرف فرعي: تعلن لعب لقروبك، تقسم الفريقين، تسجل الأهداف، وتتابع الدفع. الإشعارات المخصصة والمجموعات الثانية من صلاحية الأدمن.</div>`+
+  (ids.length?ids.map(g=>{const x=S.groups[g],mem=x.members||[];ensureNames(mem);return `<div class="grp"><h4><span>👥 ${esc(x.name)}</span><b>${mem.length}</b></h4>
+    <div class="mgm">${mem.map(u=>`<span class="chip">${esc(nameOf(u))}</span>`).join('')}</div>${invBlock(g)}</div>`}).join(''):'<div class="empty">ما عندك قروب</div>');
+}
+$('#grpBtn').onclick=()=>{renderMyGrp();$('#dMyGrp').showModal()};
+$('#mgBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.ginv||d.ginvcp!==undefined)await invAct(d,null,renderMyGrp)});
+function tryJoin(){
+  let c=null;try{c=localStorage.getItem('bibi_join')}catch(e){}
+  if(!c||!myId)return;
+  try{localStorage.removeItem('bibi_join')}catch(e){}
+  fetch('/api/join',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({code:c})}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{note(ok?'✅ انضممت لقروب «'+(j.name||'')+'»':'رابط الدعوة غير صالح أو ملغي');setTimeout(()=>{note('');if(ok)location.replace('/')},1800)}).catch(()=>{});
+}
 
 /* ---------- شكر المواظبين (5 مباريات متتالية) ---------- */
 let thxMode='one',thxSel=new Set(),thxTx1='',thxTx2='';
@@ -3739,7 +3797,7 @@ const tmNum=v=>{const n=parseInt(v,10);return Number.isFinite(n)&&n>=0?n:null};
 function tmData(){const gn={};tm.g.concat(tm.c).forEach(u=>{if(isGuestId(u))gn[u]=tm.gn[u]||'ضيف'});return {g:tm.g,c:tm.c,gn,gs:tmNum(tm.gs),cs:tmNum(tm.cs),ts:Date.now()}}
 $('#tmBody').addEventListener('input',e=>{if(e.target.id==='tmGs')tm.gs=e.target.value;if(e.target.id==='tmCs')tm.cs=e.target.value});
 $('#tmBody').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b||!tm||!isAdmin())return;
+  const b=e.target.closest('button');if(!b||!tm||!canMgr(tm.mid||openId))return;
   if(b.dataset.tm){
     const [u,sd]=b.dataset.tm.split('|');
     tm.g=tm.g.filter(x=>x!==u);tm.c=tm.c.filter(x=>x!==u);
@@ -4092,10 +4150,12 @@ async function init(){
   try{if(user&&user.id)myId=await user.id()}catch(e){}
   if(!db){note('سجّل دخولك عشان تشوف البيانات');return}
   timer=setTimeout(()=>note('البيانات ما وصلت للحين، ممكن تكون قديمة'),10000);
-  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('fantasy','fantasy',true);sub('fround','fround',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);if(isAdmin()){sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('groups','groups',true);sub('thanks','thanks',true);sub('emails','emails',true)}
+  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('fantasy','fantasy',true);sub('fround','fround',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);if(isAdmin()){sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('thanks','thanks',true);sub('emails','emails',true)}
   if(myId&&!isAdmin()){$('#meBtn').hidden=false;$('#bellBtn').hidden=false}
   if(isAdmin()){$('#adminBtn').hidden=false;$('#memBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm')}
   if(user&&user.canEdit&&user.canEdit()){document.querySelectorAll('[data-admin]').forEach(e=>e.classList.add('show'))}
+  if(isSub()){$('#grpBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm');document.querySelectorAll('.topadd').forEach(e=>e.classList.add('show'))}
+  tryJoin();
 }
 
 /* ---------- نماذج الأدمن ---------- */
@@ -4108,7 +4168,7 @@ function renderAudBox(){
   if(k==='all'){bx.hidden=true;bx.innerHTML='';return}
   bx.hidden=false;
   if(k==='groups'){
-    const g=Object.entries(S.groups||{});
+    const g=Object.entries(S.groups||{}).filter(([id])=>!isSub()||mySubs().includes(id));
     bx.innerHTML=g.length?`<div class="grpbox">${g.map(([id,x])=>`<label><input type="checkbox" data-ag="${esc(id)}" ${audSel.has(id)?'checked':''}> ${esc(x.name)} <small style="color:var(--mute)">(${(x.members||[]).length})</small></label>`).join('')}</div>`:'<div class="hint">ما عندك مجموعات. أنشئ مجموعة من صفحة الأدمن أول.</div>';
   }else{
     const ids=regList().filter(u=>!audQ||nameOf(u).includes(audQ));
@@ -4162,6 +4222,7 @@ function openMatchDlg(m){
     $('#mPlace').value='';$('#mMap').value='';$('#mFee').value='';$('#mNote').value='';$('#mAud').value='all';$('#mTime').value='19:00';
     $('#mDate').value=new Date().toISOString().slice(0,10);
   }
+  if(isSub()){$('#mAud').value='groups';$('#mAud').disabled=true;if(!audSel.size&&mySubs().length===1)audSel.add(mySubs()[0])}else $('#mAud').disabled=false;
   $('#mMapHint').hidden=true;renderAudBox();renderVen();venFill($('#mPlace').value);
   $('#dMatch').showModal();
 }
