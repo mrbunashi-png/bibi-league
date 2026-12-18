@@ -683,6 +683,68 @@ html[data-theme=dark] body:not(.fan) :is(h3,h4,.sht h3){color:var(--ink)}
 html[data-theme=dark] body:not(.fan) dialog .x{color:#fff}
 html[data-theme=dark] body:not(.fan) .tt.as,html[data-theme=dark] body:not(.fan) .tt.as *{color:#0B1B3A}
 html[data-theme=dark] body:not(.fan) .tt.as .av{background:#0B1B3A;color:#FFD23F}
+
+/* بروفايل اللاعب v2 */
+.pf2{position:relative}
+.pf2c{height:112px;border-radius:18px;background:linear-gradient(135deg,#0B1B3A 0%,#1b3a73 70%,#2a4f9a 100%);overflow:hidden;position:relative}
+.pf2c svg{position:absolute;inset:0;width:100%;height:100%}
+.pf2top{display:flex;align-items:flex-end;gap:14px;margin:-46px 8px 0;position:relative}
+.pf2av{border-radius:50%;padding:3px;background:var(--card);flex:none;line-height:0}
+.pf2av.ring{background:conic-gradient(#FFD23F,#FF5A36,#FFD23F);padding:4px}
+.pf2av .av.big{width:92px;height:92px;font-size:38px;border:3px solid var(--card)}
+.pf2n{flex:1;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-bottom:4px;margin-top:16px}
+.pf2n b{display:block;font-size:22px;color:var(--ink);font-weight:800;line-height:1.1}
+.pf2n span{font-size:12px;color:var(--mute)}
+.pf2 .gear{top:10px;inset-inline-start:10px;background:rgba(255,255,255,.92);border:0;width:34px;height:34px;font-size:16px}
+.pf2 .pn{text-align:start;margin:10px 10px 2px;font-size:21px}
+.pf2 .pmeta{justify-content:flex-start;margin:2px 10px 6px}
+.pf2 .sub{margin:0 10px 4px;text-align:start}
+.pf2 .pleave{justify-content:flex-start;margin:4px 10px}
+.pf2hl{display:flex;gap:14px;overflow-x:auto;padding:10px 10px 6px;scrollbar-width:none}
+.pf2hl::-webkit-scrollbar{display:none}
+.hl{flex:none;width:66px;text-align:center}
+.hl i{display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;margin:0 auto 4px;font-style:normal;font-size:24px;color:var(--ink);background:var(--card);border:2.5px solid transparent;background-image:linear-gradient(var(--card),var(--card)),linear-gradient(135deg,#FFD23F,#FF5A36);background-origin:border-box;background-clip:padding-box,border-box;position:relative}
+.hl i b{font-size:17px;font-weight:800}
+.hl i small{position:absolute;bottom:-2px;inset-inline-end:-2px;background:var(--wood);color:#fff;font-size:11px;font-weight:800;border-radius:10px;padding:0 6px;line-height:18px}
+.hl.fz i{background-image:linear-gradient(#0e1853,#0e1853),linear-gradient(135deg,#ff7dbb,#e83d8c)}
+.hl span{font-size:11px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf2tabs{display:flex;position:sticky;top:-1px;z-index:3;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px -2px 0}
+.pf2tabs button{flex:1;background:none;border:0;border-bottom:2.5px solid transparent;color:var(--mute);padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:700;cursor:pointer;border-radius:0;box-shadow:none;min-height:0}
+.pf2tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.pf2tabs em{font-style:normal;font-size:10.5px;opacity:.7}
+.pf2pane{padding-top:8px}
+.pmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.pmtile{position:relative;aspect-ratio:1;overflow:hidden;border:0;padding:0;background:#0B1B3A;border-radius:6px;cursor:pointer;display:block;width:100%}
+.pmgrid.rl .pmtile{aspect-ratio:9/16}
+.pmtile img,.pmtile video{width:100%;height:100%;object-fit:cover;display:block}
+.pmtile.dim img,.pmtile.dim video,.pmtile.dim .pmlk{opacity:.45;filter:grayscale(.6)}
+.pmtile.add{background:var(--card);border:2px dashed var(--line);color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pmtile.add span{font-size:30px;line-height:1;color:var(--ink)}.pmtile.add small{font-size:11px}
+.pmplay{position:absolute;top:6px;inset-inline-end:6px;font-style:normal;color:#fff;font-size:12px;background:rgba(0,0,0,.45);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.pmst{position:absolute;inset-inline:0;bottom:0;background:rgba(11,27,58,.88);color:#FFD23F;font-size:10.5px;padding:3px 2px;text-align:center}
+.pmst.no{color:#ffb4a6}
+.pmlk{color:#fff;text-align:center;padding-top:34%;font-size:22px}.pmlk small{display:block;font-size:10px;opacity:.8}
+.pmempty{text-align:center;padding:34px 10px;color:var(--mute)}.pmempty div{font-size:40px}.pmempty b{display:block;color:var(--ink);margin:4px 0 2px}
+.pmnote{background:#FFF4CC;color:#5a4300;border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:13px;font-weight:700}
+.pmview{border-radius:14px;overflow:hidden;background:#000;margin-top:34px}
+.pmview img,.pmview video,.pmview iframe{width:100%;max-height:60vh;max-height:60dvh;object-fit:contain;display:block;border:0}
+.pmview iframe{aspect-ratio:16/9}
+.pmview.rl video,.pmview.rl img{max-height:64dvh}
+.pmopen{display:block;color:#fff;text-align:center;padding:40px 10px;font-weight:800;text-decoration:none}.pmopen small{display:block;opacity:.7;font-weight:400}
+.pmcap{margin:8px 2px;font-size:14px}
+html[data-theme=dark] .pmnote{background:#3b3210;color:#ffe28a}
+html[data-theme=dark] .pf2 .gear{background:rgba(20,30,60,.9);color:#fff}
+body.fan .pf2c{background:linear-gradient(135deg,#1b0f5a,#e83d8c)}
+
+/* شعار Bibi's Fantasy داخل الشريط السفلي */
+nav.bar a[data-v=fantasy]{background:linear-gradient(165deg,rgba(255,125,187,.26),rgba(232,61,140,.10));box-shadow:inset 0 0 0 1px rgba(255,125,187,.5);opacity:1;color:#fff}
+nav.bar a[data-v=fantasy] .i{height:34px}
+nav.bar a .i img.nvl{width:auto;height:34px;border-radius:0;filter:drop-shadow(0 2px 5px rgba(232,61,140,.55));transition:transform .2s}
+nav.bar a[data-v=fantasy].on{background:linear-gradient(165deg,#FFD23F 25%,#ffa6cf);box-shadow:0 4px 12px rgba(232,61,140,.35);color:var(--ink)}
+nav.bar a[data-v=fantasy].on .i img.nvl{transform:scale(1.1)}
+@media(prefers-reduced-motion:reduce){nav.bar a .i img.nvl{transition:none}}
+body.fan nav.bar a[data-v=fantasy],body.fan nav.bar a[data-v=fantasy].on{background:linear-gradient(165deg,#1b1470,#0a1042);box-shadow:inset 0 0 0 1.5px #ff7dbb,0 4px 14px rgba(4,10,44,.5);color:#fff}
+html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
 </style>
 </head>
 <body>
@@ -705,7 +767,7 @@ html[data-theme=dark] body:not(.fan) .tt.as .av{background:#0B1B3A;color:#FFD23F
     <a data-v="home" class="on"><span class="i" data-ic="house"></span>الرئيسية</a>
     <a data-v="log"><span class="i" data-ic="calendar-days"></span>السجل</a>
     <a data-v="board"><span class="i" data-ic="trophy"></span>المتصدرين</a>
-    <a data-v="fantasy"><span class="i"><img class="nvl" src="/fantasy-logo-sm.png" alt="" width="26" height="26"></span>Bibi's<br>Fantasy</a>
+    <a data-v="fantasy"><span class="i"><img class="nvl" src="/fantasy-nav.png" alt="" width="32" height="37"></span>Bibi's<br>Fantasy</a>
     <a data-v="awards"><span class="i" data-ic="award"></span>Bibi<br>Awards</a>
     <a data-v="tour" id="navTour" hidden><span class="i">🏟</span>البطولات</a>
     <a data-v="media"><span class="i" data-ic="image"></span>صور<br>وفيديو</a>
@@ -852,6 +914,14 @@ html[data-theme=dark] body:not(.fan) .tt.as .av{background:#0B1B3A;color:#FFD23F
   <div id="shBody"></div>
 </dialog>
 
+<dialog class="sheet" id="dPM">
+  <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="pmBody"></div>
+</dialog>
+<dialog class="sheet" id="dPMAdd">
+  <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="pmaBody"></div>
+</dialog>
 <dialog class="sheet" id="dPlayer">
   <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="plHead"></div>
@@ -1082,7 +1152,7 @@ function deemoji(root){
 (()=>{let q=0;const run=()=>{q=0;deemoji(document.body)};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,characterData:true});document.addEventListener('DOMContentLoaded',run)})();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const APP_URL=location.origin+'/';
-const S={greq:{},gnames:{},reports:{},audit:{},matches:[],stats:{},players:{},gallery:[],rsvps:{},names:{},access:{},config:{},votes:{},awards:{},teams:{},teamsDraft:{},feed:[],reacts:{},motm:{},bans:{},inbox:{},views:{},events:{},suggestions:{},alerts:{},rock:{},groups:{},thanks:{},tournaments:{},emails:{},fantasy:{},fround:{},ready:{}};
+const S={pmedia:[],greq:{},gnames:{},reports:{},audit:{},matches:[],stats:{},players:{},gallery:[],rsvps:{},names:{},access:{},config:{},votes:{},awards:{},teams:{},teamsDraft:{},feed:[],reacts:{},motm:{},bans:{},inbox:{},views:{},events:{},suggestions:{},alerts:{},rock:{},groups:{},thanks:{},tournaments:{},emails:{},fantasy:{},fround:{},ready:{}};
 let db=null,user=null,assets=null,timer=null,myId=null,openId=null,syncing=false,adminSeeded=false,numbering=false,chain=Promise.resolve();
 
 /* ---------- الوقت والعنوان ---------- */
@@ -1336,7 +1406,7 @@ async function ensureNames(ids){
   try{
     const ps=await user.profiles(need);
     need.forEach(id=>S.names[id]=(ps[id]&&ps[id].name)||'');
-    renderTops();if(openId&&$('#dSheet').open)renderSheet();if($('#dPlayer').open)renderPlayerHead();
+    renderTops();if(openId&&$('#dSheet').open)renderSheet();if($('#dPlayer').open){renderPlayerHead();renderPlayerDyn()}
   }catch(e){}
 }
 function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:''}
@@ -2014,11 +2084,71 @@ function formSig(){
   return [statusOf(uid),pr.pos||'',(pr.poss||[]).join(),!!pr.name,pastMatches().length,!!(S.ready.players&&S.ready.access),isAdmin()].join('|');
 }
 function openPlayer(uid){
-  curP=uid;newPhoto=null;pfOpen=false;
+  curP=uid;newPhoto=null;pfOpen=false;pTab='';
   ensureNames([uid]);
   renderPlayerHead();renderPlayerForm();renderPlayerDyn();
   if(!$('#dPlayer').open)$('#dPlayer').showModal();
 }
+
+let pTab='';
+function pmOf(uid){return (S.pmedia||[]).filter(x=>x&&x.uid===uid&&(x.st==='ok'||uid===myId||isAdmin()))}
+function pmSrc(x){return x.assetId?'/_blob/'+encodeURIComponent(x.assetId):''}
+function pmTile(x,reel){
+  const y=x.type==='link'?ytId(x.url):'';
+  let inner;
+  if(x.type==='link')inner=y?`<img loading="lazy" src="https://img.youtube.com/vi/${y}/hqdefault.jpg" alt="" onerror="this.remove()">`:`<div class="pmlk">🔗<small>${esc(hostOf(x.url))}</small></div>`;
+  else if(x.type==='video')inner=`<video src="${pmSrc(x)}#t=0.1" preload="metadata" muted playsinline></video>`;
+  else inner=`<img loading="lazy" src="${pmSrc(x)}" alt="${esc(x.caption||'')}">`;
+  const badge=x.st==='pending'?'<b class="pmst">⏳ بانتظار الموافقة</b>':x.st==='no'?'<b class="pmst no">🚫 مخفية</b>':'';
+  return `<button class="pmtile ${x.st!=='ok'?'dim':''}" data-pmv="${esc(x.id)}">${inner}${reel||x.type==='video'||x.type==='link'?'<i class="pmplay">▶</i>':''}${badge}</button>`;
+}
+function openPM(id){
+  const x=(S.pmedia||[]).find(a=>a.id===id);if(!x)return;
+  const own=x.uid===myId;const y=x.type==='link'?ytId(x.url):'';
+  let med;
+  if(x.type==='link')med=y?`<iframe src="https://www.youtube.com/embed/${y}" allowfullscreen loading="lazy" title="فيديو"></iframe>`:`<a class="pmopen" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">🔗 افتح الرابط<small>${esc(hostOf(x.url))}</small></a>`;
+  else if(x.type==='video')med=`<video src="${pmSrc(x)}" controls playsinline autoplay></video>`;
+  else med=`<img src="${pmSrc(x)}" alt="${esc(x.caption||'')}">`;
+  const acts=[];
+  if(own&&x.st!=='ok')acts.push(`<button data-pmd="1" data-id="${esc(id)}">✅ وافق ونزّلها</button>`);
+  if(own&&x.st==='pending')acts.push(`<button class="ghost" data-pmd="0" data-id="${esc(id)}">🚫 ارفض</button>`);
+  if(own&&x.st==='ok')acts.push(`<button class="ghost" data-pmd="0" data-id="${esc(id)}">إخفاء من بروفايلي</button>`);
+  if(own||isAdmin())acts.push(`<button class="ghost red" data-pmdel="${esc(id)}">حذف</button>`);
+  $('#pmBody').innerHTML=`<div class="pmview ${x.kind==='reel'?'rl':''}">${med}</div><div class="pmcap">${esc(x.caption||'')}${x.st==='pending'?'<div class="hint">⏳ ما تنزل بالبروفايل إلا بعد موافقة اللاعب.</div>':''}</div><div class="row">${acts.join('')}</div>`;
+  if(!$('#dPM').open)$('#dPM').showModal();
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-ptab]');if(t){pTab=t.dataset.ptab;renderPlayerDyn();return}
+  const v=e.target.closest('[data-pmv]');if(v){openPM(v.dataset.pmv);return}
+  const a=e.target.closest('[data-pmadd]');if(a){openPMAdd(a.dataset.pmadd);return}
+  const d=e.target.closest('[data-pmd]');if(d){d.disabled=true;try{await gPost('pmedia',{act:'decide',id:d.dataset.id,ok:d.dataset.pmd==='1'});const x=S.pmedia.find(z=>z.id===d.dataset.id);if(x)x.st=d.dataset.pmd==='1'?'ok':'no';$('#dPM').close();renderPlayerHead();renderPlayerDyn();setTimeout(()=>{try{refresh(true)}catch(_){}},400)}catch(er){d.disabled=false;alert('ما انحفظ، جرب مرة ثانية')}return}
+  const x=e.target.closest('[data-pmdel]');if(x){if(!x.dataset.c){x.dataset.c=1;x.textContent='اضغط مرة ثانية للتأكيد';return}try{await gPost('pmedia',{act:'del',id:x.dataset.pmdel});S.pmedia=S.pmedia.filter(z=>z.id!==x.dataset.pmdel);$('#dPM').close();renderPlayerHead();renderPlayerDyn()}catch(er){alert('ما انحذفت')}return}
+});
+let pmKind='post';
+function openPMAdd(kind){
+  pmKind=kind;
+  $('#pmaBody').innerHTML=`<h3>${kind==='reel'?'🎬 إضافة ريل':'📸 إضافة صورة'} لـ ${esc(nameOf(curP))}</h3>
+   <div class="hint">ما تنزل في بروفايله إلا بعد ما يوافق هو. يوصله إشعار.</div>
+   <label>${kind==='reel'?'ملف فيديو قصير (حد أقصى ٥ ميغا)':'الصورة'}</label><input id="pmaFile" type="file" accept="${kind==='reel'?'video/*':'image/*'}">
+   ${kind==='reel'?'<label>أو رابط (يوتيوب، انستقرام، تيك توك)</label><input id="pmaUrl" dir="ltr" placeholder="https://" inputmode="url">':''}
+   <label>وصف قصير (اختياري)</label><input id="pmaCap" maxlength="140">
+   <div class="row"><button id="pmaGo">إرسال للاعب للموافقة</button></div><div class="hint" id="pmaMsg"></div>`;
+  if(!$('#dPMAdd').open)$('#dPMAdd').showModal();
+}
+document.addEventListener('click',async e=>{
+  if(e.target.id!=='pmaGo')return;
+  const b=e.target,msg=$('#pmaMsg');const f=$('#pmaFile').files[0],u=($('#pmaUrl')||{}).value||'';
+  if(!f&&!u.trim()){msg.textContent='اختر ملف أو حط رابط';return}
+  b.disabled=true;msg.textContent='جاري الرفع…';
+  try{
+    const body={act:'add',uid:curP,kind:pmKind,caption:$('#pmaCap').value.trim()};
+    if(f){const A=await claude.use('assets');const r=await A.upload(f);body.assetId=r.id;body.type=/^video\//.test(f.type)?'video':'image'}
+    else{if(!/^https:\/\//.test(u.trim())){msg.textContent='الرابط لازم يبدأ بـ https://';b.disabled=false;return}body.type='link';body.url=u.trim()}
+    await gPost('pmedia',body);
+    $('#dPMAdd').close();try{refresh(true)}catch(_){}
+    setTimeout(()=>{renderPlayerHead();renderPlayerDyn()},700);
+  }catch(er){msg.textContent=(er&&er.message==='big')?'الملف كبير، حط رابط بدل الرفع':'تعذر الرفع، جرب مرة ثانية';b.disabled=false}
+});
 let pfOpen=false;
 function renderPlayerHead(){
   const uid=curP;if(!uid)return;
@@ -2040,11 +2170,16 @@ function renderPlayerHead(){
   const eml=isAdmin()&&uid!==myId?((S.emails[uid]||{}).l||[]):[];
   const emH=isAdmin()&&uid!==myId?(eml.length?`<div class="pem"><b>📧 إيميل الدخول</b>${eml.map((x,i)=>`<div><span dir="ltr">${esc(x.e)}</span> <button class="ghost" data-cpem="${esc(x.e)}">نسخ</button>${i===0&&eml.length>1?' <small>(الأحدث)</small>':''}</div>`).join('')}${eml.length>1?'<div class="hint">دخل بأكثر من إيميل، فقد تكون له حسابات مكررة.</div>':''}</div>`:`<div class="pem"><b>📧 إيميل الدخول</b><div class="hint">لسه ما انسجل، يظهر بعد أول زيارة له للموقع.</div></div>`):'';
   const ban=bi&&bi.active?`<div class="pban">⛔ عقوبة حرمان من اللعب<br>النوع: ${esc(bi.b.reason||'—')}<br>الحرمان: ${bi.b.games} ${bi.b.games>10?'':'مباراة'} · المتبقي: ${bi.left}</div>`:'';
-  $('#plHead').innerHTML=`<div class="pcover"></div><div class="pbody">${gear}<div class="pav">${avatar(uid,'big')}</div>
+  const pm=pmOf(uid);const nPh=pm.filter(x=>x.kind!=='reel').length,nRl=pm.filter(x=>x.kind==='reel').length;
+  const hl=(ic,v,l,cls='')=>`<div class="hl ${cls}"><i>${ic}</i><span>${l}</span></div>`;
+  const hls=[hl(`<b>${+statScore(t,gk).toFixed(1)}</b>`,'','نقاط'),L.lv?hl(esc(L.lv.i),'',esc(L.lv.n)):'',(t.mv||0)?hl(`🌟<small>${t.mv}</small>`,'','رجل المباراة'):'',rk?hl(`🛡<small>${rk}</small>`,'','صخرة'):'',(t.g+t.a)?hl(`<b>${t.g+t.a}</b>`,'','مساهمات'):'',(()=>{try{const q=fRankOf(uid);return q?hl(`<img src="/fantasy-nav.png" alt="" width="26" height="30">`,'','Fantasy #'+q.rank,'fz'):''}catch(e){return ''}})()].join('');
+  $('#plHead').innerHTML=`<div class="pf2"><div class="pf2c"><svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 Q100 40 200 80 T400 50 V120 H0Z" fill="rgba(255,210,63,.16)"/><circle cx="340" cy="26" r="46" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/><circle cx="340" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/></svg></div>${gear}
+    <div class="pf2top"><div class="pf2av ${pm.some(x=>x.st==='ok')?'ring':''}">${avatar(uid,'big')}</div>
+      <div class="pf2n"><div><b>${t.n}</b><span>مباراة</span></div><div><b>${t.g}</b><span>أهداف</span></div><div><b>${gk?t.sv:t.a}</b><span>${gk?'تصديات':'تمريرات'}</span></div></div></div>
     <h3 class="pn">${esc(nameOf(uid))}</h3>
     <div class="pmeta">${pl.map(x=>`<span class="pbadge">${esc(x)}</span>`).join('')}${no}${lvB}${fq}${hon}</div>${gLv?`<div class="pleave">${gLv}</div>`:''}
-    ${uid===myId?'<div class="sub">هذا ملفك</div>':''}</div>
-    <div class="pst">${cell(t.n,'مباراة')}${cell(t.g,'⚽ أهداف')}${cell(t.a,'🎯 تمريرات')}${gk?cell(t.sv,'🧤 تصديات'):cell(t.g+t.a,'مساهمات')}${cell(t.mv||0,'🌟 رجل المباراة')}${cell(rk,'🛡 صخرة')}${cell(+statScore(t,gk).toFixed(1),'نقاط')}${cell(L.lv?esc(L.lv.i):'—',L.lv?esc(L.lv.n):'بدون مستوى')}</div>
+    ${uid===myId?'<div class="sub">هذا ملفك</div>':''}
+    <div class="pf2hl">${hls}</div></div>
     ${ban}${emH}${msg?`<div class="msg">${msg}</div>`:''}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cpem]');if(!b)return;const v=b.dataset.cpem;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{b.textContent='✓ تم النسخ'}).catch(()=>{b.textContent='انسخه يدويًا'})});
@@ -2081,14 +2216,23 @@ function renderPlayerDyn(){
   const ent=[...mids].map(mid=>({mid,m:S.matches.find(x=>x.id===mid),...(mRec(uid,mid)||{})}))
     .filter(r=>r.m&&isFB(r.m)&&isDone(r.m)).sort((a,b)=>b.m.date.localeCompare(a.m.date));
   const can=false;
-  $('#plDyn').innerHTML=`
-    ${lvCard(uid)}
-    <h2 style="margin-top:6px">🏆 الإنجازات</h2>
-    ${achHtml(uid)}
-    <h2>المباريات</h2>
-    ${ent.length?ent.map(r=>{const f=fmtDate(r.m.date);return `<div class="ent"><div>${esc(matchTitle(r.m))}<small>${esc(f.day)} ${esc(f.mon)}</small></div>
-      <div>⚽ ${+r.goals||0} · 🎯 ${+r.assists||0}${gk?` · 🧤 ${+r.saves||0}`:''}</div>
-      ${can?`<div class="b"><button data-edit="${esc(r.mid)}">تعديل</button><button class="red" data-del="${esc(r.mid)}">حذف</button></div>`:''}</div>`}).join(''):'<div class="empty">ما فيه إحصائيات للحين</div>'}`;
+  const pm=pmOf(uid);const nPh=pm.filter(x=>x.kind!=='reel').length,nRl=pm.filter(x=>x.kind==='reel').length;
+  if(!pTab)pTab=nPh?'ph':nRl?'rl':'ac';
+  const TB=[['ph','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>','صور',nPh],['rl','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor"/></svg>','ريلز',nRl],['ac','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg>','إنجازات',''],['mt','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>','مباريات',ent.length||'']];
+  const tabs=`<div class="pf2tabs" role="tablist">${TB.map(([k,i,l,n])=>`<button role="tab" data-ptab="${k}" class="${pTab===k?'on':''}" aria-selected="${pTab===k}">${i}<span>${l}${n!==''?` <em>${n}</em>`:''}</span></button>`).join('')}</div>`;
+  let pane='';
+  if(pTab==='ph'||pTab==='rl'){
+    const reel=pTab==='rl';const list=pm.filter(x=>reel?x.kind==='reel':x.kind!=='reel').sort((a,b)=>(b.ts||0)-(a.ts||0));
+    const add=isAdmin()?`<button class="pmtile add" data-pmadd="${reel?'reel':'post'}" aria-label="إضافة"><span>＋</span><small>${reel?'إضافة ريل':'إضافة صورة'}</small></button>`:'';
+    pane=list.length||add?`<div class="pmgrid ${reel?'rl':''}">${add}${list.map(x=>pmTile(x,reel)).join('')}</div>`:`<div class="pmempty"><div>${reel?'🎬':'📸'}</div><b>${reel?'ما فيه ريلز للحين':'ما فيه صور للحين'}</b><small>تظهر هنا بعد ما ${uid===myId?'توافق عليها':'يوافق عليها اللاعب'}</small></div>`;
+    if(uid===myId&&pm.some(x=>x.st==='pending'))pane=`<div class="pmnote">⏳ عندك ${pm.filter(x=>x.st==='pending').length} بانتظار موافقتك. اضغط عليها وقرر.</div>`+pane;
+  }else if(pTab==='ac'){
+    pane=`${lvCard(uid)}<h2 style="margin-top:6px">🏆 الإنجازات</h2>${achHtml(uid)}`;
+  }else{
+    pane=ent.length?ent.map(r=>{const f=fmtDate(r.m.date);return `<div class="ent"><div>${esc(matchTitle(r.m))}<small>${esc(f.day)} ${esc(f.mon)}</small></div>
+      <div>⚽ ${+r.goals||0} · 🎯 ${+r.assists||0}${gk?` · 🧤 ${+r.saves||0}`:''}</div></div>`}).join(''):'<div class="empty">ما فيه إحصائيات للحين</div>';
+  }
+  $('#plDyn').innerHTML=tabs+`<div class="pf2pane">${pane}</div>`;
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a.pl');if(a){e.preventDefault();openPlayer(a.dataset.uid)}});
 $('#meBtn').onclick=()=>{if(myId)openPlayer(myId)};
@@ -4364,7 +4508,7 @@ async function init(){
   try{if(user&&user.id)myId=await user.id()}catch(e){}
   if(!db){note('سجّل دخولك عشان تشوف البيانات');return}
   timer=setTimeout(()=>note('البيانات ما وصلت للحين، ممكن تكون قديمة'),10000);
-  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('fantasy','fantasy',true);sub('fround','fround',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);sub('greq','greq',true);sub('gnames','gnames',true);if(isAdmin()){sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
+  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('pmedia','pmedia');sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('fantasy','fantasy',true);sub('fround','fround',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);sub('greq','greq',true);sub('gnames','gnames',true);if(isAdmin()){sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
   if(myId&&!isAdmin()){$('#meBtn').hidden=false;$('#bellBtn').hidden=false}
   if(isAdmin()){$('#adminBtn').hidden=false;$('#memBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm')}
   if(user&&user.canEdit&&user.canEdit()){document.querySelectorAll('[data-admin]').forEach(e=>e.classList.add('show'))}

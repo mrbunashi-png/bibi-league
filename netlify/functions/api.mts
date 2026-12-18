@@ -6,8 +6,8 @@ import { saveFantasy, ridOf } from '../lib/fantasy.mts';
 import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom } from '../lib/backup.mts';
 
 /* ---- الصلاحيات (نفس قواعد النسخة القديمة، لكن تُفرض على السيرفر) ---- */
-const READ_ALL = ['matches','gallery','access','config','awards','motm','feed','teams','rsvps','stats','players','reacts','events','profiles','rock','tournaments','fround','fantasy'];
-const ADMIN_ONLY = new Set(['greq','reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
+const READ_ALL = ['matches','gallery','access','config','awards','motm','feed','teams','rsvps','stats','players','reacts','events','profiles','rock','tournaments','fround','fantasy','pmedia'];
+const ADMIN_ONLY = new Set(['pmedia','greq','reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
 const SELF_WRITE = new Set(['rsvps','players','reacts','votes','inbox','views','push']); // اللاعب يكتب وثيقته فقط، والأدمن يكتب أي وحدة
 const MAX_DOC = 400_000;
 const MAX_ASSET = 5_800_000;
@@ -176,6 +176,7 @@ export default async (req: Request) => {
     const got = await Promise.all(names.map((c) => readColl(c)));
     names.forEach((c, i) => (colls[c] = got[i]));
     if (!admin) {
+      colls.pmedia = Object.fromEntries(Object.entries<any>(colls.pmedia || {}).filter(([, x]) => x && (x.uid === uid || x.st === 'ok')));
       const mAll: Record<string, any> = colls.matches || {};
       if (Object.values(mAll).some((m: any) => m && m.aud)) {
         const grp = await readColl('groups');
@@ -243,6 +244,42 @@ export default async (req: Request) => {
       } catch {}
     }
     return json({ ok: true, name: g.name || '' });
+  }
+  if (path === 'pmedia' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const act = String((b && b.act) || '');
+    const all: Record<string, any> = await readColl('pmedia');
+    if (act === 'add') {
+      if (!admin) return bad('forbidden', 403);
+      const tu = String(b.uid || ''); if (!okName(tu)) return bad('bad uid');
+      const type = b.type === 'video' ? 'video' : b.type === 'link' ? 'link' : 'image';
+      const kind = b.kind === 'reel' ? 'reel' : 'post';
+      const it: any = { uid: tu, type, kind, caption: String(b.caption || '').slice(0, 140), ts: Date.now(), st: 'pending' };
+      if (type === 'link') { const u = String(b.url || ''); if (!/^https:\/\//.test(u) || u.length > 400) return bad('bad url'); it.url = u; }
+      else { const a = String(b.assetId || ''); if (!okName(a)) return bad('bad asset'); it.assetId = a; }
+      const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+      await mutate('pmedia', (cur) => ({ ...cur, [id]: it }));
+      await bump();
+      try { await notifyUsers({ uids: [tu], key: 'pm_' + id, kind: 'welcome', h: '📸 طلب موافقة على ' + (kind === 'reel' ? 'ريل' : 'صورة'), t: 'حمد يبي ينزل ' + (kind === 'reel' ? 'مقطع' : 'صورة') + ' لك في بروفايلك. افتح بروفايلك ووافق أو ارفض.' }); } catch {}
+      return json({ ok: true, id });
+    }
+    const id = String((b && b.id) || ''); if (!okName(id)) return bad('bad id');
+    const it = all[id]; if (!it) return bad('not found', 404);
+    if (act === 'decide') {
+      if (it.uid !== uid) return bad('forbidden', 403);
+      const ok = b.ok === true;
+      await mutate('pmedia', (cur) => cur[id] ? { ...cur, [id]: { ...cur[id], st: ok ? 'ok' : 'no', dts: Date.now() } } : cur);
+      await bump();
+      return json({ ok: true });
+    }
+    if (act === 'del') {
+      if (!admin && it.uid !== uid) return bad('forbidden', 403);
+      await mutate('pmedia', (cur) => { const n = { ...cur }; delete n[id]; return n; });
+      if (it.assetId && admin) { try { await getStore('bibi-assets').delete(it.assetId); } catch {} }
+      await bump();
+      return json({ ok: true });
+    }
+    return bad('bad act');
   }
   if (path === 'leave' && req.method === 'POST') {
     let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
