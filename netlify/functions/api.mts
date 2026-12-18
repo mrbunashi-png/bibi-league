@@ -7,7 +7,7 @@ import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom } from '../lib/back
 
 /* ---- الصلاحيات (نفس قواعد النسخة القديمة، لكن تُفرض على السيرفر) ---- */
 const READ_ALL = ['matches','gallery','access','config','awards','motm','feed','teams','rsvps','stats','players','reacts','events','profiles','rock','tournaments','fround','fantasy'];
-const ADMIN_ONLY = new Set(['matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
+const ADMIN_ONLY = new Set(['reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
 const SELF_WRITE = new Set(['rsvps','players','reacts','votes','inbox','views','push']); // اللاعب يكتب وثيقته فقط، والأدمن يكتب أي وحدة
 const MAX_DOC = 400_000;
 const MAX_ASSET = 5_800_000;
@@ -125,6 +125,7 @@ async function auditLog(by: string, c: string, op: string, id: string, gid: stri
     return n;
   });
 }
+const REPORT_KINDS: Record<string, string> = { penalty: 'عقوبة للاعب', award: 'اعتماد جوائز', tournament: 'بطولة جديدة', level: 'تغيير مستوى لاعب', other: 'أخرى' };
 const SUB_COLLS = new Set(['matches', 'events', 'teams', 'teamsDraft']);
 
 export default async (req: Request) => {
@@ -188,6 +189,14 @@ export default async (req: Request) => {
       }
       colls.fantasy = fa;
       const gAll = await readColl('groups');
+      if (subOf.length) { const rp = await readColl('reports'); colls.reports = Object.fromEntries(Object.entries<any>(rp).filter(([, r]) => r && r.by === uid)); }
+      { const gm: Record<string, any> = colls.gallery || {}; const gOut: Record<string, any> = {};
+        for (const [k, it] of Object.entries<any>(gm)) {
+          const gid = it && it.gid ? String(it.gid) : '';
+          const g = gid ? gAll[gid] : null;
+          if (!gid || !g || g.pub === true || (Array.isArray(g.members) && g.members.includes(uid)) || (Array.isArray(g.subs) && g.subs.includes(uid))) gOut[k] = it;
+        }
+        colls.gallery = gOut; }
       colls.groups = Object.fromEntries(Object.entries<any>(gAll).filter(([, g]) => g && ((Array.isArray(g.members) && g.members.includes(uid)) || (Array.isArray(g.subs) && g.subs.includes(uid)))).map(([id, g]: any) => [id, subOf.includes(id) ? g : (({ inv, ...r }) => r)(g)]));
       const v = await readColl('votes');
       colls.votes = v[uid] ? { [uid]: v[uid] } : {};
@@ -230,12 +239,56 @@ export default async (req: Request) => {
     const gAll: Record<string, any> = await readColl('groups');
     if (!gAll[gid]) return bad('not found', 404);
     if (!admin && !(gAll[gid].subs || []).includes(uid)) return bad('forbidden', 403);
+    if (act === 'media') {
+      const pub = !!(b && b.pub);
+      await mutate('groups', (cur) => cur[gid] ? { ...cur, [gid]: { ...cur[gid], pub } } : cur);
+      await bump();
+      if (!admin) { try { await auditLog(uid, 'groups', 'media', gid, gid, pub ? 'show in general' : 'hide from general'); } catch {} }
+      return json({ ok: true, pub });
+    }
+    if (act === 'rename') {
+      const nm = String((b && b.name) || '').trim().slice(0, 40);
+      if (!nm) return bad('bad name');
+      await mutate('groups', (cur) => cur[gid] ? { ...cur, [gid]: { ...cur[gid], name: nm } } : cur);
+      await bump();
+      if (!admin) { try { await auditLog(uid, 'groups', 'rename', gid, gid, nm); } catch {} }
+      return json({ ok: true, name: nm });
+    }
     if (act !== 'invnew' && act !== 'invoff') return bad('bad act');
     const code = act === 'invnew' ? crypto.randomUUID().replace(/-/g, '').slice(0, 12) : '';
     await mutate('groups', (cur) => { if (!cur[gid]) return cur; const n = { ...cur[gid] }; if (code) n.inv = code; else delete n.inv; return { ...cur, [gid]: n }; });
     await bump();
     if (!admin) { try { await auditLog(uid, 'groups', act, gid, gid); } catch {} }
     return json({ ok: true, code });
+  }
+
+  /* ---- البريد الداخلي: تقارير المشرف الفرعي للأدمن ---- */
+  if (path === 'report' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const act = String((b && b.act) || 'send');
+    if (act === 'decide') {
+      if (!admin) return bad('forbidden', 403);
+      const rid = String((b && b.id) || ''); if (!okName(rid)) return bad('bad id');
+      const rp: Record<string, any> = await readColl('reports'); const r = rp[rid]; if (!r) return bad('not found', 404);
+      const st = b && b.ok ? 'approved' : 'rejected'; const nt = String((b && b.note) || '').slice(0, 300);
+      await mutate('reports', (cur) => cur[rid] ? { ...cur, [rid]: { ...cur[rid], status: st, note: nt, dts: Date.now() } } : cur);
+      await bump();
+      try { await notifyUsers({ uids: [r.by], key: 'rep_' + rid, kind: 'welcome', h: st === 'approved' ? '✅ تمت الموافقة على تقريرك' : '❌ ما تمت الموافقة على تقريرك', t: (REPORT_KINDS[r.kind] || 'تقرير') + (nt ? ' — ' + nt : ''), title: 'البريد الداخلي', mid: '' }); } catch {}
+      return json({ ok: true, status: st });
+    }
+    const subOf = subGroupsOf(await readColl('groups'), uid);
+    const gid = String((b && b.gid) || '');
+    if (!subOf.includes(gid)) return bad('forbidden', 403);
+    const kind = String((b && b.kind) || ''); if (!REPORT_KINDS[kind]) return bad('bad kind');
+    const text = String((b && b.text) || '').trim().slice(0, 800); if (!text) return bad('empty');
+    const target = String((b && b.target) || '').slice(0, 60);
+    const rid = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    const rec = { gid, by: uid, kind, target, text, status: 'new', ts: Date.now() };
+    await mutate('reports', (cur) => ({ ...cur, [rid]: rec }));
+    await bump();
+    try { await auditLog(uid, 'reports', 'send', rid, gid, kind); } catch {}
+    await notifyAdmins(url.origin, '📨 تقرير من مشرف فرعي', REPORT_KINDS[kind] + ': ' + text.slice(0, 100));
+    return json({ ok: true, id: rid });
   }
 
   /* ---- كتابة ---- */
@@ -325,6 +378,19 @@ export default async (req: Request) => {
                 await notifyAdmins(url.origin, '🗑 مشرف فرعي حذف مباراة', (prev0.date || '') + ' ' + (prev0.place || ''));
               }
               if (o.op === 'update' && o.data && prev0.done === true && ('gs' in o.data || 'cs' in o.data || 'score' in o.data || 'res' in o.data)) await notifyAdmins(url.origin, '✏️ مشرف فرعي عدّل نتيجة', (prev0.date || '') + ' ' + (prev0.place || ''));
+              subOK = true;
+            }
+          } else if (c === 'gallery') {
+            const gl: Record<string, any> = await readColl('gallery');
+            const prevG = gl[midOf];
+            if (o.data && typeof o.data === 'object') { delete o.data.by; }
+            if (o.op === 'add' || (o.op === 'set' && !prevG)) {
+              const gid0 = String((o.data && o.data.gid) || '');
+              if (!subOf.includes(gid0)) return bad('forbidden', 403);
+              const gx: any = (await readColl('groups'))[gid0] || {};
+              o.data.gid = gid0; o.data.gname = String(gx.name || '').slice(0, 40); o.data.by = uid; delete o.data.mid; subOK = true;
+            } else if (prevG && prevG.gid && subOf.includes(String(prevG.gid))) {
+              if (o.data && typeof o.data === 'object') { delete o.data.gid; delete o.data.gname; delete o.data.mid; }
               subOK = true;
             }
           } else if (managedBy(mAll0[midOf], subOf)) {
@@ -458,7 +524,7 @@ export default async (req: Request) => {
 
   /* ---- الملفات (صور) ---- */
   if (path === 'asset' && req.method === 'POST') {
-    if (!admin) return bad('forbidden', 403);
+    if (!admin && !subGroupsOf(await readColl('groups'), uid).length) return bad('forbidden', 403);
     const buf = await req.arrayBuffer();
     if (buf.byteLength > MAX_ASSET) return bad('too large', 413);
     const id = crypto.randomUUID().replace(/-/g, '');
