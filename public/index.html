@@ -229,6 +229,7 @@ a.pl{color:var(--ink);font-weight:700;text-decoration:underline dotted;text-unde
 .pch{display:flex;flex-wrap:wrap;gap:6px}
 .pch .gch{display:inline-flex;align-items:center;gap:6px;padding-inline-end:4px}
 .gch .gx{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(11,27,58,.14);color:#0B1B3A}
+.gch .gx.sure{width:auto;height:22px;padding:0 9px;border-radius:999px;background:#b3432f;color:#fff;font-size:11.5px;font-weight:700}
 .gch .gx:active{background:rgba(11,27,58,.3)}
 .pch span{background:var(--y,#FFD23F);color:#0B1B3A;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
 .cmpc{border:1px solid var(--line,rgba(120,120,140,.25));border-radius:14px;padding:10px;margin:8px 0}
@@ -4662,7 +4663,7 @@ function guestReqBlock(m){
 async function gPost(path,body){const r=await fetch('/api/'+path,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'fail');return j}
 document.addEventListener('click',async e=>{
   const lb=e.target.closest('[data-gleave]');
-  if(lb){if(!lb.dataset.sure){lb.dataset.sure='1';lb.textContent='تأكيد الخروج؟';return}
+  if(lb){if(!lb.dataset.sure){lb.dataset.sure='1';if(lb.classList.contains('gx')){const h=lb.innerHTML;lb.classList.add('sure');lb.innerHTML='تأكيد الخروج؟';setTimeout(()=>{if(lb.isConnected){lb.classList.remove('sure');lb.innerHTML=h;delete lb.dataset.sure}},3500)}else lb.textContent='تأكيد الخروج؟';return}
     try{await gPost('leave',{gid:lb.dataset.gleave});note('✅ خرجت من القروب');setTimeout(()=>note(''),1500);try{await window.__refreshNow()}catch(_){}renderAll();const d=document.querySelector('#dPlayer');if(d&&d.open)d.close()}catch(_){note('ما تمت العملية')}return}
   const b=e.target.closest('[data-greq],[data-gok],[data-gno]');if(!b||!openId)return;
   try{
