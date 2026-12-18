@@ -81,7 +81,7 @@ async function claim(k: string): Promise<boolean> {
 
 /* ---- الإرسال: صندوق التنبيهات + إشعار الجهاز ---- */
 type Kind = 'pre' | 'rem' | 'vote' | 'gal' | 'full' | 'teams' | 'cancel' | 'tour' | 'welcome';
-export async function notifyUsers(o: { uids: string[]; key: string; kind: Kind; h: string; t: string; title: string; mid?: string }) {
+export async function notifyUsers(o: { uids: string[]; key: string; kind: Kind; h: string; t: string; title?: string; mid?: string }) {
   if (!o.uids.length) return 0;
   const [players, access] = await Promise.all([readColl('players'), readColl('access')]);
   let hostIds: string[] = [];
@@ -99,8 +99,8 @@ export async function notifyUsers(o: { uids: string[]; key: string; kind: Kind; 
   await bump();
   if (o.kind !== 'cancel' && isQuiet(ts)) {
     const at = nextOpen(ts);
-    await mutate('nlog', (cur) => ({ ...cur, ['q:' + ts + ':' + Math.random().toString(36).slice(2, 6)]: { uids: ids, t: o.title, b: o.t, at } }));
-  } else await pushTo(ids, { t: o.title, b: o.t, u: '/' });
+    await mutate('nlog', (cur) => ({ ...cur, ['q:' + ts + ':' + Math.random().toString(36).slice(2, 6)]: { uids: ids, t: o.title || o.h, b: o.t, at } }));
+  } else await pushTo(ids, { t: o.title || o.h, b: o.t, u: '/' });
   return ids.length;
 }
 async function flushQueue() {

@@ -7,7 +7,7 @@ import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom } from '../lib/back
 
 /* ---- الصلاحيات (نفس قواعد النسخة القديمة، لكن تُفرض على السيرفر) ---- */
 const READ_ALL = ['matches','gallery','access','config','awards','motm','feed','teams','rsvps','stats','players','reacts','events','profiles','rock','tournaments','fround','fantasy','pmedia'];
-const ADMIN_ONLY = new Set(['pmedia','greq','reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
+const ADMIN_ONLY = new Set(['subinv','ninv','complaints','pmedia','greq','reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
 const SELF_WRITE = new Set(['rsvps','players','reacts','votes','inbox','views','push']); // اللاعب يكتب وثيقته فقط، والأدمن يكتب أي وحدة
 const MAX_DOC = 400_000;
 const MAX_ASSET = 5_800_000;
@@ -133,7 +133,7 @@ async function auditLog(by: string, c: string, op: string, id: string, gid: stri
     return n;
   });
 }
-const REPORT_KINDS: Record<string, string> = { penalty: 'عقوبة للاعب', award: 'اعتماد جوائز', tournament: 'بطولة جديدة', level: 'تغيير مستوى لاعب', other: 'أخرى' };
+const REPORT_KINDS: Record<string, string> = { rename: 'تغيير اسم لاعب', penalty: 'عقوبة للاعب', award: 'اعتماد جوائز', tournament: 'بطولة جديدة', level: 'تغيير مستوى لاعب', other: 'أخرى' };
 const SUB_COLLS = new Set(['matches', 'events', 'teams', 'teamsDraft']);
 
 export default async (req: Request) => {
@@ -155,6 +155,23 @@ export default async (req: Request) => {
     const revDoc: any = await docs().get('rev', { type: 'json' });
     const rev = (revDoc && revDoc.v) || '0';
     if (admin) { const au: any = (await docs().get('adminuids', { type: 'json' })) || {}; if (!au[uid]) { au[uid] = Date.now(); await docs().setJSON('adminuids', au); } }
+    if (!admin && email) {
+      try {
+        const si: Record<string, any> = await readColl('subinv'); const hit = si[email];
+        if (hit && Array.isArray(hit.g) && hit.g.length) {
+          const gs0: Record<string, any> = await readColl('groups'); const ok = hit.g.filter((x: string) => gs0[x]);
+          if (ok.length) {
+            await mutate('groups', (cur) => { const n = { ...cur }; for (const gid of ok) if (n[gid]) n[gid] = { ...n[gid], members: [...new Set([...(n[gid].members || []), uid])], subs: [...new Set([...(n[gid].subs || []), uid])] }; return n; });
+            for (const gid of ok) { try { await auditLog(uid, 'groups', 'subactivate', gid, gid, ''); } catch {} }
+            const nm0 = ok.map((x: string) => gs0[x].name).join('، ');
+            try { await notifyUsers({ uids: [uid], key: 'subok_' + uid + '_' + Date.now(), kind: 'welcome', h: '🛡 صرت مشرف فرعي', t: 'تم تفعيل صلاحية المشرف الفرعي لقروب «' + nm0 + '». تلقاك زر «قروبي» في صفحتك.' }); } catch {}
+            await notifyAdmins(url.origin, '🛡 تفعيل مشرف فرعي', 'دخل المشرف المدعو وتفعّلت صلاحيته لقروب «' + nm0 + '»');
+          }
+          await mutate('subinv', (cur) => { const n = { ...cur }; delete n[email]; return n; });
+          await bump();
+        }
+      } catch {}
+    }
     const grpAll0: Record<string, any> = admin ? {} : await readColl('groups');
     const subOf: string[] = admin ? [] : subGroupsOf(grpAll0, uid);
     const me = { uid, admin, sub: subOf, name: user.name || '', pic: user.pictureUrl || '' };
@@ -172,10 +189,11 @@ export default async (req: Request) => {
     }
     if (url.searchParams.get('rev') === rev && rev !== '0') return json({ same: true, rev, me });
     const colls: Record<string, any> = { profiles };
-    const names = READ_ALL.filter((c) => c !== 'profiles').concat(admin ? ['teamsDraft', 'votes', 'bans', 'inbox', 'views', 'suggestions', 'alerts', 'groups', 'thanks', 'emails', 'audit', 'reports', 'greq'] : []);
+    const names = READ_ALL.filter((c) => c !== 'profiles').concat(admin ? ['teamsDraft', 'votes', 'bans', 'inbox', 'views', 'suggestions', 'alerts', 'groups', 'thanks', 'emails', 'audit', 'reports', 'greq', 'subinv', 'ninv', 'complaints'] : []);
     const got = await Promise.all(names.map((c) => readColl(c)));
     names.forEach((c, i) => (colls[c] = got[i]));
     if (!admin) {
+      { const cp: Record<string, any> = await readColl('complaints'); colls.complaints = Object.fromEntries(Object.entries<any>(cp).filter(([, x]) => x && x.by === uid).map(([k, x]) => [k, { gid: x.gid, text: x.text, ts: x.ts, st: x.st, note: x.note || '' }])); }
       colls.pmedia = Object.fromEntries(Object.entries<any>(colls.pmedia || {}).filter(([, x]) => x && (x.uid === uid || x.st === 'ok')));
       const mAll: Record<string, any> = colls.matches || {};
       if (Object.values(mAll).some((m: any) => m && m.aud)) {
@@ -225,12 +243,29 @@ export default async (req: Request) => {
 
 
   /* ---- رابط دعوة القروب ---- */
+  if (path === 'invinfo' && req.method === 'GET') {
+    const code = String(url.searchParams.get('code') || '').trim();
+    if (!/^[A-Za-z0-9]{8,32}$/.test(code)) return bad('bad code', 400);
+    const gAll: Record<string, any> = await readColl('groups');
+    const nin: any = (await readColl('ninv'))[code];
+    if (nin) { const g = gAll[nin.gid]; if (!g) return bad('invalid code', 404); return json({ ok: true, named: true, name: nin.name || '', gname: g.name || '', mine: !(nin.used && nin.used !== uid) && !(nin.email && nin.email !== email) }); }
+    const gid = Object.keys(gAll).find((k) => gAll[k] && gAll[k].inv === code && !gAll[k].arch);
+    if (!gid) return bad('invalid code', 404);
+    return json({ ok: true, named: false, gname: gAll[gid].name || '', mine: true });
+  }
   if (path === 'join' && req.method === 'POST') {
     let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
     const code = String((b && b.code) || '').trim();
     if (!/^[A-Za-z0-9]{8,32}$/.test(code)) return bad('bad code', 400);
     const gAll: Record<string, any> = await readColl('groups');
-    const gid = Object.keys(gAll).find((k) => gAll[k] && gAll[k].inv === code);
+    const nin: any = (await readColl('ninv'))[code];
+    let gid: string | undefined;
+    if (nin) {
+      if (nin.email && nin.email !== email) return bad('not yours', 403);
+      if (nin.used && nin.used !== uid) return bad('not yours', 403);
+      gid = nin.gid; if (!gAll[gid as string]) return bad('invalid code', 404);
+      if (!nin.used) { await mutate('ninv', (cur) => cur[code] ? { ...cur, [code]: { ...cur[code], used: uid, uts: Date.now() } } : cur); }
+    } else gid = Object.keys(gAll).find((k) => gAll[k] && gAll[k].inv === code && !gAll[k].arch);
     if (!gid) return bad('invalid code', 404);
     const g = gAll[gid];
     if (!(g.members || []).includes(uid)) {
@@ -244,6 +279,140 @@ export default async (req: Request) => {
       } catch {}
     }
     return json({ ok: true, name: g.name || '' });
+  }
+  /* ---- أدوات الأدمن على القروبات ---- */
+  if (path === 'groupadm' && req.method === 'POST') {
+    if (!admin) return bad('forbidden', 403);
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const act = String((b && b.act) || ''); const gid = String((b && b.gid) || '');
+    if (!okName(gid)) return bad('bad gid');
+    const gAll: Record<string, any> = await readColl('groups'); const g = gAll[gid];
+    if (!g) return bad('not found', 404);
+    if (act === 'setdef') {
+      await mutate('groups', (cur) => { const n: Record<string, any> = {}; for (const [k, v] of Object.entries<any>(cur)) { const { def, ...r } = v || {}; n[k] = k === gid ? { ...r, def: true } : r; } return n; });
+      await bump(); return json({ ok: true });
+    }
+    if (act === 'archive') {
+      const on = b.on !== false;
+      await mutate('groups', (cur) => { if (!cur[gid]) return cur; const { arch, ...r } = cur[gid]; return { ...cur, [gid]: on ? { ...r, arch: true } : r }; });
+      await bump(); return json({ ok: true });
+    }
+    if (act === 'subemail') {
+      const em = String(b.email || '').trim().toLowerCase();
+      if (!/^[^\s@]{1,64}@[^\s@]{1,120}\.[^\s@]{2,20}$/.test(em)) return bad('bad email');
+      const emails: Record<string, any> = await readColl('emails');
+      const tu = Object.keys(emails).find((u) => ((emails[u] && emails[u].l) || []).some((x: any) => x && x.e === em));
+      if (tu) {
+        await mutate('groups', (cur) => cur[gid] ? { ...cur, [gid]: { ...cur[gid], members: [...new Set([...(cur[gid].members || []), tu])], subs: [...new Set([...(cur[gid].subs || []), tu])] } } : cur);
+        try { await notifyUsers({ uids: [tu], key: 'subok_' + tu + '_' + Date.now(), kind: 'welcome', h: '🛡 صرت مشرف فرعي', t: 'عيّنك حمد مشرف فرعي لقروب «' + g.name + '». تلقاك زر «قروبي» في صفحتك. وتظل لاعب عادي بالقروب.' }); } catch {}
+        await bump(); return json({ ok: true, active: true });
+      }
+      await mutate('subinv', (cur) => ({ ...cur, [em]: { g: [...new Set([...((cur[em] && cur[em].g) || []), gid])], ts: Date.now() } }));
+      await bump(); return json({ ok: true, active: false });
+    }
+    if (act === 'subinvdel') {
+      const em = String(b.email || '').trim().toLowerCase();
+      await mutate('subinv', (cur) => { const n = { ...cur }; if (n[em]) { const ng = (n[em].g || []).filter((x: string) => x !== gid); if (ng.length) n[em] = { ...n[em], g: ng }; else delete n[em]; } return n; });
+      await bump(); return json({ ok: true });
+    }
+    if (act === 'movesub') {
+      const tu = String(b.uid || ''); const to = String(b.to || '');
+      if (!okName(tu) || !okName(to) || !gAll[to] || to === gid) return bad('bad args');
+      await mutate('groups', (cur) => { const n = { ...cur }; if (n[gid]) n[gid] = { ...n[gid], subs: (n[gid].subs || []).filter((u: string) => u !== tu) }; if (n[to]) n[to] = { ...n[to], members: [...new Set([...(n[to].members || []), tu])], subs: [...new Set([...(n[to].subs || []), tu])] }; return n; });
+      try { await notifyUsers({ uids: [tu], key: 'mv_' + tu + '_' + Date.now(), kind: 'welcome', h: '🛡 تغيير إشرافك', t: 'صرت مشرف فرعي لقروب «' + gAll[to].name + '».' }); } catch {}
+      await bump(); return json({ ok: true });
+    }
+    if (act === 'invnamed') {
+      const nm = String(b.name || '').trim().slice(0, 40); if (!nm) return bad('no name');
+      const em = String(b.email || '').trim().toLowerCase(); if (em && !/^[^\s@]{1,64}@[^\s@]{1,120}\.[^\s@]{2,20}$/.test(em)) return bad('bad email');
+      const code = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+      await mutate('ninv', (cur) => ({ ...cur, [code]: { gid, name: nm, ...(em ? { email: em } : {}), ts: Date.now() } }));
+      await bump(); return json({ ok: true, code });
+    }
+    if (act === 'invnameddel') {
+      const code = String(b.code || ''); if (!okName(code)) return bad('bad code');
+      await mutate('ninv', (cur) => { const n = { ...cur }; delete n[code]; return n; });
+      await bump(); return json({ ok: true });
+    }
+    return bad('bad act');
+  }
+  /* ---- شكوى للأدمن مباشرة ---- */
+  if (path === 'complaint' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const act = String((b && b.act) || 'send');
+    if (act === 'decide') {
+      if (!admin) return bad('forbidden', 403);
+      const id = String(b.id || ''); if (!okName(id)) return bad('bad id');
+      const cp: Record<string, any> = await readColl('complaints'); const c = cp[id]; if (!c) return bad('not found', 404);
+      const st = ['seen', 'resolved', 'rejected'].includes(b.st) ? b.st : 'seen'; const nt = String(b.note || '').slice(0, 300);
+      await mutate('complaints', (cur) => cur[id] ? { ...cur, [id]: { ...cur[id], st, note: nt, dts: Date.now() } } : cur);
+      await bump();
+      try { await notifyUsers({ uids: [c.by], key: 'cp_' + id + '_' + st, kind: 'welcome', h: st === 'resolved' ? '✅ تمت معالجة شكواك' : st === 'rejected' ? 'ℹ️ تم إغلاق شكواك' : '👀 شفنا شكواك', t: nt || 'وصلتنا شكواك وراجعناها.' }); } catch {}
+      return json({ ok: true });
+    }
+    const text = String(b.text || '').trim().slice(0, 800); if (text.length < 10) return bad('too short');
+    const gid = String(b.gid || ''); if (gid && !okName(gid)) return bad('bad gid');
+    const cp: Record<string, any> = await readColl('complaints');
+    if (Object.values<any>(cp).filter((x) => x && x.by === uid && x.st === 'new').length >= 5) return bad('too many', 429);
+    const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    await mutate('complaints', (cur) => ({ ...cur, [id]: { by: uid, gid, text, st: 'new', ts: Date.now() } }));
+    await bump();
+    await notifyAdmins(url.origin, '🚩 شكوى جديدة', text.slice(0, 100));
+    return json({ ok: true, id });
+  }
+  /* ---- أدوات المشرف الفرعي على مباريات قروبه ---- */
+  if ((path === 'substat' || path === 'subroster' || path === 'subremind' || path === 'auditundo') && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const gAll: Record<string, any> = await readColl('groups');
+    if (path === 'auditundo') {
+      if (!admin) return bad('forbidden', 403);
+      const id = String(b.id || ''); const au: Record<string, any> = await readColl('audit'); const e = au[id];
+      if (!e || e.op !== 'stat' || e.undone) return bad('not found', 404);
+      let d: any; try { d = JSON.parse(e.note); } catch { return bad('bad entry'); }
+      await mutate('stats', (cur) => { const n = { ...cur }; const doc = { ...(n[d.u] || {}) }; const m = { ...(doc.m || {}) }; if (d.old) m[d.mid] = d.old; else delete m[d.mid]; doc.m = m; n[d.u] = doc; return n; });
+      await mutate('audit', (cur) => cur[id] ? { ...cur, [id]: { ...cur[id], undone: true } } : cur);
+      await bump(); return json({ ok: true });
+    }
+    const subOf = subGroupsOf(gAll, uid);
+    const mid = String(b.mid || ''); if (!okName(mid)) return bad('bad mid');
+    const mAll: Record<string, any> = await readColl('matches'); const m = mAll[mid];
+    if (!m) return bad('not found', 404);
+    if (!admin && !managedBy(m, subOf)) return bad('forbidden', 403);
+    const aud = audSet(m, gAll);
+    const gidOf = (matchGroupIds(m) || [''])[0];
+    if (path === 'substat') {
+      const tu = String(b.uid || ''); if (!okName(tu)) return bad('bad uid');
+      if (aud && !aud.has(tu)) return bad('not in audience', 403);
+      const ev: any = (await readColl('events'))[mid];
+      if (ev && (ev.live || (ev.g || []).length || Object.keys(ev.sv || {}).length)) return bad('has events', 409);
+      const nv = (x: any) => Math.max(0, Math.min(30, Math.floor(+x || 0)));
+      const next = { goals: nv(b.goals), assists: nv(b.assists), saves: nv(b.saves) };
+      const st: Record<string, any> = await readColl('stats'); const old = (st[tu] && st[tu].m && st[tu].m[mid]) || null;
+      await mutate('stats', (cur) => ({ ...cur, [tu]: { ...(cur[tu] || {}), m: { ...((cur[tu] && cur[tu].m) || {}), [mid]: next } } }));
+      const pr: any = (await readColl('profiles'))[tu] || {};
+      await auditLog(uid, 'stats', 'stat', mid, gidOf, JSON.stringify({ u: tu, mid, n: pr.name || '', old, new: next }));
+      await bump(); return json({ ok: true });
+    }
+    if (path === 'subroster') {
+      const tu = String(b.uid || ''); if (!okName(tu)) return bad('bad uid');
+      const add = b.act !== 'remove';
+      if (add && aud && !aud.has(tu)) return bad('not in audience', 403);
+      await mutate('rsvps', (cur) => { const d = { ...(cur[tu] || {}) }; const mm = { ...(d.m || {}) }; if (add) mm[mid] = { s: 'in', g: 0, ts: Date.now(), by: uid }; else delete mm[mid]; d.m = mm; return { ...cur, [tu]: d }; });
+      const pr: any = (await readColl('profiles'))[tu] || {};
+      await auditLog(uid, 'rsvps', add ? 'rosteradd' : 'rosterdel', mid, gidOf, pr.name || '');
+      try { await notifyUsers({ uids: [tu], key: 'ros_' + mid + '_' + tu + '_' + Date.now(), kind: 'welcome', h: add ? '✅ تمت إضافتك للمباراة' : 'ℹ️ تم حذفك من المباراة', t: add ? 'أضافك المشرف لقائمة المسجلين.' : 'شالك المشرف من قائمة المسجلين.' }); } catch {}
+      await bump(); return json({ ok: true });
+    }
+    if (path === 'subremind') {
+      const au: Record<string, any> = await readColl('audit');
+      if (Object.values<any>(au).some((x) => x && x.by === uid && x.op === 'remind' && x.id === mid && Date.now() - x.ts < 3 * 3600_000)) return bad('wait', 429);
+      const rs: Record<string, any> = await readColl('rsvps');
+      const tos = Object.keys(rs).filter((u) => rs[u] && rs[u].m && rs[u].m[mid] && rs[u].m[mid].s === 'in');
+      const tx = String(b.text || '').trim().slice(0, 140) || 'تذكير: لا تنسى المباراة، وأكد حضورك.';
+      if (tos.length) await notifyUsers({ uids: tos, key: 'rmd_' + mid + '_' + Date.now(), kind: 'rem', h: '⏰ تذكير من المشرف', t: tx, mid });
+      await auditLog(uid, 'matches', 'remind', mid, gidOf, String(tos.length));
+      return json({ ok: true, n: tos.length });
+    }
   }
   if (path === 'pmedia' && req.method === 'POST') {
     let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
@@ -372,6 +541,7 @@ export default async (req: Request) => {
       const rp: Record<string, any> = await readColl('reports'); const r = rp[rid]; if (!r) return bad('not found', 404);
       const st = b && b.ok ? 'approved' : 'rejected'; const nt = String((b && b.note) || '').slice(0, 300);
       await mutate('reports', (cur) => cur[rid] ? { ...cur, [rid]: { ...cur[rid], status: st, note: nt, dts: Date.now() } } : cur);
+      if (st === 'approved' && r.kind === 'rename' && okName(String(r.target || '')) && String(r.text || '').trim()) { const nn = String(r.text).trim().slice(0, 30); await mutate('players', (cur) => cur[r.target] ? { ...cur, [r.target]: { ...cur[r.target], name: nn } } : cur); }
       await bump();
       try { await notifyUsers({ uids: [r.by], key: 'rep_' + rid, kind: 'welcome', h: st === 'approved' ? '✅ تمت الموافقة على تقريرك' : '❌ ما تمت الموافقة على تقريرك', t: (REPORT_KINDS[r.kind] || 'تقرير') + (nt ? ' — ' + nt : ''), title: 'البريد الداخلي', mid: '' }); } catch {}
       return json({ ok: true, status: st });
