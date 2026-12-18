@@ -554,6 +554,13 @@ details.mcard .pl{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overfl
 .std{padding:4px 12px 12px;border-top:1px dashed var(--line)}
 .stg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px;padding:10px 0}.stg b{font-size:18px}
 .stx{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute)}
+
+/* 52-53 */
+.tt,.tt.as{transform:none!important}
+.tops{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tt{min-width:0}.tt .tn,.tt .tn a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+ul.pl{list-style:none;margin:0;padding:0}
+.pr .b button.pay,.pr .b button.ghost{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1348,7 +1355,7 @@ function renderSheet(){
     const sent=u=>{const r=S.inbox[u+'_p'+openId];return r&&r.ts?`<small>آخر تذكير: ${esc(fmtTs(r.ts))}</small>`:''};
     payHtml=sec('pay','💰 القطية (لك فقط)',`${paid.length}/${L.going.length}`,
       (unpaid.length?`<div class="payh">ما دفعوا (${unpaid.length})</div>`+unpaid.map(p=>`<div class="pr"><div class="who">${avatar(p.uid,'sm')}<div>${nameLink(p.uid)}${sent(p.uid)}</div></div><div class="b"><button class="ghost" data-payu="${esc(p.uid)}">✅ دفع</button></div></div>`).join(''):'<div class="none">الكل دفع 🎉</div>')+
-      (paid.length?`<div class="payh">دفعوا (${paid.length})</div><ul>`+paid.map(p=>`<li>${avatar(p.uid,'sm')}${nameLink(p.uid)} <button class="pay on" data-payu="${esc(p.uid)}">✅ دفع</button></li>`).join('')+'</ul>':''),
+      (paid.length?`<div class="payh">دفعوا (${paid.length})</div><ul class="pl">`+paid.map(p=>`<div class="pr"><div class="who">${avatar(p.uid,'sm')}<div>${nameLink(p.uid)}</div></div><div class="b"><button class="pay on" data-payu="${esc(p.uid)}">✅ دفع</button></div></div>`).join('')+'</ul>':''),
       'لإرسال تذكير القطية استخدم قسم «🔔 تذكيرات».');
   }
   const teams=teamsHtml(openId);
