@@ -809,6 +809,7 @@ html[data-theme=dark] .tdots i{background:#4a5878}html[data-theme=dark] .tdots i
 .mym .myi{display:flex;flex-direction:column;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}.mym .myi span{font-weight:700;font-size:14px}.mym .myi small{color:var(--mute);font-size:12px}
 
 /* بطاقات الإعلانات المضغوطة بعمودين (معتمدة بقرار حمد 25 ديسمبر) */
+details.vlow{margin-top:10px}details.vlow summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--mute,#667);padding:6px 0}.lb.dim{opacity:.6;cursor:default}
 html.cmp #annWrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;align-items:stretch;direction:rtl}
 html.cmp #ann,html.cmp #ann2{display:contents}
 html.cmp #annWrap>.card.empty,html.cmp #ann>.card.empty{grid-column:1/-1}
@@ -4229,13 +4230,14 @@ function sharedCount(a,b,pred,cache){
 }
 /* ترتيب مرشحي فترة: إحصائيات + أصوات (الأصوات يشوفها الأدمن بس) */
 /* هل هذا الصوت يُحسب؟ يرجّع سبب الرفض أو '' إذا مقبول */
+const gamesTxt=n=>n===0?'ولا مباراة':n===1?'مباراة واحدة فقط':n===2?'مباراتين فقط':n+' مباريات فقط';
 function voteReason(type,key,voter,t,pr,pc,mem){
   if(!isOk(voter)||!t||!isOk(t))return 'حساب غير معتمد';
   if(t===voter)return 'صوّت لنفسه';
   if(type==='year'&&mem&&(!mem.has(voter)||!mem.has(t)))return 'خارج قروب الجائزة';
-  if(!playedIds(voter,pr).size)return 'ما لعب بالفترة';
+  if(!playedIds(voter,pr).size)return 'ما سُجّل له أي مباراة بالفترة (0 مباريات)';
   const sh=sharedCount(voter,t,pr,pc);
-  if(sh<minSharedFor(type,key))return `لعبوا مع بعض ${sh} فقط (المطلوب ${minSharedFor(type,key)})`;
+  if(sh<minSharedFor(type,key))return `غير مؤهل للتصويت له: لعبوا مع بعض ${gamesTxt(sh)} (المطلوب ${minSharedFor(type,key)})`;
   return '';
 }
 function awardRows(type,key){
@@ -4317,17 +4319,19 @@ function renderVote(){
   if(!w){$('#voBody').innerHTML='<h3>التصويت</h3><div class="empty">التصويت مسكّر</div>';return}
   const cur=myVote(w);const pr=predFor(w.type,w.key);
   const isM=w.type==='month';const pc={};const minSh=minSharedFor(w.type,w.key);
-  const {iPlayed,cands}=scopeRun(w.type,w.key,()=>{
+  const {iPlayed,cands,low}=scopeRun(w.type,w.key,()=>{
     const mem=isM?null:new Set(yMembers(w.key));
     const iPlayed=!!myId&&playedIds(myId,pr).size>0&&(!mem||mem.has(myId));
-    const cands=iPlayed?(mem?[...mem]:regList()).filter(u=>u!==myId).map(uid=>({uid,...totalsP(uid,pr),sh:sharedCount(myId,uid,pr,pc)})).filter(r=>r.n>0&&r.sh>=minSh):[];
-    return {iPlayed,cands};
+    const all=iPlayed?(mem?[...mem]:regList()).filter(u=>u!==myId).map(uid=>({uid,...totalsP(uid,pr),sh:sharedCount(myId,uid,pr,pc)})).filter(r=>r.n>0):[];
+    const cands=all.filter(r=>r.sh>=minSh);const low=all.filter(r=>r.sh<minSh).sort((a,b)=>b.sh-a.sh||b.n-a.n);
+    return {iPlayed,cands,low};
   });
-  ensureNames(cands.map(c=>c.uid));
+  ensureNames(cands.concat(low).map(c=>c.uid));
   $('#voBody').innerHTML=`<h3>🗳 ${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3>
     <div class="sub">${esc(w.label)} · يقفل ${esc(w.closes)}</div>
     <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.${isM?` تصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر هذا الشهر.`:` لاعب السنة خاص بقروبك${manyGroups()&&w.gid?' «'+esc(gNameOf(w.gid))+'»':''}، وتصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر.`}</div>
-    ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · لعبتم مع بعض ${r.sh} · ⚽ ${r.g} · 🎯 ${r.a}</small></div></div>`).join(''):`<div class="empty">${iPlayed?'ما فيه لاعب لعبت معه '+minSh+' مباريات أو أكثر '+(isM?'هذا الشهر':'هالسنة في قروبك'):(isM?'ما لعبت أي مباراة هذا الشهر، فما تقدر تصوّت':'ما لعبت أي مباراة هالسنة في هذا القروب، فما تقدر تصوّت')}</div>`}`;
+    ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · لعبتم مع بعض ${r.sh} · ⚽ ${r.g} · 🎯 ${r.a}</small></div></div>`).join(''):`<div class="empty">${iPlayed?'ما فيه لاعب لعبت معه '+minSh+' مباريات أو أكثر '+(isM?'هذا الشهر':'هالسنة في قروبك'):(isM?'ما لعبت أي مباراة هذا الشهر، فما تقدر تصوّت':'ما لعبت أي مباراة هالسنة في هذا القروب، فما تقدر تصوّت')}</div>`}
+    ${low.length?`<details class="vlow"><summary>غير مرشحين للتصويت (${low.length})</summary>${low.map(r=>`<div class="lb dim">${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>غير مرشح للتصويت: لعبتم مع بعض ${gamesTxt(r.sh)} (المطلوب ${minSh}) · لعب ${r.n} ${r.n===1?'مباراة':'مباريات'} بالقروب</small></div></div>`).join('')}</details>`:''}`;
 }
 $('#voBody').addEventListener('click',e=>{
   const c=e.target.closest('[data-cand]');if(!c||!voCtx||myStatus()!=='ok'&&!isAdmin())return;
