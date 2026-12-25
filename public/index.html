@@ -808,7 +808,7 @@ html[data-theme=dark] .tdots i{background:#4a5878}html[data-theme=dark] .tdots i
 .mym{padding:10px 12px;margin:10px 0}.mym .myh{display:flex;flex-direction:column;margin-bottom:6px}.mym .myh small{color:var(--mute);font-size:11.5px}
 .mym .myi{display:flex;flex-direction:column;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}.mym .myi span{font-weight:700;font-size:14px}.mym .myi small{color:var(--mute);font-size:12px}
 
-/* معاينة فقط: بطاقات مضغوطة بعمودين (تُفعّل بـ ?cmp=1 ولا تظهر للاعبين) */
+/* بطاقات الإعلانات المضغوطة بعمودين (معتمدة بقرار حمد 25 ديسمبر) */
 html.cmp #ann,html.cmp #ann2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
 html.cmp #ann .card.ann,html.cmp #ann2 .card.ann{padding:8px;margin:0;min-width:0;display:flex;flex-direction:column;gap:4px}
 html.cmp .card.ann .t{font-size:12.5px;line-height:1.3;display:flex;flex-wrap:wrap;gap:3px;align-items:center}
@@ -1352,8 +1352,8 @@ function matchCard(m){
       ${matchBadge(m)}<div class="s">✅ Going: ${goingLabel(m.id)}</div>${m.fee?`<div class="feeb">💰 القطية ${esc(m.fee)} د.ك${myId&&isPaid(m.id,myId)?' · ✅ دفعت':''}</div>`:''}</div>
       <div class="more">${up?'اضغط لتأكيد حضورك':'اضغط للتفاصيل'} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></div>`;
 }
-if(/[?&]cmp=1/.test(location.search))document.documentElement.classList.add('cmp');
-const ANN_CAP=8;
+document.documentElement.classList.add('cmp');
+const ANN_CAP=Infinity;
 function renderAnn(){
   const t=todayStr();
   const all=S.matches.filter(m=>m.date&&!m.priv&&!isDone(m)&&!m.cancelled).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')||(a.createdAt||0)-(b.createdAt||0));
