@@ -313,7 +313,7 @@ async function yearVoteOpen(access: Record<string, any>, now: number) {
   for (const j of jobs) {
     if (!j.uids.length || !(await claim('yv_' + y + '_' + j.gid))) continue;
     const uids = [...new Set([...j.uids, ...(j === jobs[0] ? loneAdmins : [])])];
-    const t = `انفتح التصويت على لاعب السنة ${y}${many && j.name ? ' في «' + j.name + '»' : ''} 🏆 صوّت من الرئيسية قبل يوم 1 يناير. وتصوّت للاعبين اللي لعبت معهم 4 مباريات أو أكثر.`;
+    const t = `انفتح التصويت على لاعب السنة ${y}${many && j.name ? ' في «' + j.name + '»' : ''} 🏆 صوّت من الرئيسية قبل يوم 1 يناير. وتصوّت للاعبين اللي لعبت معهم ${y >= 2027 ? 8 : 4} مباريات أو أكثر.`;
     await notifyUsers({ uids, key: 'yv' + y + '_' + j.gid, kind: 'award', h: '🗳 تصويت لاعب السنة', t, title: '🗳 انفتح التصويت على لاعب السنة' });
   }
 }
