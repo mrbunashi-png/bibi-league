@@ -80,7 +80,32 @@ async function claim(k: string): Promise<boolean> {
 }
 
 /* ---- الإرسال: صندوق التنبيهات + إشعار الجهاز ---- */
-type Kind = 'pre' | 'rem' | 'vote' | 'gal' | 'full' | 'teams' | 'cancel' | 'tour' | 'welcome';
+type Kind = 'pre' | 'rem' | 'vote' | 'gal' | 'full' | 'short' | 'promo' | 'list' | 'teams' | 'cancel' | 'tour' | 'welcome';
+
+/* ---- واتساب: طابور بانتظار موافقة الأدمن (لا إرسال آلي من هنا إطلاقًا) ----
+   يدخل الطابور فقط اللاعب اللي ما عنده إشعارات جهاز شغّالة، وعنده رقم محفوظ، وما أوقف رسائل الواتساب.
+   الإرسال الفعلي بعد موافقة حمد على الدفعة، ومن خارج هالموقع. */
+const WA_KINDS = new Set(['pre', 'rem', 'vote', 'full', 'short', 'promo', 'list', 'teams', 'cancel']);
+const hasPush = (rec: any) => !!(rec && Array.isArray(rec.subs) && rec.subs.length);
+function waText(name: string, body: string, seed: string) {
+  const n = (name || '').trim().split(/\s+/)[0] || '';
+  let h = 0; for (const ch of seed) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
+  const v = Math.abs(h) % 3;
+  const hi = !n ? '' : v === 0 ? `هلا ${n} 👋\n` : v === 1 ? `${n}، ` : `مرحبا ${n}\n`;
+  return `${hi}${body}\n\n${originUrl()}\nلإيقاف رسائل الواتساب: رد بكلمة «إيقاف» أو من إعدادات الموقع.`;
+}
+async function enqueueWa(ids: string[], o: { key: string; kind: Kind; t: string; mid?: string }, players: Record<string, any>, ts: number) {
+  if (!WA_KINDS.has(o.kind) || !ids.length) return;
+  const [phones, push, profiles] = await Promise.all([readColl('phones'), readColl('push'), readColl('profiles')]);
+  const el = ids.filter((u) => !hasPush(push[u]) && phones[u] && phones[u].p && !(players[u] && players[u].np && players[u].np.s_wa === 0));
+  if (!el.length) return;
+  await mutate('wa_queue', (cur) => {
+    const n: Record<string, any> = { ...cur }; const old = ts - 30 * 86400000;
+    for (const [k, v] of Object.entries<any>(n)) if (v && v.ts < old && v.st !== 'pending' && v.st !== 'approved') delete n[k];
+    for (const u of el) { const k = u + '_' + o.key; if (!n[k]) n[k] = { to: u, p: phones[u].p, tx: waText((profiles[u] || {}).name || '', o.t, u + o.key), k: o.kind, mid: o.mid || '', ts, st: 'pending' }; }
+    return n;
+  });
+}
 export async function notifyUsers(o: { uids: string[]; key: string; kind: Kind; h: string; t: string; title?: string; mid?: string }) {
   if (!o.uids.length) return 0;
   const [players, access] = await Promise.all([readColl('players'), readColl('access')]);
@@ -96,6 +121,7 @@ export async function notifyUsers(o: { uids: string[]; key: string; kind: Kind; 
     for (const u of ids) { const k = u + '_' + o.key; if (!n[k]) n[k] = { to: u, k: 'sys', h: o.h, t: o.t, ts, ...(o.mid ? { mid: o.mid } : {}) }; }
     return n;
   });
+  try { await enqueueWa(ids, o, players, ts); } catch {}
   await bump();
   if (o.kind !== 'cancel' && isQuiet(ts)) {
     const at = nextOpen(ts);
@@ -131,6 +157,10 @@ const T = {
   vote2: (m: any, miss: string) => `باقي ساعات على قفل التصويت في «${titleOf(m)}». لم تصوّت لـ ${miss}`,
   galM: (m: any, n: number) => `📸 ${n > 1 ? 'انرفعت ملفات جديدة' : 'انرفع ملف جديد'} (صور أو فيديو أو رابط) مربوط بـ «${titleOf(m)}»`,
   gal: (n: number) => `📸 ${n > 1 ? 'انرفعت ملفات جديدة' : 'انرفع ملف جديد'} في الصور والفيديو`,
+  short: (m: any, left: number) => `العدد ناقص في «${titleOf(m)}»${left > 0 ? ': باقي ' + (left === 1 ? 'مقعد واحد' : left === 2 ? 'مقعدين' : left + ' مقاعد') : ''}. اللي يقدر يجي يسجّل الحين`,
+  promoShort: (m: any, left: number) => `صرت أساسي في «${titleOf(m)}»، لكن العدد لا زال ناقص${left > 0 ? ' (باقي ' + left + ')' : ''}`,
+  promoFull: (m: any) => `صرت أساسي في «${titleOf(m)}» 🔥 واكتمل العدد`,
+  list: (n: number, items: string) => `باقي لك ${n} مباريات جايّة:\n${items}`,
   full: (m: any, role: string) => role === 'in' ? `✅ اكتمل العدد في «${titleOf(m)}» 🔥` : `✅ اكتمل العدد في «${titleOf(m)}». أنت في الاحتياط وننبهك إذا انفتح مقعد`,
   team: (m: any, side: string) => `📋 اعتُمدت تشكيلة «${titleOf(m)}»: أنت في الفريق ${side === 'g' ? '🟢' : '🎨'}`,
   cancel: (m: any, r: string) => `🚫 تم إلغاء «${titleOf(m)}»${r ? ' · السبب: ' + r : ''}`,
@@ -142,18 +172,67 @@ const regs = (rsvps: Record<string, any>, mid: string, ss: string[]) =>
 /* ---- أحداث فورية (تُستدعى من api.mts) ---- */
 export async function checkFull() {
   const [matches, rsvps, access] = await Promise.all([readColl('matches'), readColl('rsvps'), readColl('access')]);
-  const now = Date.now();
+  const ms: Record<string, any> = await readColl('mstate');
+  const now = Date.now(); const upd: Record<string, any> = {};
   for (const [mid, m] of Object.entries<any>(matches)) {
     if (m.cancelled || !+m.format) continue;
     const st = startMs(m); if (!isFinite(st) || st < now) continue;
-    const cap = 2 * +m.format; let used = 0;
-    for (const [u, x] of regs(rsvps, mid, ['in'])) if (access[u] && access[u].status === 'ok') used += 1 + (m.guests === false ? 0 : Math.max(0, Math.min(5, +x.g || 0)));
-    if (used < cap) continue;
-    if (!(await claim('full_' + mid))) continue;
-    const g = regs(rsvps, mid, ['in']).map(([u]) => u), s = regs(rsvps, mid, ['sub']).map(([u]) => u);
-    await notifyUsers({ uids: g, key: 'f' + mid, kind: 'full', h: '✅ اكتمل العدد', t: T.full(m, 'in'), title: '✅ اكتمل العدد', mid });
-    await notifyUsers({ uids: s, key: 'f' + mid, kind: 'full', h: '✅ اكتمل العدد', t: T.full(m, 'sub'), title: '✅ اكتمل العدد', mid });
+    const cap = 2 * +m.format, gOpen = m.guests !== false;
+    const okU = (u: string) => !!(access[u] && access[u].status === 'ok');
+    /* ترتيب الدخول: أول واحد يسجّل أول واحد ياخذ المقعد (نفس منطق التطبيق) */
+    const ents: any[] = [];
+    for (const [u, r] of Object.entries<any>(rsvps)) { const x = r && r.m && r.m[mid]; if (okU(u) && x && x.s) ents.push({ uid: u, s: x.s, g: gOpen ? Math.max(0, Math.min(5, +x.g || 0)) : 0, ts: +x.ts || 0, vol: x.s === 'sub' && x.w === 0 }); }
+    ents.sort((a, b) => a.ts - b.ts || (a.uid < b.uid ? -1 : 1));
+    const going: string[] = [], queue: string[] = []; let used = 0;
+    for (const p of ents.filter((p) => p.s === 'in' || (p.s === 'sub' && !p.vol))) {
+      if (used < cap) { going.push(p.uid); used += 1 + Math.max(0, Math.min(p.g, cap - used - 1)); } else queue.push(p.uid);
+    }
+    const prev = ms[mid] || {}; const isFull = used >= cap; const left = Math.max(0, cap - used);
+    const volSubs = ents.filter((p) => p.s === 'sub').map((p) => p.uid);
+    const inU = ents.filter((p) => p.s === 'in').map((p) => p.uid);
+    const next: any = { g: going, q: queue, f: prev.f };
+    const firstSeen = !prev.g;
+    /* اكتمل العدد: يوصل كل مرة يكتمل من جديد (مو مرة وحدة بس) */
+    if (isFull && prev.f !== 'full') {
+      next.f = 'full';
+      if (prev.f !== undefined || await claim('full_' + mid)) {
+        const kb = prev.f === undefined ? 'f' + mid : 'f' + mid + '_' + now.toString(36);
+        await notifyUsers({ uids: inU, key: kb, kind: 'full', h: '✅ اكتمل العدد', t: T.full(m, 'in'), title: '✅ اكتمل العدد', mid });
+        await notifyUsers({ uids: volSubs.filter((u) => !inU.includes(u)), key: kb, kind: 'full', h: '✅ اكتمل العدد', t: T.full(m, 'sub'), title: '✅ اكتمل العدد', mid });
+      }
+    }
+    /* نزل العدد: ما نرسل فورًا، نعلّمه وتأكده المهمة الدورية بعد 10 دقايق (يتفادى تذبذب اللاعب) */
+    else if (!isFull && prev.f === 'full') next.f = 'short@' + now;
+    else if (isFull && typeof prev.f === 'string' && prev.f.startsWith('short@')) next.f = 'full';
+    else if (isFull && prev.f === 'short') next.f = 'full';
+    /* ترقية الاحتياطي: كان بالانتظار وصار أساسي */
+    if (!firstSeen) {
+      const wasQ = new Set<string>(prev.q || []), wasG = new Set<string>(prev.g || []);
+      const promoted = going.filter((u) => wasQ.has(u) && !wasG.has(u));
+      for (const u of promoted) {
+        await notifyUsers({ uids: [u], key: 'pr' + mid + '_' + u + '_' + now.toString(36), kind: 'promo', h: '🔼 صرت أساسي', t: isFull ? T.promoFull(m) : T.promoShort(m, left), title: '🔼 صرت أساسي', mid });
+      }
+    }
+    if (JSON.stringify(next) !== JSON.stringify(prev)) upd[mid] = next;
   }
+  if (Object.keys(upd).length) await mutate('mstate', (cur) => { const n = { ...cur }; for (const [k, v] of Object.entries(upd)) n[k] = v; return n; });
+}
+/* تأكيد «العدد ناقص» بعد 10 دقايق من النزول إذا ما زال ناقص */
+async function confirmShort(matches: Record<string, any>, rsvps: Record<string, any>, access: Record<string, any>, now: number) {
+  const ms: Record<string, any> = await readColl('mstate'); const upd: Record<string, any> = {};
+  for (const [mid, v] of Object.entries<any>(ms)) {
+    if (!v || typeof v.f !== 'string' || !v.f.startsWith('short@')) continue;
+    if (now - +v.f.slice(6) < 10 * 60000) continue;
+    const m = matches[mid]; if (!m || m.cancelled || !+m.format || startMs(m) < now) { upd[mid] = { ...v, f: 'short' }; continue; }
+    const cap = 2 * +m.format; let used = 0;
+    const inU = regs(rsvps, mid, ['in']).filter(([u]) => access[u] && access[u].status === 'ok');
+    for (const [, x] of inU) used += 1 + (m.guests === false ? 0 : Math.max(0, Math.min(5, +x.g || 0)));
+    if (used >= cap) { upd[mid] = { ...v, f: 'full' }; continue; }
+    const left = cap - used; const ts36 = now.toString(36);
+    await notifyUsers({ uids: inU.map(([u]) => u), key: 's' + mid + '_' + ts36, kind: 'short', h: '⚠️ العدد ناقص', t: T.short(m, left), title: '⚠️ العدد ناقص', mid });
+    upd[mid] = { ...v, f: 'short' };
+  }
+  if (Object.keys(upd).length) await mutate('mstate', (cur) => { const n = { ...cur }; for (const [k, v] of Object.entries(upd)) n[k] = v; return n; });
 }
 export async function onTeamsPublished(mid: string, data: any) {
   const m: any = (await readColl('matches'))[mid]; if (!m || m.cancelled) return;
@@ -202,6 +281,26 @@ async function regReminder(mid: string, m: any, st: number, now: number, _matche
 }
 
 /* ---- الوظيفة المجدولة كل 15 دقيقة ---- */
+/* نهاية كل مباراة: اللي كانوا Going فيها وباقي لهم 3 مباريات قادمة أو أكثر يوصلهم عدّاد وقائمة */
+async function matchEndLists(matches: Record<string, any>, rsvps: Record<string, any>, access: Record<string, any>, now: number) {
+  const ok = (u: string) => !!(access[u] && access[u].status === 'ok');
+  const WK = (m: any) => (m.date ? new Date(m.date + 'T00:00:00').toLocaleDateString('ar-KW', { weekday: 'long', day: 'numeric', month: 'long' }) : '');
+  const upcoming = Object.entries<any>(matches).filter(([, m]) => m && !m.cancelled && m.done !== true && isFinite(startMs(m)) && startMs(m) > now).sort((a, b) => startMs(a[1]) - startMs(b[1]));
+  for (const [mid, m] of Object.entries<any>(matches)) {
+    if (!m || m.cancelled) continue;
+    const st = startMs(m); if (!isFinite(st)) continue;
+    const ended = m.done === true || now >= st + 3 * 3600000;
+    if (!ended || now - st > 6 * 3600000) continue;
+    if (!(await claim('end_' + mid))) continue;
+    for (const [u] of regs(rsvps, mid, ['in'])) {
+      if (!ok(u)) continue;
+      const mine = upcoming.filter(([id]) => regs(rsvps, id, ['in']).some(([x]) => x === u));
+      if (mine.length < 3) continue;
+      const items = mine.slice(0, 8).map(([, x]) => '• ' + WK(x) + (x.time ? ' ' + time12(x.time) : '') + ' · ' + titleOf(x)).join('\n');
+      await notifyUsers({ uids: [u], key: 'ls' + mid + '_' + u, kind: 'list', h: '📋 مبارياتك الجاية', t: T.list(mine.length, items), title: '📋 باقي لك ' + mine.length + ' مباريات' });
+    }
+  }
+}
 export async function runJobs() {
   const now = Date.now();
   const [matches, rsvps, access, votes] = await Promise.all([readColl('matches'), readColl('rsvps'), readColl('access'), readColl('votes')]);
@@ -222,7 +321,9 @@ export async function runJobs() {
     if (isFB(m)) {
       const open = st + 60 * 60000;
       const d = new Date(open + KW); const close = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - KW;
-      if (now >= open && now < close) {
+      /* «نهاية المباراة» = ضغطة زر الإنهاء (done) أو 3 ساعات من البداية، أيهما أول، وما يتأخر عن ساعتين قبل قفل التصويت */
+      const endAt = m.done === true ? open : Math.min(st + 3 * 3600000, close - 2 * 3600000);
+      if (now >= Math.max(open, endAt) && now < close) {
         const going = regs(rsvps, mid, ['in']).map(([u]) => u).filter(ok);
         if (await claim('vote1_' + mid)) await notifyUsers({ uids: going, key: 'v1' + mid, kind: 'vote', h: '🌟 التصويت مفتوح', t: T.vote1(m), title: '🌟 صوّت الحين', mid });
         if (now >= open + 2 * 3600000 && close - now <= 3 * 3600000 && (await claim('vote2_' + mid))) {
@@ -236,6 +337,8 @@ export async function runJobs() {
       }
     }
   }
+  try { await confirmShort(matches, rsvps, access, now); } catch {}
+  try { await matchEndLists(matches, rsvps, access, now); } catch {}
   /* المعرض: إشعار مجمّع بعد 10 دقائق من آخر رفع */
   const log = await readColl('nlog'); const gq = log['g:q'];
   /* ملفات مربوطة بمباراة: إشعار مجمّع لمسجلي تلك المباراة (Going أو احتياط أو مشاهد) */

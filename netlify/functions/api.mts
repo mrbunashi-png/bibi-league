@@ -7,7 +7,7 @@ import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom } from '../lib/back
 
 /* ---- الصلاحيات (نفس قواعد النسخة القديمة، لكن تُفرض على السيرفر) ---- */
 const READ_ALL = ['matches','gallery','access','config','awards','motm','feed','teams','rsvps','stats','players','reacts','events','profiles','rock','tournaments','fround','fantasy','pmedia'];
-const ADMIN_ONLY = new Set(['subinv','ninv','complaints','pmedia','greq','reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit']);
+const ADMIN_ONLY = new Set(['subinv','ninv','complaints','pmedia','greq','reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','fround','audit','phones','wa_queue','mstate']);
 const SELF_WRITE = new Set(['rsvps','players','reacts','votes','inbox','views','push']); // اللاعب يكتب وثيقته فقط، والأدمن يكتب أي وحدة
 const MAX_DOC = 400_000;
 const MAX_ASSET = 5_800_000;
@@ -139,6 +139,34 @@ const SUB_COLLS = new Set(['matches', 'events', 'teams', 'teamsDraft']);
 export default async (req: Request) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/api\/?/, '');
+
+  /* ---- طابور الواتساب: جهة بيبي/ميوز (مفتاح سري WA_API_KEY، بدونه ما يشتغل أبدًا) ----
+     pull: يرجّع بس الرسائل اللي وافق عليها الأدمن. ack: يسجّل النتيجة. هالموقع ما يرسل واتساب بنفسه. */
+  if (path === 'wa/pull' || path === 'wa/ack') {
+    const key = process.env.WA_API_KEY || '';
+    const got = req.headers.get('x-wa-key') || '';
+    if (!key || key.length < 16 || got !== key) return bad('unauthorized', 401);
+    if (path === 'wa/pull' && req.method === 'GET') {
+      const lim = Math.max(1, Math.min(20, +(url.searchParams.get('limit') || 10)));
+      const cap = Math.max(1, +(process.env.WA_DAILY_CAP || 60));
+      const q: Record<string, any> = await readColl('wa_queue'); const now = Date.now();
+      const sentToday = Object.values<any>(q).filter((x) => x && (x.st === 'sent' || x.st === 'sending') && now - (+x.at || 0) < 86400000).length;
+      const room = Math.max(0, Math.min(lim, cap - sentToday));
+      const take = Object.entries<any>(q).filter(([, x]) => x && x.st === 'approved').sort((a, b) => a[1].ts - b[1].ts).slice(0, room);
+      if (take.length) await mutate('wa_queue', (cur) => { const n = { ...cur }; for (const [k] of take) if (n[k] && n[k].st === 'approved') n[k] = { ...n[k], st: 'sending', at: now }; return n; });
+      return json({ items: take.map(([id, x]) => ({ id, phone: x.p, text: x.tx, kind: x.k, mid: x.mid })), remainingToday: Math.max(0, cap - sentToday - take.length) });
+    }
+    if (path === 'wa/ack' && req.method === 'POST') {
+      let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+      const id = String((b && b.id) || ''); const st = String((b && b.st) || '');
+      if (!id || !['sent', 'failed', 'no_chat', 'optout'].includes(st)) return bad('bad ack');
+      let to = '';
+      await mutate('wa_queue', (cur) => { if (!cur[id]) return cur; to = cur[id].to; return { ...cur, [id]: { ...cur[id], st, at: Date.now() } }; });
+      if (st === 'optout' && to) await mutate('players', (cur) => ({ ...cur, [to]: { ...(cur[to] || {}), np: { ...(((cur[to] || {}).np) || {}), s_wa: 0 } } }));
+      return json({ ok: true });
+    }
+    return bad('not found', 404);
+  }
   const user: any = await getUser();
   if (!user) return bad('unauthorized', 401);
   const uid: string = user.id;
@@ -189,7 +217,7 @@ export default async (req: Request) => {
     }
     if (url.searchParams.get('rev') === rev && rev !== '0') return json({ same: true, rev, me });
     const colls: Record<string, any> = { profiles };
-    const names = READ_ALL.filter((c) => c !== 'profiles').concat(admin ? ['teamsDraft', 'votes', 'bans', 'inbox', 'views', 'suggestions', 'alerts', 'groups', 'thanks', 'emails', 'audit', 'reports', 'greq', 'subinv', 'ninv', 'complaints'] : []);
+    const names = READ_ALL.filter((c) => c !== 'profiles').concat(admin ? ['teamsDraft', 'votes', 'bans', 'inbox', 'views', 'suggestions', 'alerts', 'groups', 'thanks', 'emails', 'audit', 'reports', 'greq', 'subinv', 'ninv', 'complaints', 'phones', 'wa_queue'] : []);
     const got = await Promise.all(names.map((c) => readColl(c)));
     names.forEach((c, i) => (colls[c] = got[i]));
     if (!admin) {
@@ -337,6 +365,44 @@ export default async (req: Request) => {
     return bad('bad act');
   }
   /* ---- شكوى للأدمن مباشرة ---- */
+
+  /* ---- رقم التلفون (للواتساب): اللاعب رقمه هو بس، والأدمن أي واحد. التخزين بمجموعة phones للأدمن فقط ---- */
+  const phoneOk = (p: string) => /^\+[1-9]\d{6,14}$/.test(p) && (!p.startsWith('+965') || /^\+965[2569]\d{7}$/.test(p));
+  if (path === 'phone' && req.method === 'GET') {
+    const tu = admin && url.searchParams.get('uid') ? String(url.searchParams.get('uid')) : uid;
+    const ph: Record<string, any> = await readColl('phones');
+    return json({ p: (ph[tu] && ph[tu].p) || '' });
+  }
+  if (path === 'phone' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const tu = b && b.uid && String(b.uid) !== uid ? String(b.uid) : uid;
+    if (tu !== uid && !admin) return bad('forbidden', 403);
+    if (!okName(tu)) return bad('bad uid');
+    const raw = String((b && b.p) || '').replace(/[\s\-()]/g, '');
+    if (!raw) { await mutate('phones', (cur) => { const n = { ...cur }; delete n[tu]; return n; }); await bump(); return json({ ok: true, p: '' }); }
+    if (!phoneOk(raw)) return bad('bad phone');
+    let dup = false;
+    await mutate('phones', (cur) => { dup = Object.entries<any>(cur).some(([u, x]) => u !== tu && x && x.p === raw); return dup ? cur : { ...cur, [tu]: { p: raw, ts: Date.now() } }; });
+    if (dup) return bad('phone used', 409);
+    await bump(); return json({ ok: true, p: raw });
+  }
+  /* موافقة الأدمن على دفعة الواتساب */
+  if (path === 'wa' && req.method === 'POST') {
+    if (!admin) return bad('forbidden', 403);
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const act = String((b && b.act) || ''); const keys: string[] = Array.isArray(b.keys) ? b.keys.map(String).slice(0, 200) : [];
+    if (!['approve', 'skip', 'approveall'].includes(act)) return bad('bad act');
+    let n = 0;
+    await mutate('wa_queue', (cur) => {
+      const o = { ...cur };
+      for (const [k, v] of Object.entries<any>(o)) {
+        if (!v || v.st !== 'pending') continue;
+        if (act === 'approveall' || keys.includes(k)) { o[k] = { ...v, st: act === 'skip' ? 'skipped' : 'approved', ap: Date.now() }; n++; }
+      }
+      return o;
+    });
+    await bump(); return json({ ok: true, n });
+  }
   if (path === 'complaint' && req.method === 'POST') {
     let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
     const act = String((b && b.act) || 'send');
