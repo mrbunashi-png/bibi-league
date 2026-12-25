@@ -80,12 +80,12 @@ async function claim(k: string): Promise<boolean> {
 }
 
 /* ---- الإرسال: صندوق التنبيهات + إشعار الجهاز ---- */
-type Kind = 'pre' | 'rem' | 'vote' | 'gal' | 'full' | 'short' | 'promo' | 'list' | 'sum' | 'teams' | 'cancel' | 'tour' | 'welcome';
+type Kind = 'pre' | 'rem' | 'vote' | 'gal' | 'full' | 'short' | 'promo' | 'list' | 'sum' | 'award' | 'teams' | 'cancel' | 'tour' | 'welcome';
 
 /* ---- واتساب: طابور بانتظار موافقة الأدمن (لا إرسال آلي من هنا إطلاقًا) ----
    يدخل الطابور فقط اللاعب اللي ما عنده إشعارات جهاز شغّالة، وعنده رقم محفوظ، وما أوقف رسائل الواتساب.
    الإرسال الفعلي بعد موافقة حمد على الدفعة، ومن خارج هالموقع. */
-const WA_KINDS = new Set(['pre', 'rem', 'vote', 'full', 'short', 'promo', 'list', 'sum', 'teams', 'cancel']);
+const WA_KINDS = new Set(['pre', 'rem', 'vote', 'full', 'short', 'promo', 'list', 'sum', 'award', 'teams', 'cancel']);
 const hasPush = (rec: any) => !!(rec && Array.isArray(rec.subs) && rec.subs.length);
 function waText(name: string, body: string, seed: string) {
   const n = (name || '').trim().split(/\s+/)[0] || '';
@@ -95,9 +95,11 @@ function waText(name: string, body: string, seed: string) {
   return `${hi}${body}\n\n${originUrl()}\nلإيقاف رسائل الواتساب: رد بكلمة «إيقاف» أو من إعدادات الموقع.`;
 }
 async function enqueueWa(ids: string[], o: { key: string; kind: Kind; t: string; mid?: string }, players: Record<string, any>, ts: number) {
-  if (!WA_KINDS.has(o.kind) || !ids.length) return;
-  const [phones, push, profiles] = await Promise.all([readColl('phones'), readColl('push'), readColl('profiles')]);
-  const el = ids.filter((u) => !hasPush(push[u]) && phones[u] && phones[u].p && !(players[u] && players[u].np && players[u].np.s_wa === 0));
+  if (!ids.length || o.kind === 'welcome') return;
+  const [phones, push, profiles, au] = await Promise.all([readColl('phones'), readColl('push'), readColl('profiles'), docs().get('adminuids', { type: 'json' }) as Promise<any>]);
+  const adm = new Set<string>(Object.keys(au || {}));
+  /* الأدمن يُعامل دائمًا كأن إشعارات جهازه مطفية: كل إشعار يوصله واتساب (إلا لو أوقفها هو من إعداداته) */
+  const el = ids.filter((u) => (WA_KINDS.has(o.kind) || adm.has(u)) && (adm.has(u) || !hasPush(push[u])) && phones[u] && phones[u].p && !(players[u] && players[u].np && players[u].np.s_wa === 0));
   if (!el.length) return;
   await mutate('wa_queue', (cur) => {
     const n: Record<string, any> = { ...cur }; const old = ts - 30 * 86400000;
@@ -294,6 +296,27 @@ async function regReminder(mid: string, m: any, st: number, now: number, _matche
   await notifyUsers({ uids, key: 'r' + mid + '_' + (n + 1), kind: 'rem', h: '📝 سجّل حضورك', t: T.rem(m, left, n, now), title: '📝 باقي مقاعد، سجّل حضورك', mid });
 }
 
+/* فتح التصويت على لاعب السنة: إشعار لكل قروب لأعضائه (والأدمن دائمًا) مرة وحدة لكل قروب */
+async function yearVoteOpen(access: Record<string, any>, now: number) {
+  const d = new Date(now + KW); const y = d.getUTCFullYear();
+  if (d.getUTCMonth() !== 11 || d.getUTCDate() <= 24) return;
+  const groups: Record<string, any> = await readColl('groups');
+  const au: any = (await docs().get('adminuids', { type: 'json' })) || {};
+  const okU = (u: string) => !!(access[u] && access[u].status === 'ok');
+  const gs = Object.entries<any>(groups).filter(([, g]) => g && !g.arch);
+  const many = gs.length > 1;
+  const jobs: Array<{ gid: string; name: string; uids: string[] }> = gs.length
+    ? gs.map(([gid, g]) => ({ gid, name: g.name || '', uids: (g.members || []).filter(okU) }))
+    : [{ gid: 'all', name: '', uids: Object.keys(access).filter(okU) }];
+  const inAny = new Set(jobs.flatMap((j) => j.uids));
+  const loneAdmins = Object.keys(au).filter((u) => okU(u) && !inAny.has(u)); /* أدمن ما هو عضو بأي قروب: نسخة وحدة */
+  for (const j of jobs) {
+    if (!j.uids.length || !(await claim('yv_' + y + '_' + j.gid))) continue;
+    const uids = [...new Set([...j.uids, ...(j === jobs[0] ? loneAdmins : [])])];
+    const t = `انفتح التصويت على لاعب السنة ${y}${many && j.name ? ' في «' + j.name + '»' : ''} 🏆 صوّت من الرئيسية قبل يوم 1 يناير. وتصوّت للاعبين اللي لعبت معهم 4 مباريات أو أكثر.`;
+    await notifyUsers({ uids, key: 'yv' + y + '_' + j.gid, kind: 'award', h: '🗳 تصويت لاعب السنة', t, title: '🗳 انفتح التصويت على لاعب السنة' });
+  }
+}
 /* ---- الوظيفة المجدولة كل 15 دقيقة ---- */
 /* نهاية كل مباراة: اللي كانوا Going فيها وباقي لهم 3 مباريات قادمة أو أكثر يوصلهم عدّاد وقائمة */
 async function matchEndLists(matches: Record<string, any>, rsvps: Record<string, any>, access: Record<string, any>, now: number) {
@@ -351,6 +374,7 @@ export async function runJobs() {
       }
     }
   }
+  try { await yearVoteOpen(access, now); } catch {}
   try { await confirmShort(matches, rsvps, access, now); } catch {}
   try { await matchEndLists(matches, rsvps, access, now); } catch {}
   /* المعرض: إشعار مجمّع بعد 10 دقائق من آخر رفع */

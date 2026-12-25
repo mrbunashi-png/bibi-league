@@ -2146,7 +2146,7 @@ function renderStatus(){
       h+=`<div class="card">🗳 <span>${isM?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${(isM?NP.monthC:NP.yearC)&&left<=864e5?' · ⏰ باقي '+hrs(left):''}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span><button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button></div>`;
     }
   }
-  if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`}
+  if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`;for(const w of openWindows(undefined,true))h+=`<div class="card">👁 <span>من صوّت لمن · ${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}<br><small style="color:var(--mute)">${esc(w.label)}</small></span><button data-vaud="${w.type}|${w.key}">عرض</button></div>`}
   el.innerHTML=h;
 }
 $('#status').addEventListener('click',e=>{
@@ -3484,7 +3484,7 @@ function renderRules(){
   <li>المباراة تنحسب للاعب بعد ما تنلعب فقط (بعد 3 ساعات من وقت البداية، أو إذا حولها المنظم يدويًا إلى «انلعبت»).</li></ul>
   <h4>10) التصويت والجوائز</h4>
   <ul><li>رجل المباراة: يصوّت اللاعبين المشاركين، ويقفل التصويت منتصف الليل. ممنوع تصوت لنفسك، والأصوات سرية.</li>
-  <li>لاعب الشهر ولاعب السنة: ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. يفتح التصويت آخر ${VOTE.monthDays} أيام من الشهر وآخر ${VOTE.yearDays} أيام من ديسمبر. المنظم يعتمد الفائز، والفائز يوصله إشعار إنجاز.</li></ul>
+  <li>لاعب الشهر ولاعب السنة: ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. يفتح التصويت آخر ${VOTE.monthDays} أيام من الشهر وآخر ${VOTE.yearDays} أيام من ديسمبر. المنظم يعتمد الفائز، والفائز يوصله إشعار إنجاز.</li><li>لاعب السنة لكل قروب جائزته الخاصة: تصوّت وتنتخب من أعضاء قروبك بس. وتصوّت للاعب لعبت معه ${VOTE.minSharedYear} مباريات أو أكثر في قروبك (هالرقم يزيد في السنوات الجاية). لاعب الشهر: ${VOTE.minShared} مباريات أو أكثر.</li></ul>
   <h4>11) أمور أخرى</h4>
   <p>للمنظم كامل الصلاحية في تنظيم المباريات وتعديل القوانين، ويعلن أي تغيير في القروب.</p>`;
 }
@@ -3727,7 +3727,7 @@ const inGrpF=m=>{if(grpF==='all')return true;const g=mGroups(m);return g.length?
 let boardTab='ov',lbSig='',per={mode:'all',y:NOW.getFullYear(),m:NOW.getMonth()+1};
 const W={gkb:1,g:3,a:2,n:1,nGK:2,sv:0.5,win:1,csGK:2,csDef:1,motm:3,rock:3}; /* هدف 3، أسيست 2، مباراة 1 (الحارس 2)، تصدية 0.5 (حد 15/مباراة)، فوز +1، شباك نظيف: حارس +2 ومدافع +1 */
 const SV_CAP=15;const DEF=new Set(['CB','LB','RB','LWB','RWB']);
-const VOTE={w:0.3,monthDays:3,yearDays:7,minShared:3,minVoters:3}; /* وزن التصويت 30%، يفتح آخر 3 أيام من الشهر وآخر 7 أيام من ديسمبر */
+const VOTE={w:0.3,monthDays:3,yearDays:7,minShared:3,minSharedYear:4,minVoters:3}; /* وزن التصويت 30%، يفتح آخر 3 أيام من الشهر وآخر 7 أيام من ديسمبر. لاعب السنة: لكل قروب جائزته، والتصويت لمن لعبت معه 4 مباريات أو أكثر (استثناء 2026، يرتفع لاحقًا) */
 const statScore=(t,gk)=>t.g*W.g+t.a*W.a+(t.np!==undefined?t.np:t.n*(gk?W.nGK:W.n))+t.svc*W.sv+t.win*W.win+t.csp+(t.mv||0)*W.motm+(t.rk||0)*W.rock+(t.gkb||0);
 const BOARD=[['ov','🏅 الأفضل'],['g','⚽ الأهداف'],['a','🎯 الأسيست'],['ga','⭐ أهداف+أسيست'],['n','🔥 الحضور'],['sv','🧤 التصديات'],['mv','🌟 رجل المباراة'],['rk','🛡 صخرة الدفاع'],['avg','📈 معدل الأهداف']];
 const MONTHS=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleDateString('ar-KW',{month:'long'}));
@@ -4114,7 +4114,15 @@ $('#lbList').addEventListener('click',e=>{const r=e.target.closest('.lb');if(r)o
 /* ---------- الجوائز والتصويت (توقيت الكويت) ---------- */
 const kwToday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kuwait'});
 const pad2=n=>String(n).padStart(2,'0');
-function openWindows(t=kwToday()){
+const keyBase=k=>String(k).split('@')[0],keyGid=k=>String(k).includes('@')?String(k).split('@')[1]:(defG()||null);
+const yKey=(y,gid)=>(!gid||gid===defG())?String(y):y+'@'+gid;
+const gNameOf=gid=>((S.groups||{})[gid]||{}).name||'';
+const manyGroups=()=>actGroups().length>1;
+/* حساب بنطاق القروب: لاعب السنة داخل قروبه بس (grpF يفلتر مباريات القروب)، والشهر على الكل */
+function scopeRun(type,key,fn){const old=grpF;grpF=type==='year'?(keyGid(key)||'all'):'all';try{return fn()}finally{grpF=old}}
+const yMembers=key=>{const g=(S.groups||{})[keyGid(key)];return g&&Array.isArray(g.members)?g.members.filter(isOk):regList()};
+const minSharedFor=type=>type==='year'?VOTE.minSharedYear:VOTE.minShared;
+function openWindows(t=kwToday(),all){
   const [y,m,d]=t.split('-').map(Number);
   const dim=new Date(y,m,0).getDate();
   const out=[];
@@ -4122,13 +4130,18 @@ function openWindows(t=kwToday()){
     const ny=m===12?y+1:y,nm=m===12?1:m+1;
     out.push({type:'month',key:`${y}-${pad2(m)}`,label:`${MONTHS[m-1]} ${y}`,closes:`1 ${MONTHS[nm-1]} ${ny}`,closeMs:Date.UTC(ny,nm-1,1)-3*3600000});
   }
-  if(m===12&&d>31-VOTE.yearDays)out.push({type:'year',key:String(y),label:String(y),closes:`1 ${MONTHS[0]} ${y+1}`,closeMs:Date.UTC(y+1,0,1)-3*3600000});
+  if(m===12&&d>31-VOTE.yearDays){
+    const base={type:'year',closes:`1 ${MONTHS[0]} ${y+1}`,closeMs:Date.UTC(y+1,0,1)-3*3600000};
+    const gs=actGroups().filter(([id,g])=>all||(g.members||[]).includes(myId));
+    if(!actGroups().length)out.push({...base,key:String(y),label:String(y)});
+    else gs.forEach(([id,g])=>out.push({...base,key:yKey(y,id),gid:id,label:y+(manyGroups()?' · '+g.name:'')}));
+  }
   return out;
 }
-const predFor=(type,key)=>type==='month'?d=>d.slice(0,7)===key:d=>d.slice(0,4)===key;
+const predFor=(type,key)=>{const b=keyBase(key);return type==='month'?d=>d.slice(0,7)===b:d=>d.slice(0,4)===b};
 const awardId=(type,key)=>(type==='month'?'m-':'y-')+key;
-const awardLabel=a=>a.type==='month'?`Player of the Month · ${MONTHS[+a.key.slice(5,7)-1]} ${a.key.slice(0,4)}`:`Player of the Year · ${a.key}`;
-const periodName=(type,key)=>type==='month'?`${MONTHS[+key.slice(5,7)-1]} ${key.slice(0,4)}`:key;
+const awardLabel=a=>a.type==='month'?`Player of the Month · ${MONTHS[+a.key.slice(5,7)-1]} ${a.key.slice(0,4)}`:`Player of the Year · ${periodName('year',a.key)}`;
+const periodName=(type,key)=>type==='month'?`${MONTHS[+key.slice(5,7)-1]} ${key.slice(0,4)}`:(keyBase(key)+(manyGroups()&&+keyBase(key)>=2026&&gNameOf(keyGid(key))?' · '+gNameOf(keyGid(key)):''));
 function achHtml(uid){
   const list=Object.values(S.awards).filter(a=>a.winner===uid).sort((x,y)=>(y.key>x.key?1:y.key<x.key?-1:0));
   const fx=fantasyList().filter(f=>f.winner&&fantasyUid(f)===uid);
@@ -4185,11 +4198,12 @@ function pendingAwards(){
     if(y<cy||(y===cy&&mo<cm))months.add(m.date.slice(0,7));
     if(y<cy)years.add(String(y));
   });
-  const hasStats=(type,key)=>{const pr=predFor(type,key);return regList().some(u=>totalsP(u,pr).n>0)};
+  const hasStats=(type,key)=>{const pr=predFor(type,key);return scopeRun(type,key,()=>(type==='year'?yMembers(key):regList()).some(u=>totalsP(u,pr).n>0))};
   const out=[];
   months.forEach(k=>{if(!S.awards[awardId('month',k)]&&hasStats('month',k))out.push({type:'month',key:k})});
-  years.forEach(k=>{if(!S.awards[awardId('year',k)]&&hasStats('year',k))out.push({type:'year',key:k})});
-  return out.sort((x,y)=>y.key.localeCompare(x.key));
+  const gids=actGroups().map(([id])=>id);
+  years.forEach(y=>{(gids.length?gids:[null]).forEach(g=>{const k=yKey(y,g);if(!S.awards[awardId('year',k)]&&hasStats('year',k))out.push({type:'year',key:k})})});
+  return out.sort((x,y)=>keyBase(y.key).localeCompare(keyBase(x.key)));
 }
 function awardsAdminHtml(){
   const pend=pendingAwards();
@@ -4213,22 +4227,49 @@ function sharedCount(a,b,pred,cache){
   let n=0;const pb=P(b);P(a).forEach(k=>{if(pb.has(k))n++});return n;
 }
 /* ترتيب مرشحي فترة: إحصائيات + أصوات (الأصوات يشوفها الأدمن بس) */
+/* هل هذا الصوت يُحسب؟ يرجّع سبب الرفض أو '' إذا مقبول */
+function voteReason(type,key,voter,t,pr,pc,mem){
+  if(!isOk(voter)||!t||!isOk(t))return 'حساب غير معتمد';
+  if(t===voter)return 'صوّت لنفسه';
+  if(type==='year'&&mem&&(!mem.has(voter)||!mem.has(t)))return 'خارج قروب الجائزة';
+  if(!playedIds(voter,pr).size)return 'ما لعب بالفترة';
+  const sh=sharedCount(voter,t,pr,pc);
+  if(sh<minSharedFor(type))return `لعبوا مع بعض ${sh} فقط (المطلوب ${minSharedFor(type)})`;
+  return '';
+}
 function awardRows(type,key){
+  return scopeRun(type,key,()=>{
   const pr=predFor(type,key);const votes={};const pc={};let nv=0;
+  const mem=type==='year'?new Set(yMembers(key)):null;
   for(const [voter,v] of Object.entries(S.votes)){
-    if(!isOk(voter))continue;
     const t=v&&(type==='month'?v.m:v.y)&&(type==='month'?v.m:v.y)[key];
-    if(t&&t!==voter&&isOk(t)){
-      if(type==='month'&&(!playedIds(voter,pr).size||sharedCount(voter,t,pr,pc)<VOTE.minShared))continue;
-      votes[t]=(votes[t]||0)+1;nv++;
-    }
+    if(t&&!voteReason(type,key,voter,t,pr,pc,mem)){votes[t]=(votes[t]||0)+1;nv++}
   }
   const vOk=nv>=VOTE.minVoters;if(!vOk)for(const k of Object.keys(votes))votes[k]=0;
-  const rows=regList().map(uid=>{const t=totalsP(uid,pr);return {uid,...t,st:statScore(t,isGK((S.players[uid]||{}).pos)),v:votes[uid]||0}}).filter(r=>r.n>0);
+  const rows=(mem?[...mem]:regList()).map(uid=>{const t=totalsP(uid,pr);return {uid,...t,st:statScore(t,isGK((S.players[uid]||{}).pos)),v:votes[uid]||0}}).filter(r=>r.n>0);
   const maxS=Math.max(0,...rows.map(r=>r.st)),maxV=Math.max(0,...rows.map(r=>r.v));
   rows.forEach(r=>{r.fin=100*((1-VOTE.w)*(maxS?r.st/maxS:0)+VOTE.w*(vOk&&maxV?r.v/maxV:0))});
   rows.sort((x,y)=>y.fin-x.fin||y.st-x.st||y.g-x.g||y.a-x.a);rows.nv=nv;rows.vOk=vOk;return rows;
+  });
 }
+/* كشف الأصوات للأدمن: منو صوّت لمنو، ومقبول أو لا */
+function voteAuditHtml(type,key){
+  return scopeRun(type,key,()=>{
+    const pr=predFor(type,key),pc={},mem=type==='year'?new Set(yMembers(key)):null;
+    const all=Object.entries(S.votes).map(([voter,v])=>({voter,t:v&&(type==='month'?v.m:v.y)&&(type==='month'?v.m:v.y)[key]})).filter(x=>x.t);
+    ensureNames(all.flatMap(x=>[x.voter,x.t]));
+    const rows=all.map(x=>({...x,why:voteReason(type,key,x.voter,x.t,pr,pc,mem)})).sort((a,b)=>(a.why?1:0)-(b.why?1:0)||nameOf(a.voter).localeCompare(nameOf(b.voter),'ar'));
+    const okN=rows.filter(r=>!r.why).length;
+    const voted=new Set(all.map(x=>x.voter));
+    const pend=(mem?[...mem]:regList()).filter(u=>!voted.has(u));
+    return `<h3>👁 ${type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3><div class="sub">${esc(periodName(type,key))} · الأصوات ظاهرة لك أنت بس</div>
+      <div class="hint">صوّتوا ${rows.length} · محسوبة ${okN}${rows.length-okN?` · مرفوضة ${rows.length-okN}`:''} · ما صوّتوا بعد ${pend.length}${okN<VOTE.minVoters?` · ⚠️ الحد الأدنى للأصوات ${VOTE.minVoters}`:''}</div>
+      ${rows.length?rows.map(r=>`<div class="ent"><div class="who">${avatar(r.voter)}<div>${esc(nameOf(r.voter))}<small>← <b>${esc(nameOf(r.t))}</b></small></div></div><div class="b"><span class="tag ${r.why?'done':'up'}">${r.why?esc(r.why):'محسوب ✅'}</span></div></div>`).join(''):'<div class="empty">ما صوّت أحد للحين</div>'}
+      ${pend.length?`<details class="okd"><summary>ما صوّتوا (${pend.length})</summary>${pend.map(u=>`<div class="ent"><div class="who">${avatar(u)}<div>${esc(nameOf(u))}</div></div></div>`).join('')}</details>`:''}`;
+  });
+}
+function openVoteAudit(str){const [type,key]=str.split('|');awCtx={audit:true};$('#awBody').innerHTML=voteAuditHtml(type,key);$('#dAward').showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vaud]');if(!b)return;e.stopPropagation();openVoteAudit(b.dataset.vaud)},true);
 let awCtx=null;
 function openAward(str){
   const [type,key]=str.split('|');
@@ -4246,7 +4287,7 @@ function renderAward(){
     <div class="row"><button data-ok="1" ${awCtx.pick?'':'disabled'}>اعتماد الفائز</button><button class="ghost" data-skip="1">تخطي هذي الفترة</button></div>`;
 }
 $('#awBody').addEventListener('click',e=>{
-  if(!isAdmin())return;
+  if(!isAdmin()||!awCtx||awCtx.audit)return;
   const r=e.target.closest('[data-pick]');
   if(r){awCtx.pick=r.dataset.pick;renderAward();return}
   const b=e.target.closest('button');if(!b)return;
@@ -4274,20 +4315,24 @@ function renderVote(){
   const w=voCtx&&openWindows().find(x=>x.type===voCtx.type&&x.key===voCtx.key);
   if(!w){$('#voBody').innerHTML='<h3>التصويت</h3><div class="empty">التصويت مسكّر</div>';return}
   const cur=myVote(w);const pr=predFor(w.type,w.key);
-  const isM=w.type==='month';const pc={};
-  const iPlayed=!isM||(myId&&playedIds(myId,pr).size>0);
-  const cands=iPlayed?regList().filter(u=>u!==myId).map(uid=>({uid,...totalsP(uid,pr),sh:isM?sharedCount(myId,uid,pr,pc):0})).filter(r=>r.n>0&&(!isM||r.sh>=VOTE.minShared)):[];
+  const isM=w.type==='month';const pc={};const minSh=minSharedFor(w.type);
+  const {iPlayed,cands}=scopeRun(w.type,w.key,()=>{
+    const mem=isM?null:new Set(yMembers(w.key));
+    const iPlayed=!!myId&&playedIds(myId,pr).size>0&&(!mem||mem.has(myId));
+    const cands=iPlayed?(mem?[...mem]:regList()).filter(u=>u!==myId).map(uid=>({uid,...totalsP(uid,pr),sh:sharedCount(myId,uid,pr,pc)})).filter(r=>r.n>0&&r.sh>=minSh):[];
+    return {iPlayed,cands};
+  });
   ensureNames(cands.map(c=>c.uid));
   $('#voBody').innerHTML=`<h3>🗳 ${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3>
     <div class="sub">${esc(w.label)} · يقفل ${esc(w.closes)}</div>
-    <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.${isM?` تصوّت فقط للاعبين اللي لعبت معهم ${VOTE.minShared} مباريات أو أكثر هذا الشهر.`:''}</div>
-    ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة${isM?' · لعبتم مع بعض '+r.sh:''} · ⚽ ${r.g} · 🎯 ${r.a}</small></div></div>`).join(''):`<div class="empty">${iPlayed?'ما فيه لاعب لعبت معه '+VOTE.minShared+' مباريات أو أكثر هذا الشهر':'ما لعبت أي مباراة هذا الشهر، فما تقدر تصوّت'}</div>`}`;
+    <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.${isM?` تصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر هذا الشهر.`:` لاعب السنة خاص بقروبك${manyGroups()&&w.gid?' «'+esc(gNameOf(w.gid))+'»':''}، وتصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر.`}</div>
+    ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · لعبتم مع بعض ${r.sh} · ⚽ ${r.g} · 🎯 ${r.a}</small></div></div>`).join(''):`<div class="empty">${iPlayed?'ما فيه لاعب لعبت معه '+minSh+' مباريات أو أكثر '+(isM?'هذا الشهر':'هالسنة في قروبك'):(isM?'ما لعبت أي مباراة هذا الشهر، فما تقدر تصوّت':'ما لعبت أي مباراة هالسنة في هذا القروب، فما تقدر تصوّت')}</div>`}`;
 }
 $('#voBody').addEventListener('click',e=>{
   const c=e.target.closest('[data-cand]');if(!c||!voCtx||myStatus()!=='ok'&&!isAdmin())return;
   const w=openWindows().find(x=>x.type===voCtx.type&&x.key===voCtx.key);if(!w)return;
   const target=c.dataset.cand;const k=w.type==='month'?'m':'y';
-  if(w.type==='month'){const pr=predFor(w.type,w.key);if(!playedIds(myId,pr).size||sharedCount(myId,target,pr,{})<VOTE.minShared)return}
+  {const pr=predFor(w.type,w.key);const bad=scopeRun(w.type,w.key,()=>{const mem=w.type==='year'?new Set(yMembers(w.key)):null;return voteReason(w.type,w.key,myId,target,pr,{},mem)});if(bad)return}
   saveOwn('votes',cur=>{
     const mp={...(cur[k]||{})};
     if(mp[w.key]===target)delete mp[w.key];else mp[w.key]=target;
@@ -4474,7 +4519,7 @@ function renderAwardsPage(){
   const el=$('#awPage');if(!el)return;
   const t=kwToday(),ck=t.slice(0,7),cy=t.slice(0,4);
   const ids=regList();ensureNames(ids);
-  const prov=(type,key)=>{const pr=predFor(type,key);return ids.map(uid=>{const x=totalsP(uid,pr);return {uid,...x,st:statScore(x,isGK((S.players[uid]||{}).pos))}}).filter(r=>r.n>0&&r.st>0).sort((x,y)=>y.st-x.st||y.g-x.g||y.a-x.a).slice(0,3)};
+  const prov=(type,key)=>scopeRun(type,key,()=>{const pr=predFor(type,key);return (type==='year'?yMembers(key):ids).map(uid=>{const x=totalsP(uid,pr);return {uid,...x,st:statScore(x,isGK((S.players[uid]||{}).pos))}}).filter(r=>r.n>0&&r.st>0).sort((x,y)=>y.st-x.st||y.g-x.g||y.a-x.a).slice(0,3)});
   const block=(title,label,rows)=>`<h2>${title}</h2><div class="sub">${esc(label)} · ترتيب مؤقت حسب نقاط الأداء، يتغير مع المباريات</div>`+
     (rows.length?rows.map((r,i)=>`<div class="lb t${i+1}" data-uid="${esc(r.uid)}"><span class="rk">${['🥇','🥈','🥉'][i]}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a}${r.gk||r.sv?` · 🧤 ${r.sv}`:''}</small></div><span class="val">${+r.st.toFixed(1)}</span></div>`).join(''):'<div class="card empty">بعد أول مباراة</div>');
   let h='';
@@ -4483,7 +4528,7 @@ function renderAwardsPage(){
   h+='<h2>🗳 التصويت</h2>';
   h+=wins.length?wins.map(w=>{const v=myVote(w);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span>${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span>${can?`<button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button>`:''}</div>`}).join(''):`<div class="card empty">التصويت مسكّر. يفتح آخر ${VOTE.monthDays} أيام من كل شهر (<bdi>Player of the Month</bdi>)، وآخر ${VOTE.yearDays} أيام من ديسمبر (<bdi>Player of the Year</bdi>).</div>`;
   h+=block('👑 Player of the Month',MONTHS[+ck.slice(5)-1]+' '+cy,prov('month',ck));
-  h+=block('👑 Player of the Year',cy,prov('year',cy));
+  {const gs=actGroups().filter(([id,g])=>isAdmin()||(g.members||[]).includes(myId));if(!gs.length)h+=block('👑 Player of the Year',cy,prov('year',cy));else gs.forEach(([id,g])=>{const k=yKey(cy,id);h+=block('👑 Player of the Year'+(manyGroups()?' · '+esc(g.name):''),cy,prov('year',k))})}
   const list=Object.values(S.awards).filter(a=>a.winner&&isOk(a.winner)).sort((x,y)=>y.key.localeCompare(x.key)||(x.type<y.type?1:-1));
   h+=fantasyHtml();
   h+='<h2>🏛 Hall of Fame</h2>';
@@ -4742,8 +4787,8 @@ $('#postSave').onclick=async()=>{
 };
 
 /* ---------- إعدادات التنبيهات ---------- */
-const NP_DEF={s_tour:true,s_pre:true,s_vote:true,s_gal:true,s_full:true,s_short:true,s_promo:true,s_sum:true,s_list:true,s_wa:true,s_teams:true,ann:true,motmO:true,motmC:true,monthO:true,monthC:true,yearO:true,yearC:true};
-const NP_LBL=[['s_tour','🏆 تحديثات البطولات ونتائجها'],['s_pre','⏰ تذكير قبل المباراة بساعتين'],['s_rem','📝 تذكير التسجيل (كل 6 ساعات لين يكتمل العدد)'],['s_vote','🌟 تذكير التصويت بعد المباراة'],['s_gal','📸 رفع صور أو فيديو جديد'],['s_full','✅ اكتمال العدد'],['s_short','⚠️ العدد ناقص'],['s_promo','🔼 صرت أساسي (من الاحتياط)'],['s_list','📋 قائمة مبارياتي الجاية'],['s_sum','📊 ملخص أدائي بعد المباراة'],['s_wa','💬 رسائل الواتساب (تجيك بس إذا إشعارات جهازك مطفية)'],['s_teams','📋 اعتماد التشكيلة'],['ann','📣 إعلان لعب جديد'],['motmO','🌟 فتح تصويت رجل المباراة'],['motmC','⏰ قرب انتهاء تصويت رجل المباراة'],['monthO','🗳 فتح تصويت لاعب الشهر'],['monthC','⏰ قرب انتهاء تصويت لاعب الشهر'],['yearO','🗳 فتح تصويت لاعب السنة'],['yearC','⏰ قرب انتهاء تصويت لاعب السنة']];
+const NP_DEF={s_tour:true,s_pre:true,s_vote:true,s_gal:true,s_full:true,s_short:true,s_promo:true,s_sum:true,s_award:true,s_list:true,s_wa:true,s_teams:true,ann:true,motmO:true,motmC:true,monthO:true,monthC:true,yearO:true,yearC:true};
+const NP_LBL=[['s_tour','🏆 تحديثات البطولات ونتائجها'],['s_pre','⏰ تذكير قبل المباراة بساعتين'],['s_rem','📝 تذكير التسجيل (كل 6 ساعات لين يكتمل العدد)'],['s_vote','🌟 تذكير التصويت بعد المباراة'],['s_gal','📸 رفع صور أو فيديو جديد'],['s_full','✅ اكتمال العدد'],['s_short','⚠️ العدد ناقص'],['s_promo','🔼 صرت أساسي (من الاحتياط)'],['s_list','📋 قائمة مبارياتي الجاية'],['s_sum','📊 ملخص أدائي بعد المباراة'],['s_award','🗳 فتح التصويت (لاعب الشهر/السنة)'],['s_wa','💬 رسائل الواتساب (تجيك بس إذا إشعارات جهازك مطفية)'],['s_teams','📋 اعتماد التشكيلة'],['ann','📣 إعلان لعب جديد'],['motmO','🌟 فتح تصويت رجل المباراة'],['motmC','⏰ قرب انتهاء تصويت رجل المباراة'],['monthO','🗳 فتح تصويت لاعب الشهر'],['monthC','⏰ قرب انتهاء تصويت لاعب الشهر'],['yearO','🗳 فتح تصويت لاعب السنة'],['yearC','⏰ قرب انتهاء تصويت لاعب السنة']];
 let npMem={};
 function loadNP(){try{return {...NP_DEF,...JSON.parse(localStorage.getItem('bibi_np')||'{}')}}catch(e){return {...NP_DEF,...npMem}}}
 function saveNP(o){npMem=o;try{localStorage.setItem('bibi_np',JSON.stringify(o))}catch(e){}}
