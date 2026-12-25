@@ -760,6 +760,11 @@ nav.bar a[data-v=fantasy].on .i img.nvl{transform:scale(1.1)}
 body.fan nav.bar a[data-v=fantasy],body.fan nav.bar a[data-v=fantasy].on{background:linear-gradient(165deg,#1b1470,#0a1042);box-shadow:inset 0 0 0 1.5px #ff7dbb,0 4px 14px rgba(4,10,44,.5);color:#fff}
 html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
 
+/* hotfix: .sheet a (0,1,1) كان يغلب .btn فيطلع نص الرابط كحلي على خلفية كحلية */
+.sheet a.wabtn,.sheet a.wabtn:visited{color:#fff;background:#1F9D55}
+.sheet a.wabtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.sheet a.wabtn span{color:#fff}
+.sheet a.wabtn:active{background:#187a43}
 /* batch v3 */
 .wabtn{display:inline-flex;justify-content:center;white-space:nowrap;align-items:center;gap:8px;background:#1F9D55;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;letter-spacing:0}
 .wabtn svg{flex:none}.wabtn span{color:#fff;white-space:nowrap}
@@ -4395,7 +4400,7 @@ function showShare(t,title){
   $('#shrBody').innerHTML=`<h3>${title||'📤 شارك الإعلان بالواتساب'}</h3>
     <div class="hint">عدّل النص لو تبي، ثم اضغط الزر. يفتح الواتساب وتختار القروب وترسل بنفسك.</div>
     <textarea class="sht" id="shrTxt">${esc(t)}</textarea>
-    <div class="row"><a class="btn" id="shrWa" href="${esc(waLink(t))}" target="_blank" rel="noopener">إرسال عبر واتساب</a><button class="ghost" id="shrCopy">📋 نسخ النص</button></div>`;
+    <div class="row"><a class="btn wabtn" id="shrWa" href="${esc(waLink(t))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.4 15.1L2 22l5-1.6A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.35-2 1.4-.5.05-1.1.2-3.7-.8-3.1-1.2-5.1-4.4-5.3-4.6-.15-.2-1.25-1.65-1.25-3.15s.8-2.25 1.1-2.55c.25-.3.6-.35.8-.35h.55c.2 0 .4 0 .6.5l.85 2.1c.1.2.15.4 0 .6-.1.2-.2.35-.4.55-.2.2-.4.45-.55.6-.2.2-.4.4-.2.8.25.4 1 1.65 2.15 2.65 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.15.85-.1.2-.3.95-1.1 1.2-1.5.25-.4.5-.3.85-.2l2 .95c.35.15.6.25.65.4.1.15.1.8-.15 1.5Z"/></svg><span>شارك بالواتساب</span></a><button class="ghost" id="shrCopy">📋 نسخ النص</button></div>`;
   $('#dShare').showModal();
 }
 $('#shrBody').addEventListener('input',e=>{if(e.target.id==='shrTxt')$('#shrWa').href=waLink(e.target.value)});
