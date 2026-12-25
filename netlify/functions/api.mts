@@ -757,6 +757,22 @@ export default async (req: Request) => {
         if (!SELF_WRITE.has(c)) return bad('forbidden', 403);
         if (c === 'inbox' ? !id.startsWith(uid + '_') : id !== uid) return bad('forbidden', 403);
       } else if (!subOK && !ADMIN_ONLY.has(c) && !SELF_WRITE.has(c) && c !== 'suggestions') return bad('forbidden', 403);
+      if (!admin && c === 'votes' && o.op !== 'delete') {
+        /* التصويت يُقفل فعليًا في السيرفر: لاعب السنة ولاعب شهر ديسمبر يقفلون بنفس اللحظة (1 يناير 00:00 بتوقيت الكويت)، وأي تغيير بصوت نافذته مقفلة يُرفض */
+        const closeOf = (kind: string, key: string): number => {
+          const b = String(key).split('@')[0];
+          if (kind === 'y') return Date.UTC(+b + 1, 0, 1) - 3 * 3600000;
+          const [yy, mm] = b.split('-').map(Number); return Date.UTC(yy, mm, 1) - 3 * 3600000;
+        };
+        const cur0: any = (await readColl('votes'))[uid] || {};
+        const nowMs = Date.now();
+        for (const kind of ['m', 'y']) {
+          const nv: Record<string, any> = (o.data && o.data[kind]) || {}; const ov: Record<string, any> = cur0[kind] || {};
+          for (const k of new Set([...Object.keys(nv), ...Object.keys(ov)])) {
+            if (nv[k] !== ov[k] && closeOf(kind, k) <= nowMs) return bad('voting closed', 403);
+          }
+        }
+      }
       if (!admin && c === 'rsvps' && o.op !== 'delete') {
         const mm0 = (o.data && o.data.m) || {};
         const mAll = await readColl('matches');
