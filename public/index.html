@@ -804,6 +804,7 @@ html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
       <div class="tops2" id="tops2"></div>
     </div>
     <div id="ann2"></div>
+    <div id="annMore"></div>
     <div id="notifCard"></div>
     <h2>Feed</h2>
     <div id="feed"></div>
@@ -1292,10 +1293,13 @@ function matchCard(m){
 }
 function renderAnn(){
   const t=todayStr();
-  const list=S.matches.filter(m=>m.date&&!m.priv&&!isDone(m)&&!m.cancelled).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')).slice(0,3);
+  const all=S.matches.filter(m=>m.date&&!m.priv&&!isDone(m)&&!m.cancelled).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)||a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
+  const list=all.slice(0,6);
   $('#ann').innerHTML=list.length?list.slice(0,2).map(matchCard).join(''):'<div class="card empty">ما فيه لعب قادم حاليًا، تابع Feed 👇</div>';
   $('#ann2').innerHTML=list.slice(2).map(matchCard).join('');
+  $('#annMore').innerHTML=all.length>6?`<div class="row"><button class="ghost" id="annAll">عرض كل الإعلانات القادمة (${all.length})</button></div>`:'';
 }
+document.addEventListener('click',e=>{if(!e.target.closest('#annAll'))return;logTab='up';const n=document.querySelector('#nav a[data-v=log]');if(n)n.click();try{renderLog()}catch(_){}});
 let logTab='all';
 let logOpen={up:true,past:true};
 function renderLog(){
