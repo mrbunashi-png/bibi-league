@@ -775,11 +775,18 @@ html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
 #topsBox .tt .tcn{font-size:19px}
 #topsBox .tt .tcn small{font-size:10px}
 #topsBox .tt .t2{display:none}
-#topsBox .tops2{align-items:flex-start}
+#topsBox .tops2{align-items:stretch}
 #topsBox .tt{transform:none!important;padding:6px 6px 7px;min-height:0}
 #topsBox .tt .tcn{display:flex;align-items:baseline;gap:3px;justify-content:center}
-#topsBox .tt:not(:has(.tn)){min-height:0;padding:8px 10px}
+#topsBox .tt:not(:has(.tn)){min-height:0;padding:8px 10px;justify-content:center}
 .newtag{display:inline-block;background:#FFD23F;color:#0B1B3A;border-radius:999px;font-size:11px;font-weight:800;padding:1px 8px;margin-inline-start:6px;vertical-align:middle}
+#topsBox .tops2{padding-inline-end:28px}
+#topsBox .tt{min-width:128px;width:128px}
+.tdots{display:flex;justify-content:center;align-items:center;gap:6px;margin:2px 0 6px}
+.tdots i{width:6px;height:6px;border-radius:50%;background:#B8C2D6;transition:width .2s,background .2s}
+.tdots i.on{width:18px;border-radius:6px;background:#0B1B3A}
+.tdots .thint{font-size:11px;color:#6B7691;margin-inline-start:8px}
+html[data-theme=dark] .tdots i{background:#4a5878}html[data-theme=dark] .tdots i.on{background:#FFD23F}
 </style>
 </head>
 <body>
@@ -816,6 +823,7 @@ html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
     <div id="topsBox">
       <h2>الأفضل</h2>
       <div class="tops2" id="tops2"></div>
+      <div class="tdots" id="tdots" aria-hidden="true"></div>
     </div>
     <h2>آخر الإعلانات</h2>
     <div id="ann"></div>
@@ -1315,6 +1323,17 @@ function renderAnn(){
   $('#ann2').innerHTML=list.slice(2).map(matchCard).join('');
   $('#annMore').innerHTML=all.length>6?`<div class="row"><button class="ghost" id="annAll">عرض كل الإعلانات القادمة (${all.length})</button></div>`:'';
 }
+function initTopsDots(){
+  const c=document.getElementById('tops2'),d=document.getElementById('tdots');if(!c||!d)return;
+  const n=c.children.length;d.innerHTML=Array.from({length:n},(_,i)=>'<i'+(i?'':' class="on"')+'></i>').join('')+'<span class="thint">اسحب ‹ ›</span>';
+  if(c._dots)return;c._dots=1;
+  c.addEventListener('scroll',()=>{
+    const max=c.scrollWidth-c.clientWidth;if(max<=0)return;
+    const r=Math.abs(c.scrollLeft)/max,k=Math.min(c.children.length-1,Math.round(r*(c.children.length-1)));
+    [...d.querySelectorAll('i')].forEach((e,i)=>e.classList.toggle('on',i===k));
+    const h=d.querySelector('.thint');if(h&&Math.abs(c.scrollLeft)>8)h.remove();
+  },{passive:true});
+}
 document.addEventListener('click',e=>{if(!e.target.closest('#annAll'))return;logTab='up';const n=document.querySelector('#nav a[data-v=log]');if(n)n.click();try{renderLog()}catch(_){}});
 let logTab='all';
 let logOpen={up:true,past:true};
@@ -1400,6 +1419,7 @@ function renderTops(){
   };
   const T5=(n,t)=>ic(n,16)+' '+t;
   $('#tops2').innerHTML=tile('',T5('goal','الهدّاف'),'g','هدف')+tile('as',T5('target','صانع الأهداف'),'a','أسيست')+tile('ap',T5('flame','الأكثر ظهورًا'),'n','مباراة')+tile('mv',T5('star','رجل المباراة'),'mv','مرة')+tile('rk wide',T5('shield','صخرة الدفاع'),'rk','مرة');
+  initTopsDots();
 }
 const gView=(u,id)=>(S.views[u]&&S.views[u].v&&S.views[u].v[id])||0;
 function gViewStats(g){
