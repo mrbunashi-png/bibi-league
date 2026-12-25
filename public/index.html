@@ -792,6 +792,21 @@ html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
 .tdots i.on{width:18px;border-radius:6px;background:#0B1B3A}
 .tdots .thint{font-size:11px;color:#6B7691;margin-inline-start:8px}
 html[data-theme=dark] .tdots i{background:#4a5878}html[data-theme=dark] .tdots i.on{background:#FFD23F}
+
+/* المرحلة الثانية: الجوال وطابور الواتساب ومبارياتي */
+.phr{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:nowrap}
+.ent.entp{flex-wrap:wrap}
+.phr.adm{flex:1 0 100%;margin:2px 0 0;padding:8px 0 0;border-top:1px dashed var(--line)}
+.phr .phl{font-size:16px}.phr .phcc{width:78px;flex:none;text-align:center;padding:8px 2px;font-size:14px}
+.phr .phn{flex:1;min-width:0;padding:8px 10px;letter-spacing:.5px}
+.phr .phok{flex:none;width:40px;height:40px;padding:0;font-size:18px}
+.phr .phs{flex:none;font-size:11px;color:var(--mute);min-width:44px}.phr .phs.ok{color:#187a43}.phr .phs.bad{color:#B3261E;white-space:normal;max-width:120px}
+.waq{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;background:#fff}
+.waqh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.waqh small{color:var(--mute);font-size:11px;direction:ltr}
+.waqt{font-size:12.5px;color:#334;margin:4px 0;white-space:pre-wrap;max-height:4.6em;overflow:hidden}
+.waqb{display:flex;gap:8px}.waqb button{flex:1;padding:6px 8px;min-height:36px;font-size:13px}
+.mym{padding:10px 12px;margin:10px 0}.mym .myh{display:flex;flex-direction:column;margin-bottom:6px}.mym .myh small{color:var(--mute);font-size:11.5px}
+.mym .myi{display:flex;flex-direction:column;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}.mym .myi span{font-weight:700;font-size:14px}.mym .myi small{color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
@@ -825,6 +840,7 @@ html[data-theme=dark] .tdots i{background:#4a5878}html[data-theme=dark] .tdots i
 
   <main id="v-home">
     <div class="admin topadd" data-admin><button id="addMatch">+ إعلان لعب جديد</button></div>
+    <div id="myMatches"></div>
     <div id="topsBox">
       <h2>الأفضل</h2>
       <div class="tops2" id="tops2"></div>
@@ -1203,7 +1219,7 @@ function deemoji(root){
 (()=>{let q=0;const run=()=>{q=0;deemoji(document.body)};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,characterData:true});document.addEventListener('DOMContentLoaded',run)})();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const APP_URL=location.origin+'/';
-const S={subinv:{},ninv:{},complaints:{},pmedia:[],greq:{},gnames:{},reports:{},audit:{},matches:[],stats:{},players:{},gallery:[],rsvps:{},names:{},access:{},config:{},votes:{},awards:{},teams:{},teamsDraft:{},feed:[],reacts:{},motm:{},bans:{},inbox:{},views:{},events:{},suggestions:{},alerts:{},rock:{},groups:{},thanks:{},tournaments:{},emails:{},fantasy:{},fround:{},ready:{}};
+const S={phones:{},wa_queue:{},myPhone:'',subinv:{},ninv:{},complaints:{},pmedia:[],greq:{},gnames:{},reports:{},audit:{},matches:[],stats:{},players:{},gallery:[],rsvps:{},names:{},access:{},config:{},votes:{},awards:{},teams:{},teamsDraft:{},feed:[],reacts:{},motm:{},bans:{},inbox:{},views:{},events:{},suggestions:{},alerts:{},rock:{},groups:{},thanks:{},tournaments:{},emails:{},fantasy:{},fround:{},ready:{}};
 let db=null,user=null,assets=null,timer=null,myId=null,openId=null,syncing=false,adminSeeded=false,numbering=false,chain=Promise.resolve();
 
 /* ---------- الوقت والعنوان ---------- */
@@ -1326,6 +1342,7 @@ function renderAnn(){
   const list=all.slice(0,6);
   $('#ann').innerHTML=list.length?list.slice(0,2).map(matchCard).join(''):'<div class="card empty">ما فيه لعب قادم حاليًا، تابع Feed 👇</div>';
   $('#ann2').innerHTML=list.slice(2).map(matchCard).join('');
+  try{renderMyMatches()}catch(e){}
   $('#annMore').innerHTML=all.length>6?`<div class="row"><button class="ghost" id="annAll">عرض كل الإعلانات القادمة (${all.length})</button></div>`:'';
 }
 function initTopsDots(){
@@ -2262,6 +2279,7 @@ function renderPlayerHead(){
   const bi=(uid===myId||isAdmin())?banInfo(uid):null;
   const eml=isAdmin()&&uid!==myId?((S.emails[uid]||{}).l||[]):[];
   const emH=isAdmin()&&uid!==myId?(eml.length?`<div class="pem"><b>📧 إيميل الدخول</b>${eml.map((x,i)=>`<div><span dir="ltr">${esc(x.e)}</span> <button class="ghost" data-cpem="${esc(x.e)}">نسخ</button>${i===0&&eml.length>1?' <small>(الأحدث)</small>':''}</div>`).join('')}${eml.length>1?'<div class="hint">دخل بأكثر من إيميل، فقد تكون له حسابات مكررة.</div>':''}</div>`:`<div class="pem"><b>📧 إيميل الدخول</b><div class="hint">لسه ما انسجل، يظهر بعد أول زيارة له للموقع.</div></div>`):'';
+  const phH=(isAdmin()||uid===myId)?`<div class="pem"><b>📱 رقم الجوال (للواتساب)</b>${phoneBox(uid,'prof')}<div class="hint">${uid===myId?'يوصلك عليه الواتساب بس لو إشعارات جهازك مطفية، وتقدر توقفه من إعدادات الإشعارات. الرقم يشوفه الأدمن بس.':'الرقم يشوفه الأدمن بس.'}</div></div><datalist id="ccl">${CC_LIST.map(c=>`<option value="+${c}">`).join('')}</datalist>`:'';
   const ban=bi&&bi.active?`<div class="pban">⛔ عقوبة حرمان من اللعب<br>النوع: ${esc(bi.b.reason||'—')}<br>الحرمان: ${bi.b.games} ${bi.b.games>10?'':'مباراة'} · المتبقي: ${bi.left}</div>`:'';
   const pm=pmOf(uid);const nPh=pm.filter(x=>x.kind!=='reel').length,nRl=pm.filter(x=>x.kind==='reel').length;
   const hl=(ic,v,l,cls='')=>`<div class="hl ${cls}"><i>${ic}</i><span>${l}</span></div>`;
@@ -2273,7 +2291,7 @@ function renderPlayerHead(){
     <div class="pmeta">${lvB}${fq}${hon}</div>${pinfo}${gLv?`<div class="pleave">${gLv}</div>`:''}
     ${uid===myId?'<div class="sub">هذا ملفك</div>':''}${uid===myId&&!isAdmin()?'<div class="row" style="justify-content:center"><button class="ghost" data-cmpopen="1">🚩 رفع شكوى لبوبيبي</button></div>':''}
     <div class="pf2hl">${hls}</div></div>
-    ${ban}${emH}${msg?`<div class="msg">${msg}</div>`:''}`;
+    ${ban}${emH}${phH}${msg?`<div class="msg">${msg}</div>`:''}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cpem]');if(!b)return;const v=b.dataset.cpem;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{b.textContent='✓ تم النسخ'}).catch(()=>{b.textContent='انسخه يدويًا'})});
 let pfSel=[];
@@ -3472,19 +3490,73 @@ function sancHtml(){
   </div>`;
 }
 let admOk=false;
+
+/* ---------- رقم التلفون + طابور الواتساب (المرحلة الثانية) ---------- */
+const CC_LIST=['965','966','971','974','973','968','20','962','961','964','1','44'];
+function phoneSplit(p){p=String(p||'');if(!p)return{cc:'+965',n:''};const d=p.replace(/^\+/,'');const c=CC_LIST.filter(x=>d.startsWith(x)).sort((a,b)=>b.length-a.length)[0];return c?{cc:'+'+c,n:d.slice(c.length)}:{cc:'+',n:d}}
+function phoneOf(u){return u===myId?(S.myPhone||(S.phones[u]||{}).p||''):((S.phones[u]||{}).p||'')}
+function phoneBox(u,cls){
+  const v=phoneSplit(phoneOf(u));
+  return `<div class="phr ${cls||''}" data-phu="${esc(u)}"><span class="phl">📱</span><input class="phcc" dir="ltr" inputmode="tel" list="ccl" value="${esc(v.cc)}" aria-label="رمز الدولة"><input class="phn" dir="ltr" inputmode="numeric" maxlength="15" placeholder="رقم الجوال" value="${esc(v.n)}" aria-label="رقم الجوال"><button class="phok" data-phsave="${esc(u)}" aria-label="حفظ الرقم">✓</button><small class="phs">${phoneOf(u)?'محفوظ':''}</small></div>`;
+}
+function phoneErr(cc,n){
+  const d=String(n||'').replace(/\D/g,'');const c=String(cc||'').replace(/[^\d+]/g,'');
+  if(!d)return '';
+  if(c==='+965'){if(!/^[2569]\d{7}$/.test(d))return 'رقم الكويت 8 أرقام ويبدأ بـ 2 أو 5 أو 6 أو 9'}
+  else if(!/^\+[1-9]\d{0,3}$/.test(c)||!/^\d{5,13}$/.test(d)||(c+d).length>16)return 'تأكد من رمز الدولة والرقم';
+  return '';
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-phsave]');if(!b)return;
+  const box=b.closest('.phr');const u=b.dataset.phsave,cc=box.querySelector('.phcc').value.trim(),n=box.querySelector('.phn').value.replace(/\D/g,'').replace(/^0+(?=\d{5,})/,'');
+  const st=box.querySelector('.phs');const err=phoneErr(cc,n);if(err){st.textContent=err;st.className='phs bad';return}
+  const p=n?cc.replace(/[^\d+]/g,'')+n:'';
+  b.disabled=true;st.textContent='...';st.className='phs';
+  try{const r=await gPost('phone',{uid:u,p});if(u===myId)S.myPhone=r.p||'';S.phones[u]=r.p?{p:r.p}:undefined;if(!r.p)delete S.phones[u];st.textContent=r.p?'✅ انحفظ':'انحذف';st.className='phs ok'}
+  catch(x){st.textContent=/used/.test(x.message)?'الرقم مسجل عند لاعب ثاني':/bad phone/.test(x.message)?'صيغة الرقم غير صحيحة':'تعذر الحفظ';st.className='phs bad'}
+  b.disabled=false;
+});
+async function loadMyPhone(){try{const r=await fetch('/api/phone',{credentials:'same-origin'});if(r.ok){const j=await r.json();S.myPhone=j.p||''}}catch(e){}}
+const WAKIND={pre:'تذكير قبل المباراة',rem:'تذكير التسجيل',vote:'تصويت',full:'اكتمال العدد',short:'العدد ناقص',promo:'ترقية لأساسي',list:'قائمة المباريات',teams:'الفرق',cancel:'إلغاء'};
+function waPanel(){
+  if(!isAdmin())return '';
+  const q=S.wa_queue||{};const es=Object.entries(q).filter(([,x])=>x);
+  const cnt=k=>es.filter(([,x])=>x.st===k).length;const pend=es.filter(([,x])=>x.st==='pending').sort((a,b)=>b[1].ts-a[1].ts);
+  const done=cnt('sent'),fail=cnt('failed')+cnt('no_chat');
+  const items=pend.slice(0,40).map(([k,x])=>`<div class="waq"><div class="waqh"><b>${esc(nameOf(x.to))}</b><small>${esc(WAKIND[x.k]||x.k)} · ${esc(String(x.p||'').replace(/\d(?=\d{3})/g,'•'))}</small></div><div class="waqt">${esc(String(x.tx||'').slice(0,160))}</div><div class="waqb"><button class="ok" data-waok="${esc(k)}">اعتماد</button><button class="red" data-waskip="${esc(k)}">تخطي</button></div></div>`).join('');
+  return `<details class="okd" ${pend.length?'open':''}><summary>💬 طابور الواتساب (بانتظارك ${pend.length})</summary><div class="hint">ما ينرسل شي قبل اعتمادك. بعد الاعتماد تسحبه بيبي وترسل من رقمك بدفعات صغيرة. تم الإرسال: ${done} · فشل/بدون محادثة: ${fail}</div>${pend.length?`<div class="row"><button class="ok" data-waall="1">اعتماد الكل (${pend.length})</button></div>${items}${pend.length>40?`<div class="hint">يظهر أحدث 40 من ${pend.length}</div>`:''}`:'<div class="empty">ما فيه رسائل بانتظار الاعتماد</div>'}</details>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-waok],[data-waskip],[data-waall]');if(!b)return;
+  const d=b.dataset;b.disabled=true;
+  try{
+    if(d.waall)await gPost('wa',{act:'approveall'});
+    else await gPost('wa',{act:d.waok?'approve':'skip',keys:[d.waok||d.waskip]});
+    try{renderAdmin()}catch(_){}
+  }catch(x){note('تعذر تنفيذ الاعتماد');b.disabled=false}
+});
+function renderMyMatches(){
+  const el=$('#myMatches');if(!el)return;
+  if(!myId){el.innerHTML='';return}
+  const mine=S.matches.filter(m=>m.date&&!m.cancelled&&!isDone(m)&&effOf(m.id,myId)==='in').sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
+  if(mine.length<3){el.innerHTML='';return}
+  const wd=d=>{try{return new Date(d+'T00:00:00').toLocaleDateString('ar-KW',{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}};
+  el.innerHTML=`<div class="card mym"><div class="myh"><b>📋 باقي لك ${mine.length} مباريات</b><small>مبارياتك الجاية (مسجل Going فيها)</small></div>${mine.map(m=>`<div class="myi" data-id="${esc(m.id)}"><span>${esc(wd(m.date))}${m.time?' · '+esc(time12(m.time)):''}</span><small>${esc(matchTitle(m))}${m.place?' · '+esc(m.place):''}</small></div>`).join('')}</div>`;
+}
+document.addEventListener('click',e=>{const it=e.target.closest('.mym .myi');if(!it)return;openId=it.dataset.id;renderSheet();$('#dSheet').showModal()});
 function renderAdmin(){
   const ids=Object.keys(S.players);
   const g={pending:[],ok:[],no:[]};
   ids.forEach(u=>{const st=statusOf(u);g[st==='ok'?'ok':st==='no'?'no':'pending'].push(u)});
   const byName=(a,b)=>(((+(S.access[a]||{}).no)||1e9)-((+(S.access[b]||{}).no)||1e9))||nameOf(a).localeCompare(nameOf(b),'ar');
-  const row=(u,btns)=>`<div class="ent"><div class="who">${avatar(u)}<div><a class="pl" data-uid="${esc(u)}">${esc(nameOf(u))}</a><small>${S.access[u]&&S.access[u].no?'عضو #'+S.access[u].no+' · ':''}${esc(posText(u)||'بدون مركز')}${S.players[u].ts?' · '+esc(fmtTs(S.players[u].ts)):''}</small></div></div><div class="b">${btns}</div></div>`;
+  const row=(u,btns,after)=>`<div class="ent${after?' entp':''}"><div class="who">${avatar(u)}<div><a class="pl" data-uid="${esc(u)}">${esc(nameOf(u))}</a><small>${S.access[u]&&S.access[u].no?'عضو #'+S.access[u].no+' · ':''}${esc(posText(u)||'بدون مركز')}${S.players[u].ts?' · '+esc(fmtTs(S.players[u].ts)):''}</small></div></div><div class="b">${btns}</div>${after||''}</div>`;
   const btn=(k,u,l,c='')=>`<button class="${c}" data-${k}="${esc(u)}">${l}</button>`;
   const me=myId?`<div class="ent"><div class="who">${avatar(myId)}<div><b>${esc(nameOf(myId))}</b><small>ملفي الشخصي${posText(myId)?' · '+esc(posText(myId)):''}</small></div></div><div class="b"><button class="ok" data-me="1">فتح ملفي</button></div></div>`:'';
   const sec=(t,list,fn)=>`<h2>${t} (${list.length})</h2>${list.length?list.sort(byName).map(fn).join(''):'<div class="empty">لا أحد</div>'}`;
   const nSg=sgList().filter(x=>x.st==='new').length;
-  $('#adBody').innerHTML=me+(bkStale()?`<div class="msg ban">⚠️ ما فيه نسخة احتياطية بآخر 8 أيام. افتح «النسخ الاحتياطي» واحفظ نسخة.</div>`:'')+`<div class="atools"><button class="ghost" data-stats="1">📊 إحصائيات المشتركين</button><button class="ghost" data-sugg="1">📬 بريد الأدمن${nSg?' ('+nSg+')':''}</button><button class="ghost" data-notify="1">📣 إشعار مخصص</button><button class="ghost" data-ntest="1">🧪 جرّب الإشعارات على نفسي</button><button class="ghost" data-lvl="1">🎖 المستويات والألقاب</button><button class="ghost" data-grp="1">👥 المجموعات</button><button class="ghost" data-cmpopen="1">🚩 الشكاوى${(()=>{const n=Object.values(S.complaints||{}).filter(c=>c&&c.st==='new').length;return n?` <b class="bdg">${n}</b>`:''})()}</button><button class="ghost" data-rep="1">📨 البريد الداخلي${(()=>{const n=Object.values(S.reports||{}).filter(r=>r&&r.status==='new').length;return n?` <b class="bdg">${n}</b>`:''})()}</button><button class="ghost" data-aud="1">🧾 سجل المشرفين</button><button class="ghost" data-mynp="1">🔔 إعدادات إشعاراتي</button><button class="ghost" data-thx="1">🙏 شكر المواظبين</button><button class="ghost" data-bk="1">💾 النسخ الاحتياطي</button></div>`+awardsAdminHtml()+sancHtml()+
+  $('#adBody').innerHTML=me+(bkStale()?`<div class="msg ban">⚠️ ما فيه نسخة احتياطية بآخر 8 أيام. افتح «النسخ الاحتياطي» واحفظ نسخة.</div>`:'')+waPanel()+`<div class="atools"><button class="ghost" data-stats="1">📊 إحصائيات المشتركين</button><button class="ghost" data-sugg="1">📬 بريد الأدمن${nSg?' ('+nSg+')':''}</button><button class="ghost" data-notify="1">📣 إشعار مخصص</button><button class="ghost" data-ntest="1">🧪 جرّب الإشعارات على نفسي</button><button class="ghost" data-lvl="1">🎖 المستويات والألقاب</button><button class="ghost" data-grp="1">👥 المجموعات</button><button class="ghost" data-cmpopen="1">🚩 الشكاوى${(()=>{const n=Object.values(S.complaints||{}).filter(c=>c&&c.st==='new').length;return n?` <b class="bdg">${n}</b>`:''})()}</button><button class="ghost" data-rep="1">📨 البريد الداخلي${(()=>{const n=Object.values(S.reports||{}).filter(r=>r&&r.status==='new').length;return n?` <b class="bdg">${n}</b>`:''})()}</button><button class="ghost" data-aud="1">🧾 سجل المشرفين</button><button class="ghost" data-mynp="1">🔔 إعدادات إشعاراتي</button><button class="ghost" data-thx="1">🙏 شكر المواظبين</button><button class="ghost" data-bk="1">💾 النسخ الاحتياطي</button></div>`+awardsAdminHtml()+sancHtml()+
     sec('بانتظار الموافقة',g.pending,u=>row(u,btn('ap',u,'قبول','ok')+btn('no',u,'رفض','red')))+
-    `<details class="okd" ${admOk?'open':''}><summary>المعتمدين (${g.ok.length})</summary>${g.ok.length?g.ok.sort(byName).map(u=>row(u,u===myId?'':`<button class="red ico" data-rm="${esc(u)}" aria-label="حذف ${esc(nameOf(u))}">${ic('trash-2',16)}</button>`)).join(''):'<div class="empty">لا أحد</div>'}</details>`+
+    `<details class="okd" ${admOk?'open':''}><summary>المعتمدين (${g.ok.length})</summary><datalist id="ccl">${CC_LIST.map(c=>`<option value="+${c}">`).join('')}</datalist>${g.ok.length?g.ok.sort(byName).map(u=>row(u,u===myId?'':`<button class="red ico" data-rm="${esc(u)}" aria-label="حذف ${esc(nameOf(u))}">${ic('trash-2',16)}</button>`,phoneBox(u,'adm'))).join(''):'<div class="empty">لا أحد</div>'}</details>`+
     sec('المرفوضين',g.no,u=>row(u,btn('ap',u,'قبول','ok')+btn('rm',u,'حذف','red')));
 }
 function updateBadge(){
@@ -4619,8 +4691,8 @@ $('#postSave').onclick=async()=>{
 };
 
 /* ---------- إعدادات التنبيهات ---------- */
-const NP_DEF={s_tour:true,s_pre:true,s_vote:true,s_gal:true,s_full:true,s_teams:true,ann:true,motmO:true,motmC:true,monthO:true,monthC:true,yearO:true,yearC:true};
-const NP_LBL=[['s_tour','🏆 تحديثات البطولات ونتائجها'],['s_pre','⏰ تذكير قبل المباراة بساعتين'],['s_rem','📝 تذكير التسجيل (كل 6 ساعات لين يكتمل العدد)'],['s_vote','🌟 تذكير التصويت بعد المباراة'],['s_gal','📸 رفع صور أو فيديو جديد'],['s_full','✅ اكتمال العدد'],['s_teams','📋 اعتماد التشكيلة'],['ann','📣 إعلان لعب جديد'],['motmO','🌟 فتح تصويت رجل المباراة'],['motmC','⏰ قرب انتهاء تصويت رجل المباراة'],['monthO','🗳 فتح تصويت لاعب الشهر'],['monthC','⏰ قرب انتهاء تصويت لاعب الشهر'],['yearO','🗳 فتح تصويت لاعب السنة'],['yearC','⏰ قرب انتهاء تصويت لاعب السنة']];
+const NP_DEF={s_tour:true,s_pre:true,s_vote:true,s_gal:true,s_full:true,s_short:true,s_promo:true,s_list:true,s_wa:true,s_teams:true,ann:true,motmO:true,motmC:true,monthO:true,monthC:true,yearO:true,yearC:true};
+const NP_LBL=[['s_tour','🏆 تحديثات البطولات ونتائجها'],['s_pre','⏰ تذكير قبل المباراة بساعتين'],['s_rem','📝 تذكير التسجيل (كل 6 ساعات لين يكتمل العدد)'],['s_vote','🌟 تذكير التصويت بعد المباراة'],['s_gal','📸 رفع صور أو فيديو جديد'],['s_full','✅ اكتمال العدد'],['s_short','⚠️ العدد ناقص'],['s_promo','🔼 صرت أساسي (من الاحتياط)'],['s_list','📋 قائمة مبارياتي الجاية'],['s_wa','💬 رسائل الواتساب (تجيك بس إذا إشعارات جهازك مطفية)'],['s_teams','📋 اعتماد التشكيلة'],['ann','📣 إعلان لعب جديد'],['motmO','🌟 فتح تصويت رجل المباراة'],['motmC','⏰ قرب انتهاء تصويت رجل المباراة'],['monthO','🗳 فتح تصويت لاعب الشهر'],['monthC','⏰ قرب انتهاء تصويت لاعب الشهر'],['yearO','🗳 فتح تصويت لاعب السنة'],['yearC','⏰ قرب انتهاء تصويت لاعب السنة']];
 let npMem={};
 function loadNP(){try{return {...NP_DEF,...JSON.parse(localStorage.getItem('bibi_np')||'{}')}}catch(e){return {...NP_DEF,...npMem}}}
 function saveNP(o){npMem=o;try{localStorage.setItem('bibi_np',JSON.stringify(o))}catch(e){}}
@@ -4675,12 +4747,12 @@ async function init(){
   try{if(user&&user.id)myId=await user.id()}catch(e){}
   if(!db){note('سجّل دخولك عشان تشوف البيانات');return}
   timer=setTimeout(()=>note('البيانات ما وصلت للحين، ممكن تكون قديمة'),10000);
-  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('pmedia','pmedia');sub('complaints','complaints',true);sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('fantasy','fantasy',true);sub('fround','fround',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);sub('greq','greq',true);sub('gnames','gnames',true);if(isAdmin()){sub('subinv','subinv',true);sub('ninv','ninv',true);sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
+  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('pmedia','pmedia');sub('complaints','complaints',true);sub('phones','phones',true);sub('wa_queue','wa_queue',true);sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('fantasy','fantasy',true);sub('fround','fround',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);sub('greq','greq',true);sub('gnames','gnames',true);if(isAdmin()){sub('subinv','subinv',true);sub('ninv','ninv',true);sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
   if(myId&&!isAdmin()){$('#meBtn').hidden=false;$('#bellBtn').hidden=false}
   if(isAdmin()){$('#adminBtn').hidden=false;$('#memBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm')}
   if(user&&user.canEdit&&user.canEdit()){document.querySelectorAll('[data-admin]').forEach(e=>e.classList.add('show'))}
   if(isSub()){$('#grpBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm');document.querySelectorAll('.topadd').forEach(e=>e.classList.add('show'));const ap=$('#addPhoto2');if(ap&&ap.parentNode)ap.parentNode.classList.add('show')}
-  tryJoin();tryOpenMatch();
+  tryJoin();tryOpenMatch();loadMyPhone();
 }
 
 /* ---------- نماذج الأدمن ---------- */
