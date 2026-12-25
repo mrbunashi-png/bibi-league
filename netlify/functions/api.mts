@@ -368,7 +368,7 @@ export default async (req: Request) => {
   /* ---- شكوى للأدمن مباشرة ---- */
 
   /* ---- رقم التلفون (للواتساب): اللاعب رقمه هو بس، والأدمن أي واحد. التخزين بمجموعة phones للأدمن فقط ---- */
-  const phoneOk = (p: string) => /^\+[1-9]\d{6,14}$/.test(p) && (!p.startsWith('+965') || /^\+965[2569]\d{7}$/.test(p));
+  const phoneOk = (p: string) => /^\+[1-9]\d{6,14}$/.test(p) && (!p.startsWith('+965') || /^\+965[24569]\d{7}$/.test(p));
   if (path === 'phone' && req.method === 'GET') {
     const tu = admin && url.searchParams.get('uid') ? String(url.searchParams.get('uid')) : uid;
     const ph: Record<string, any> = await readColl('phones');

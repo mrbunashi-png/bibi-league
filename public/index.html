@@ -3521,7 +3521,7 @@ function phoneBox(u,cls){
 function phoneErr(cc,n){
   const d=String(n||'').replace(/\D/g,'');const c=String(cc||'').replace(/[^\d+]/g,'');
   if(!d)return '';
-  if(c==='+965'){if(!/^[2569]\d{7}$/.test(d))return 'رقم الكويت 8 أرقام ويبدأ بـ 2 أو 5 أو 6 أو 9'}
+  if(c==='+965'){if(!/^[24569]\d{7}$/.test(d))return 'رقم الكويت 8 أرقام ويبدأ بـ 2 أو 4 أو 5 أو 6 أو 9'}
   else if(!/^\+[1-9]\d{0,3}$/.test(c)||!/^\d{5,13}$/.test(d)||(c+d).length>16)return 'تأكد من رمز الدولة والرقم';
   return '';
 }
