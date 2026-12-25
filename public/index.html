@@ -759,6 +759,11 @@ nav.bar a[data-v=fantasy].on .i img.nvl{transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){nav.bar a .i img.nvl{transition:none}}
 body.fan nav.bar a[data-v=fantasy],body.fan nav.bar a[data-v=fantasy].on{background:linear-gradient(165deg,#1b1470,#0a1042);box-shadow:inset 0 0 0 1.5px #ff7dbb,0 4px 14px rgba(4,10,44,.5);color:#fff}
 html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
+
+/* batch v3 */
+.wabtn{display:inline-flex;justify-content:center;white-space:nowrap;align-items:center;gap:8px;background:#1F9D55;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;letter-spacing:0}
+.wabtn svg{flex:none}.wabtn span{color:#fff;white-space:nowrap}
+.wabtn:active{background:#187a43}
 </style>
 </head>
 <body>
@@ -1586,7 +1591,7 @@ function renderSheet(){
   const agL=evAgg(openId);
   const liveCard=agL?`<div class="livecard"><small>${past?'النتيجة النهائية':'🔴 مباشر'}</small><b>🔵 ${agL.gs} - ${agL.cs} 🔴</b></div>`:'';
   const adm=canMgr(openId)?sec('adm','🛠 أدوات الأدمن','',`<div class="payh">📣 النشر والتنظيم</div>
-    <div class="row wrap"><button data-share="${esc(openId)}">📤 شارك بالواتساب</button>${isAdmin()?`<button class="ghost" data-msgreg="${esc(openId)}">💬 رسالة للمسجلين</button>`:''}<button class="ghost" data-guestsw="${guestsOpen(m)?'0':'1'}">${guestsOpen(m)?'🚫 اقفل الضيوف':'✅ افتح الضيوف'}</button>${(L.going.length||S.teams[openId]||S.teamsDraft[openId])?`<button data-teams="${esc(openId)}">⚔️ تقسيمة الفريقين</button><button class="ghost" data-autoteams="${esc(openId)}">⚖️ سوّ التشكيلة تلقائيًا</button>`:''}</div>
+    <div class="row wrap"><button class="wabtn" data-share="${esc(openId)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.4 15.1L2 22l5-1.6A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.35-2 1.4-.5.05-1.1.2-3.7-.8-3.1-1.2-5.1-4.4-5.3-4.6-.15-.2-1.25-1.65-1.25-3.15s.8-2.25 1.1-2.55c.25-.3.6-.35.8-.35h.55c.2 0 .4 0 .6.5l.85 2.1c.1.2.15.4 0 .6-.1.2-.2.35-.4.55-.2.2-.4.45-.55.6-.2.2-.4.4-.2.8.25.4 1 1.65 2.15 2.65 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.15.85-.1.2-.3.95-1.1 1.2-1.5.25-.4.5-.3.85-.2l2 .95c.35.15.6.25.65.4.1.15.1.8-.15 1.5Z"/></svg><span>شارك واتساب</span></button>${isAdmin()?`<button class="ghost" data-msgreg="${esc(openId)}">💬 رسالة للمسجلين</button>`:''}<button class="ghost" data-guestsw="${guestsOpen(m)?'0':'1'}">${guestsOpen(m)?'🚫 اقفل الضيوف':'✅ افتح الضيوف'}</button>${(L.going.length||S.teams[openId]||S.teamsDraft[openId])?`<button data-teams="${esc(openId)}">⚔️ تقسيمة الفريقين</button><button class="ghost" data-autoteams="${esc(openId)}">⚖️ سوّ التشكيلة تلقائيًا</button>`:''}</div>
     ${subTools(m,L)}<div class="payh">⚙️ حالة المباراة</div>
     <div class="row wrap">${m.tid?tourBtns(m):past&&m.done===true?`<button class="ghost" data-mkdone="0">↩️ رجّعها قادمة</button>`:!past?`<button class="ghost" data-mkdone="1">✅ حوّلها إلى «انلعبت» الحين</button>`:''}${m.cancelled?`<button class="ghost" data-cnxundo="1">↩️ رجّع المباراة</button>`:!past?`<button class="ghost" data-cnxask="1">🚫 إلغاء المباراة</button>`:''}</div>
     ${cnxAsk===openId&&!m.cancelled?`<div class="grp"><h4><span>🚫 إلغاء المباراة</span></h4><div class="hint">يوصل إشعار فوري لكل المسجلين (Going والمشاهد والاحتياط).</div><input id="cnxR" maxlength="100" placeholder="السبب (اختياري، مثال: الطقس)" style="width:100%"><div class="row"><button data-cnxgo="1" style="background:#b3432f">تأكيد الإلغاء</button><button class="ghost" data-cnxno="1">رجوع</button></div></div>`:''}
