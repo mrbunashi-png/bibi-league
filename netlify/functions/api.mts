@@ -142,17 +142,18 @@ export default async (req: Request) => {
 
   /* ---- طابور الواتساب: جهة بيبي/ميوز (مفتاح سري WA_API_KEY، بدونه ما يشتغل أبدًا) ----
      pull: يرجّع بس الرسائل اللي وافق عليها الأدمن. ack: يسجّل النتيجة. هالموقع ما يرسل واتساب بنفسه. */
+  const PRI: Record<string, number> = { award: 0, vote: 0, full: 1, short: 1, pre: 2, rem: 2, list: 3, sum: 4, promo: 4 }; /* الأهم يطلع أول لو وصلنا السقف */
   if (path === 'wa/pull' || path === 'wa/ack') {
     const key = process.env.WA_API_KEY || '';
     const got = req.headers.get('x-wa-key') || '';
     if (!key || key.length < 16 || got !== key) return bad('unauthorized', 401);
     if (path === 'wa/pull' && req.method === 'GET') {
       const lim = Math.max(1, Math.min(20, +(url.searchParams.get('limit') || 10)));
-      const cap = Math.max(1, +(process.env.WA_DAILY_CAP || 60));
+      const cap = Math.max(1, +(process.env.WA_DAILY_CAP || 200));
       const q: Record<string, any> = await readColl('wa_queue'); const now = Date.now();
       const sentToday = Object.values<any>(q).filter((x) => x && (x.st === 'sent' || x.st === 'sending') && now - (+x.at || 0) < 86400000).length;
       const room = Math.max(0, Math.min(lim, cap - sentToday));
-      const take = Object.entries<any>(q).filter(([, x]) => x && x.st === 'approved').sort((a, b) => a[1].ts - b[1].ts).slice(0, room);
+      const take = Object.entries<any>(q).filter(([, x]) => x && x.st === 'approved').sort((a, b) => (PRI[a[1].k] ?? 5) - (PRI[b[1].k] ?? 5) || a[1].ts - b[1].ts).slice(0, room);
       if (take.length) await mutate('wa_queue', (cur) => { const n = { ...cur }; for (const [k] of take) if (n[k] && n[k].st === 'approved') n[k] = { ...n[k], st: 'sending', at: now }; return n; });
       return json({ items: take.map(([id, x]) => ({ id, phone: x.p, text: x.tx, kind: x.k, mid: x.mid })), remainingToday: Math.max(0, cap - sentToday - take.length) });
     }
