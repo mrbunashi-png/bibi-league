@@ -764,6 +764,22 @@ html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
 .wabtn{display:inline-flex;justify-content:center;white-space:nowrap;align-items:center;gap:8px;background:#1F9D55;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;letter-spacing:0}
 .wabtn svg{flex:none}.wabtn span{color:#fff;white-space:nowrap}
 .wabtn:active{background:#187a43}
+#topsBox{margin:10px 0 4px}
+#topsBox h2{display:none}
+#topsBox .tops2{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#topsBox .tops2::-webkit-scrollbar{display:none}
+#topsBox .tt{flex:0 0 auto;min-width:104px;width:104px;padding:7px 6px 8px;border-radius:12px;border-top-width:3px;scroll-snap-align:start;gap:1px}
+#topsBox .tt .tl{font-size:11px}
+#topsBox .tt .av.big{width:34px;height:34px;font-size:15px;margin:1px 0}
+#topsBox .tt .tn{font-size:12.5px}
+#topsBox .tt .tcn{font-size:19px}
+#topsBox .tt .tcn small{font-size:10px}
+#topsBox .tt .t2{display:none}
+#topsBox .tops2{align-items:flex-start}
+#topsBox .tt{transform:none!important;padding:6px 6px 7px;min-height:0}
+#topsBox .tt .tcn{display:flex;align-items:baseline;gap:3px;justify-content:center}
+#topsBox .tt:not(:has(.tn)){min-height:0;padding:8px 10px}
+.newtag{display:inline-block;background:#FFD23F;color:#0B1B3A;border-radius:999px;font-size:11px;font-weight:800;padding:1px 8px;margin-inline-start:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -797,12 +813,12 @@ html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
 
   <main id="v-home">
     <div class="admin topadd" data-admin><button id="addMatch">+ إعلان لعب جديد</button></div>
-    <h2>آخر الإعلانات</h2>
-    <div id="ann"></div>
     <div id="topsBox">
       <h2>الأفضل</h2>
       <div class="tops2" id="tops2"></div>
     </div>
+    <h2>آخر الإعلانات</h2>
+    <div id="ann"></div>
     <div id="ann2"></div>
     <div id="annMore"></div>
     <div id="notifCard"></div>
