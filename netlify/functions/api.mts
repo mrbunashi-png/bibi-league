@@ -1,7 +1,7 @@
 import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
 import * as webpush from 'web-push';
-import { checkFull, syncTeams, onTeamsChanged, onTeamsPublished, onCancel, queueGallery, sendTests, onTourMatch, onTourResult, onWelcome, notifyUsers } from '../lib/notify.mts';
+import { checkFull, syncTeams, onTeamsChanged, onTeamsPublished, onCancel, queueGallery, sendTests, onTourMatch, onTourResult, onWelcome, notifyUsers, sendStatSummaries } from '../lib/notify.mts';
 import { saveFantasy, ridOf } from '../lib/fantasy.mts';
 import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom } from '../lib/backup.mts';
 
@@ -385,6 +385,16 @@ export default async (req: Request) => {
     await mutate('phones', (cur) => { dup = Object.entries<any>(cur).some(([u, x]) => u !== tu && x && x.p === raw); return dup ? cur : { ...cur, [tu]: { p: raw, ts: Date.now() } }; });
     if (dup) return bad('phone used', 409);
     await bump(); return json({ ok: true, p: raw });
+  }
+  /* ملخصات أداء اللاعبين بعد حفظ إحصائيات المباراة: الأدمن بس، وبضغطة منه */
+  if (path === 'statsum' && req.method === 'POST') {
+    if (!admin) return bad('forbidden', 403);
+    let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
+    const mid = String((b && b.mid) || ''); if (!okName(mid)) return bad('bad mid');
+    const items = Array.isArray(b.items) ? b.items : []; if (!items.length) return bad('no items');
+    const r: any = await sendStatSummaries(mid, items, b.force === true);
+    if (r.bad) return bad(r.bad, 404);
+    return json({ ok: true, ...r });
   }
   /* موافقة الأدمن على دفعة الواتساب */
   if (path === 'wa' && req.method === 'POST') {

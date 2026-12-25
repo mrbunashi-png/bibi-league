@@ -80,12 +80,12 @@ async function claim(k: string): Promise<boolean> {
 }
 
 /* ---- الإرسال: صندوق التنبيهات + إشعار الجهاز ---- */
-type Kind = 'pre' | 'rem' | 'vote' | 'gal' | 'full' | 'short' | 'promo' | 'list' | 'teams' | 'cancel' | 'tour' | 'welcome';
+type Kind = 'pre' | 'rem' | 'vote' | 'gal' | 'full' | 'short' | 'promo' | 'list' | 'sum' | 'teams' | 'cancel' | 'tour' | 'welcome';
 
 /* ---- واتساب: طابور بانتظار موافقة الأدمن (لا إرسال آلي من هنا إطلاقًا) ----
    يدخل الطابور فقط اللاعب اللي ما عنده إشعارات جهاز شغّالة، وعنده رقم محفوظ، وما أوقف رسائل الواتساب.
    الإرسال الفعلي بعد موافقة حمد على الدفعة، ومن خارج هالموقع. */
-const WA_KINDS = new Set(['pre', 'rem', 'vote', 'full', 'short', 'promo', 'list', 'teams', 'cancel']);
+const WA_KINDS = new Set(['pre', 'rem', 'vote', 'full', 'short', 'promo', 'list', 'sum', 'teams', 'cancel']);
 const hasPush = (rec: any) => !!(rec && Array.isArray(rec.subs) && rec.subs.length);
 function waText(name: string, body: string, seed: string) {
   const n = (name || '').trim().split(/\s+/)[0] || '';
@@ -233,6 +233,20 @@ async function confirmShort(matches: Record<string, any>, rsvps: Record<string, 
     upd[mid] = { ...v, f: 'short' };
   }
   if (Object.keys(upd).length) await mutate('mstate', (cur) => { const n = { ...cur }; for (const [k, v] of Object.entries(upd)) n[k] = v; return n; });
+}
+/* ---- ملخصات أداء اللاعبين: الأرقام تحسبها صفحة الأدمن من نفس بيانات الموقع، والسيرفر يوزعها بس.
+   ما تنرسل إلا بضغطة الأدمن، ومرة وحدة لكل لاعب في كل مباراة (إلا مع force). ---- */
+export async function sendStatSummaries(mid: string, items: Array<{ u: string; t: string }>, force: boolean) {
+  const m: any = (await readColl('matches'))[mid]; if (!m) return { sent: 0, skipped: 0, bad: 'no match' };
+  let sent = 0, skipped = 0; const stamp = Date.now().toString(36);
+  for (const it of items.slice(0, 150)) {
+    const u = String(it && it.u || ''), t = String(it && it.t || '').trim().slice(0, 700);
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(u) || t.length < 5) { skipped++; continue; }
+    if (!force && !(await claim('sum_' + mid + '_' + u))) { skipped++; continue; }
+    const n = await notifyUsers({ uids: [u], key: 'sm' + mid + '_' + u + (force ? '_' + stamp : ''), kind: 'sum', h: '📊 ملخص أدائك', t, title: '📊 ملخص أدائك بعد المباراة', mid });
+    if (n) sent++; else skipped++;
+  }
+  return { sent, skipped };
 }
 export async function onTeamsPublished(mid: string, data: any) {
   const m: any = (await readColl('matches'))[mid]; if (!m || m.cancelled) return;
