@@ -1075,6 +1075,7 @@ html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
 
 <script src="/auth.bundle.js"></script>
 <script>
+try{const mq=new URLSearchParams(location.search).get('m');if(mq&&/^[A-Za-z0-9_-]{4,64}$/.test(mq)){localStorage.setItem('bibi_open',mq);if(!new URLSearchParams(location.search).get('join'))history.replaceState(null,'','/')}}catch(e){}
 try{const jq=new URLSearchParams(location.search).get('join');if(jq&&/^[A-Za-z0-9]{8,32}$/.test(jq)){localStorage.setItem('bibi_join',jq);history.replaceState(null,'','/')}}catch(e){}
 /* ===== طبقة الربط مع السيرفر (بدل قدرات claude) ===== */
 (function(){
@@ -2838,6 +2839,15 @@ $('#mgBody').addEventListener('click',async e=>{const b=e.target.closest('button
     try{const r=await fetch('/api/report',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;note('✅ انرسل للأدمن');setTimeout(()=>note(''),1500);try{await window.__refreshNow()}catch(_){}renderMyGrp()}catch(_){note('ما انرسل')}return}
   if(d.ginv||d.ginvcp!==undefined)await invAct(d,null,renderMyGrp)});
 $('#mgBody').addEventListener('change',async e=>{const c=e.target;if(c.dataset&&c.dataset.gpub){try{await grpAct(c.dataset.gpub,{act:'media',pub:c.checked});try{await window.__refreshNow()}catch(_){}}catch(_){c.checked=!c.checked;note('ما انحفظ')}}});
+function tryOpenMatch(){
+  let id=null;try{id=localStorage.getItem('bibi_open')}catch(e){}
+  if(!id||!myId)return;
+  let n=0;const t=setInterval(()=>{
+    n++;const m=S.matches.find(x=>x.id===id);
+    if(m){clearInterval(t);try{localStorage.removeItem('bibi_open')}catch(e){}openId=id;renderSheet();$('#dSheet').showModal();return}
+    if(n>=14){clearInterval(t);try{localStorage.removeItem('bibi_open')}catch(e){}note('هذي المباراة غير متاحة لحسابك أو انحذفت');setTimeout(()=>note(''),3500)}
+  },700);
+}
 function tryJoin(){
   let c=null;try{c=localStorage.getItem('bibi_join')}catch(e){}
   if(!c||!myId)return;
@@ -4323,6 +4333,7 @@ $('#awPage').addEventListener('click',e=>{
 
 /* ---------- الشاشة الرئيسية + التنبيهات ---------- */
 /* ---------- مشاركة الإعلان بالواتساب ---------- */
+const matchUrl=m=>APP_URL+(m&&m.id?'?m='+encodeURIComponent(m.id):'');
 function shareText(m){
   const f=m.date?fmtDate(m.date):null;
   const L=[`⚽ ${matchTitle(m)}`];
@@ -4335,7 +4346,7 @@ function shareText(m){
   if(m.fee)L.push(`💰 ${m.fee} د.ك على الشخص`);
   if(m.format)L.push(`👥 السعة: ${m.format*2} لاعب`);
   if(m.note)L.push(`📝 ${m.note}`);
-  L.push('','سجّل حضورك من هنا 👇',APP_URL);
+  L.push('','سجّل حضورك من هنا 👇',matchUrl(m));
   return L.join('\n');
 }
 const waLink=t=>'https://wa.me/?text='+encodeURIComponent(t);
@@ -4624,7 +4635,7 @@ async function init(){
   if(isAdmin()){$('#adminBtn').hidden=false;$('#memBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm')}
   if(user&&user.canEdit&&user.canEdit()){document.querySelectorAll('[data-admin]').forEach(e=>e.classList.add('show'))}
   if(isSub()){$('#grpBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm');document.querySelectorAll('.topadd').forEach(e=>e.classList.add('show'));const ap=$('#addPhoto2');if(ap&&ap.parentNode)ap.parentNode.classList.add('show')}
-  tryJoin();
+  tryJoin();tryOpenMatch();
 }
 
 /* ---------- نماذج الأدمن ---------- */
