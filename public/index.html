@@ -1990,7 +1990,7 @@ async function sendVoteRem(k,mid,uids){
   }
   return n;
 }
-const notRegistered=mid=>regList().filter(u=>u!==myId&&!((S.rsvps[u]||{}).m||{})[mid]);
+const notRegistered=mid=>{const m=S.matches.find(x=>x.id===mid);return regList().filter(u=>u!==myId&&audHas(m,u)&&!((S.rsvps[u]||{}).m||{})[mid])};
 async function sendRegReminder(mid,uids){
   const m=S.matches.find(x=>x.id===mid);if(!m||!canMgr(mid)||!db)return 0;
   let n=0;
