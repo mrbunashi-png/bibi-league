@@ -365,6 +365,9 @@ button.mnob{background:#eef2dc;border:1px dashed var(--olive);border-radius:10px
 .lb.t1 .rk{font-size:22px}.lb.t2 .rk{font-size:21px}.lb.t3 .rk{font-size:20px}
 .lb.t1 .val{color:#a77a14}.lb.t2 .val{color:#6c7278}.lb.t3 .val{color:#9a5a33}
 .lb .val.z{color:var(--mute);font-weight:500}
+.lb .vcol{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;gap:1px}
+.lb .lbtot{font-size:11px;line-height:1.3;color:var(--mute);white-space:nowrap;font-weight:600}
+.lb.t1 .lbtot{color:inherit;opacity:.85}
 .crown{background:linear-gradient(135deg,var(--wood),var(--olive-d));color:var(--paper);border-radius:14px;padding:10px 14px;margin:6px 0 10px;text-align:center;line-height:1.5}
 .crown b{font-size:15px}.crown span{display:block;font-size:12px;opacity:.85}
 .crown .nm2{font-size:20px;font-weight:800}
@@ -3734,14 +3737,15 @@ for(const id of ['#gal','#mediaGrid'])$(id).addEventListener('click',e=>{const g
 const NOW=new Date();
 let grpF='all';const defG=()=>{const e=Object.entries(S.groups||{}).find(([,g])=>g&&g.def);return e?e[0]:null};
 const inGrpF=m=>{if(grpF==='all')return true;const g=mGroups(m);return g.length?g.includes(grpF):grpF===defG()};
-let boardTab='ov',lbSig='',per={mode:'all',y:NOW.getFullYear(),m:NOW.getMonth()+1};
+const kwYear=()=>+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kuwait'}).slice(0,4);
+let boardTab='ov',lbSig='',perAuto=true,per={mode:'year',y:kwYear(),m:NOW.getMonth()+1}; /* الافتراضي: السنة الحالية (توقيت الكويت) وتتبدل لحالها مع رأس السنة ما دام اللاعب ما غيّر الفلتر */
 const W={gkb:1,g:3,a:2,n:1,nGK:2,sv:0.5,win:1,csGK:2,csDef:1,motm:3,rock:3}; /* هدف 3، أسيست 2، مباراة 1 (الحارس 2)، تصدية 0.5 (حد 15/مباراة)، فوز +1، شباك نظيف: حارس +2 ومدافع +1 */
 const SV_CAP=15;const DEF=new Set(['CB','LB','RB','LWB','RWB']);
 const VOTE={w:0.3,monthDays:3,yearDays:7,minShared:3,minSharedYear:4,minSharedYearNext:8,minTotalYearNext:30,minVoters:3}; /* وزن التصويت 30%، يفتح آخر 3 أيام من الشهر وآخر 7 أيام من ديسمبر. لاعب السنة: لكل قروب جائزته، والتصويت لمن لعبت معه 4 مباريات أو أكثر (استثناء 2026، يرتفع لاحقًا) */
 const statScore=(t,gk)=>t.g*W.g+t.a*W.a+(t.np!==undefined?t.np:t.n*(gk?W.nGK:W.n))+t.svc*W.sv+t.win*W.win+t.csp+(t.mv||0)*W.motm+(t.rk||0)*W.rock+(t.gkb||0);
 const BOARD=[['ov','🏅 الأفضل'],['g','⚽ الأهداف'],['a','🎯 الأسيست'],['ga','⭐ أهداف+أسيست'],['n','🔥 الحضور'],['sv','🧤 التصديات'],['mv','🌟 رجل المباراة'],['rk','🛡 صخرة الدفاع'],['avg','📈 معدل الأهداف']];
 const MONTHS=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleDateString('ar-KW',{month:'long'}));
-function lbYears(){const ys=new Set([NOW.getFullYear(),per.y]);S.matches.forEach(m=>m.date&&ys.add(+m.date.slice(0,4)));return [...ys].sort((a,b)=>b-a)}
+function lbYears(){const ys=new Set([kwYear(),per.y]);S.matches.forEach(m=>m.date&&ys.add(+m.date.slice(0,4)));return [...ys].sort((a,b)=>b-a)}
 function perPred(){
   if(per.mode==='year')return d=>d.slice(0,4)===String(per.y);
   if(per.mode==='month'){const k=per.y+'-'+String(per.m).padStart(2,'0');return d=>d.slice(0,7)===k}
@@ -4079,6 +4083,7 @@ function periodKeys(){
   return null;
 }
 function renderBoard(){
+  if(perAuto&&per.mode==='year'&&per.y!==kwYear())per.y=kwYear();
   if(lbSig!==per.mode+'|'+lbYears().join('')+'|'+Object.keys(S.groups||{}).join())renderBoardControls();
   const pred=perPred();
   let ids=regList();if(isAdmin()&&myId&&!ids.includes(myId))ids.unshift(myId);
@@ -4094,6 +4099,8 @@ function renderBoard(){
   const gmem=grpF==='all'?null:(((S.groups||{})[grpF]||{}).members||[]);
   const list=rows.filter(r=>!gmem||gmem.includes(r.uid)||r.n>0).filter(r=>boardTab!=='sv'||r.gk||r.sv>0)
     .sort((x,y)=>y[boardTab]-x[boardTab]||y.g-x.g||y.a-x.a||y.n-x.n||no(x.uid)-no(y.uid));
+  const showTot=per.mode!=='all';
+  const totOf=u=>{const t=totalsP(u,()=>true),gk=hasGK(u);const x={...t,ga:t.g+t.a,avg:t.n>=3?t.g/t.n:0,ov:statScore(t,gk)};return x[boardTab]};
   const fmt=v=>boardTab==='avg'?(v>0?v.toFixed(2):'—'):boardTab==='ov'?String(+v.toFixed(1)):String(v);
   let note='';
   if(boardTab==='ov'){
@@ -4111,13 +4118,13 @@ function renderBoard(){
     if(v!==prev){rank=i+1;prev=v}
     const top=v>0&&rank<=3;
     const medal=top?(rank===1?'🥇':rank===2?'🥈':'🥉'):rank;
-    return `<div class="lb ${top?'t'+rank:''} ${r.uid===myId?'mine':''}" data-uid="${esc(r.uid)}"><span class="rk">${medal}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}${lvTag(r.uid)}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a}${r.gk||r.sv?` · 🧤 ${r.sv}`:''}${r.mv?` · 🌟 ${r.mv}`:''}${r.rk?` · 🛡 ${r.rk}`:''}${useVotes?` · 🗳 ${r.v}`:''}</small></div><span class="val ${v>0?'':'z'}">${fmt(v)}</span></div>`;
+    return `<div class="lb ${top?'t'+rank:''} ${r.uid===myId?'mine':''}" data-uid="${esc(r.uid)}"><span class="rk">${medal}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}${lvTag(r.uid)}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a}${r.gk||r.sv?` · 🧤 ${r.sv}`:''}${r.mv?` · 🌟 ${r.mv}`:''}${r.rk?` · 🛡 ${r.rk}`:''}${useVotes?` · 🗳 ${r.v}`:''}</small></div><div class="vcol"><span class="val ${v>0?'':'z'}">${fmt(v)}</span>${showTot?`<span class="lbtot">الإجمالي ${fmt(totOf(r.uid))}</span>`:''}</div></div>`;
   }).join(''):'<div class="card empty">ما فيه لاعبين مسجلين للحين</div>';
 }
-$('#lbMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){per.mode=b.dataset.m;renderBoardControls();renderBoard()}});
+$('#lbMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){perAuto=false;per.mode=b.dataset.m;renderBoardControls();renderBoard()}});
 $('#mediaGrp').addEventListener('change',e=>{if(e.target.id==='mdG'){medF=e.target.value;renderMedia()}});
 $('#lbGrp').addEventListener('change',e=>{if(e.target.id==='lbG'){grpF=e.target.value;renderBoard();renderTops&&0}});
-$('#lbSel').addEventListener('change',e=>{if(e.target.id==='lbY')per.y=+e.target.value;if(e.target.id==='lbM')per.m=+e.target.value;renderBoard()});
+$('#lbSel').addEventListener('change',e=>{if(e.target.id==='lbY'){per.y=+e.target.value;perAuto=false}if(e.target.id==='lbM')per.m=+e.target.value;renderBoard()});
 $('#lbTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){boardTab=b.dataset.t;renderBoardControls();renderBoard()}});
 $('#lbList').addEventListener('click',e=>{const r=e.target.closest('.lb');if(r)openPlayer(r.dataset.uid)});
 
