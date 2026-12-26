@@ -809,11 +809,19 @@ html[data-theme=dark] .tdots i{background:#4a5878}html[data-theme=dark] .tdots i
 .mym .myi{display:flex;flex-direction:column;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}.mym .myi span{font-weight:700;font-size:14px}.mym .myi small{color:var(--mute);font-size:12px}
 
 /* بطاقات الإعلانات المضغوطة بعمودين (معتمدة بقرار حمد 25 ديسمبر) */
-#status .vcard{display:flex;align-items:center;justify-content:space-between;gap:10px;border-inline-start:5px solid var(--line)}#status .vmonth{border-inline-start-color:#2a6fdb}#status .vyear{border-inline-start-color:#e0a800}.vcard .vtx{display:flex;flex-direction:column;gap:2px;min-width:0}.vcard .vtx small{color:var(--mute);font-size:11.5px;line-height:1.4}.vcard .vper{font-size:13px;font-weight:700}.vcard .vmine{color:var(--ink,#0b1b3a);font-weight:700}details.vlow{margin-top:10px}details.vlow summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--mute,#667);padding:6px 0}.lb.dim{opacity:.6;cursor:default}
+#status .vcard{display:flex;align-items:center;justify-content:space-between;gap:10px;border-inline-start:5px solid var(--line)}#status .vmonth{border-inline-start-color:#2a6fdb}#status .vyear{border-inline-start-color:#e0a800}.vcard .vtx{display:flex;flex-direction:column;gap:2px;min-width:0}.vcard .vtx small{color:var(--mute);font-size:11.5px;line-height:1.4}.vcard .vper{font-size:13px;font-weight:700}.vcard .vmine{color:var(--ink,#0b1b3a);font-weight:700}#awBody .vrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);box-sizing:border-box}
+#awBody .vrow.bad{border-color:#f0c4c0}
+#awBody .vav{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%}
+#awBody .vav>*{width:44px!important;height:44px!important;max-width:none;flex:none;object-fit:cover}
+#awBody .vtxt{min-width:0}#awBody .vv,#awBody .vt{overflow-wrap:break-word;word-break:normal;line-height:1.45}#awBody .vv{font-weight:700}#awBody .vt{font-size:13px;color:var(--mute,#667)}#awBody .vt b{color:inherit}
+#awBody .vst{font-size:12px;font-weight:700;white-space:nowrap;padding:4px 10px;border-radius:999px;background:#e8efff;color:#1d3f8f}#awBody .vrow.bad .vst{background:#fdecea;color:#8a1c14}
+#awBody .vwhy{grid-column:1/-1;white-space:normal;overflow-wrap:break-word;font-size:12.5px;line-height:1.5;padding:7px 10px;border-radius:10px;background:#fdecea;color:#8a1c14}
+details.vlow{margin-top:10px}details.vlow summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--mute,#667);padding:6px 0}.lb.dim{opacity:.6;cursor:default}
 html.cmp #annWrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;align-items:stretch;direction:rtl}
 html.cmp #ann,html.cmp #ann2{display:contents}
 html.cmp #annWrap>.card.empty,html.cmp #ann>.card.empty{grid-column:1/-1}
-html.cmp #ann .card.ann,html.cmp #ann2 .card.ann{padding:8px;margin:0;min-width:0;width:auto;max-width:none;height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+html.cmp #ann .card.ann,html.cmp #ann2 .card.ann{padding:8px;margin:0;min-width:0;width:auto;max-width:none;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+html.cmp #annWrap .card.ann>div:first-child{width:100%;min-width:0}
 html.cmp .card.ann .t{font-size:12.5px;line-height:1.3;display:flex;flex-wrap:wrap;gap:3px;align-items:center}
 html.cmp .card.ann .t .tag{font-size:9.5px;padding:1px 6px;margin:0}
 html.cmp .card.ann .when{padding:8px 9px;border-radius:12px}
@@ -4269,7 +4277,7 @@ function voteAuditHtml(type,key){
     const pend=(mem?[...mem]:regList()).filter(u=>!voted.has(u));
     return `<h3>👁 ${type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3><div class="sub">${esc(periodName(type,key))} · الأصوات ظاهرة لك أنت بس</div>
       <div class="hint">صوّتوا ${rows.length} · محسوبة ${okN}${rows.length-okN?` · مرفوضة ${rows.length-okN}`:''} · ما صوّتوا بعد ${pend.length}${okN<VOTE.minVoters?` · ⚠️ الحد الأدنى للأصوات ${VOTE.minVoters}`:''}</div>
-      ${rows.length?rows.map(r=>`<div class="ent"><div class="who">${avatar(r.voter)}<div>${esc(nameOf(r.voter))}<small>← <b>${esc(nameOf(r.t))}</b></small></div></div><div class="b"><span class="tag ${r.why?'done':'up'}">${r.why?esc(r.why):'محسوب ✅'}</span></div></div>`).join(''):'<div class="empty">ما صوّت أحد للحين</div>'}
+      ${rows.length?rows.map(r=>`<div class="vrow ${r.why?'bad':'good'}"><div class="vav">${avatar(r.voter)}</div><div class="vtxt"><div class="vv">${esc(nameOf(r.voter))}</div><div class="vt">← <b>${esc(nameOf(r.t))}</b></div></div><span class="vst">${r.why?'غير محسوب':'محسوب ✅'}</span>${r.why?`<div class="vwhy">${esc(r.why)}</div>`:''}</div>`).join(''):'<div class="empty">ما صوّت أحد للحين</div>'}
       ${pend.length?`<details class="okd"><summary>ما صوّتوا (${pend.length})</summary>${pend.map(u=>`<div class="ent"><div class="who">${avatar(u)}<div>${esc(nameOf(u))}</div></div></div>`).join('')}</details>`:''}`;
   });
 }
