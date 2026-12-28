@@ -86,17 +86,8 @@ button,.btn{font-family:inherit;font-size:14px;font-weight:700;border:0;border-r
 button.ghost{background:transparent;color:var(--olive-d);border:1px dashed var(--olive)}
 .admin{display:none;margin-top:8px}
 .admin.show{display:block}
-body.fan{--paper:#06103b;--card:#0e1853;--line:#2a3790;--ink:#fff1f6;--mute:#a9b4ec;--wood:#ff7dbb;--wood-d:#040a2c;--olive:#e83d8c;--olive-d:#ff8cc0}
-body.fan h1 .bl{filter:brightness(2.6) saturate(.9)}
-body.fan header.hero{background:radial-gradient(circle at 50% 0%,#222f94,#06103b 72%)}
-body.fan #note{background:#1b2780;color:#ffd1e6}
-body.fan .pklist{background:#0a1244}body.fan .pk{border-bottom-color:#27338a}
-body.fan .msg{background:#1b2780;color:#ffd1e6}
-body.fan dialog{border:1px solid #2a3790}
-body.fan nav.bar a.on{background:#e83d8c}
 .nvl{width:26px;height:26px;border-radius:8px;vertical-align:middle}
 .flogo{display:flex;justify-content:center;margin:-6px 0 4px}.flogo img{width:210px;height:210px;object-fit:contain;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%)}
-body.fan select{background:#0a1244;color:#fff1f6;border:1px solid #2a3790}body.fan select option{background:#0a1244;color:#fff1f6}
 .fvh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.fvh h3{margin:0}
 .pitch{position:relative;aspect-ratio:300/500;margin:10px 0;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#2a3596 0%,#141c6c 48%,#080f3e 100%);box-shadow:0 0 0 2px #ff4f9a99,0 10px 30px #0007,inset 0 0 40px #000a}
 .pitch:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,#ffffff0a 0 10.4%,#00000018 10.4% 20.8%);pointer-events:none}
@@ -282,7 +273,6 @@ a.pl{color:var(--ink);font-weight:700;text-decoration:underline dotted;text-unde
 .who{display:flex;align-items:center;gap:10px;min-width:0}
 .ent button.ok{background:var(--olive)}
 #status .card.cta{border:2px solid var(--olive);background:#EAF0FA;font-size:15px}
-body.fan #status .card.cta,body.fan .card.cta{background:#0e1853;border-color:#e83d8c;color:#fff1f6}body.fan .card.cta small{color:#a9b4ec}body.fan .card.cta button{background:#e83d8c;color:#fff}
 #status .card.cta button{background:var(--olive);color:#fff;white-space:nowrap}
 #status .card{margin-top:10px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .gal figure{cursor:pointer}
@@ -751,16 +741,9 @@ html[data-theme=dark] body:not(.fan) .tt.as .av{background:#0B1B3A;color:#FFD23F
 .pmcap{margin:8px 2px;font-size:14px}
 html[data-theme=dark] .pmnote{background:#3b3210;color:#ffe28a}
 html[data-theme=dark] .pf2 .gear{background:rgba(20,30,60,.9);color:#fff}
-body.fan .pf2c{background:linear-gradient(135deg,#1b0f5a,#e83d8c)}
 
-/* شعار Bibi's Fantasy داخل الشريط السفلي */
-nav.bar a[data-v=fantasy]{background:linear-gradient(165deg,rgba(255,125,187,.26),rgba(232,61,140,.10));box-shadow:inset 0 0 0 1px rgba(255,125,187,.5);opacity:1;color:#fff}
-nav.bar a[data-v=fantasy] .i{height:34px}
 nav.bar a .i img.nvl{width:auto;height:34px;border-radius:0;filter:drop-shadow(0 2px 5px rgba(232,61,140,.55));transition:transform .2s}
-nav.bar a[data-v=fantasy].on{background:linear-gradient(165deg,#FFD23F 25%,#ffa6cf);box-shadow:0 4px 12px rgba(232,61,140,.35);color:var(--ink)}
-nav.bar a[data-v=fantasy].on .i img.nvl{transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){nav.bar a .i img.nvl{transition:none}}
-body.fan nav.bar a[data-v=fantasy],body.fan nav.bar a[data-v=fantasy].on{background:linear-gradient(165deg,#1b1470,#0a1042);box-shadow:inset 0 0 0 1.5px #ff7dbb,0 4px 14px rgba(4,10,44,.5);color:#fff}
 html[data-theme=dark] body:not(.fan) .pbadge{color:#FFD9A8}
 
 /* hotfix: .sheet a (0,1,1) كان يغلب .btn فيطلع نص الرابط كحلي على خلفية كحلية */
@@ -859,7 +842,6 @@ html.cmp .card.ann .audb{font-size:10.5px;padding:3px 6px}
     <a data-v="home" class="on"><span class="i" data-ic="house"></span>الرئيسية</a>
     <a data-v="log"><span class="i" data-ic="calendar-days"></span>السجل</a>
     <a data-v="board"><span class="i" data-ic="trophy"></span>المتصدرين</a>
-    <a data-v="fantasy"><span class="i"><img class="nvl" src="/fantasy-nav.png" alt="" width="32" height="37"></span>Bibi's<br>Fantasy</a>
     <a data-v="awards"><span class="i" data-ic="award"></span>Bibi<br>Awards</a>
     <a data-v="tour" id="navTour" hidden><span class="i">🏟</span>البطولات</a>
     <a data-v="media"><span class="i" data-ic="image"></span>صور<br>وفيديو</a>
@@ -907,10 +889,6 @@ html.cmp .card.ann .audb{font-size:10.5px;padding:3px 6px}
   <main id="v-awards" hidden>
     <h2>🏅 Bibi Awards</h2>
     <div id="awPage"></div>
-  </main>
-  <main id="v-fantasy" hidden>
-    <h2>⚽ Bibi's Fantasy</h2>
-    <div id="fanPage"></div>
   </main>
   <main id="v-tour" hidden>
     <h2>🏆 البطولات</h2>
@@ -1095,16 +1073,6 @@ html.cmp .card.ann .audb{font-size:10.5px;padding:3px 6px}
   <div id="twBody" style="clear:both"></div>
 </dialog>
 
-<dialog id="dFan">
-  <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div id="fanBody"></div>
-</dialog>
-
-<dialog id="dFanV">
-  <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div id="fanVBody"></div>
-</dialog>
-
 <dialog id="dTourM">
   <h3 id="tmTitle">إنشاء المباراة</h3>
   <label>التاريخ</label><input type="date" id="tmDate">
@@ -1248,7 +1216,7 @@ function deemoji(root){
 (()=>{let q=0;const run=()=>{q=0;deemoji(document.body)};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,characterData:true});document.addEventListener('DOMContentLoaded',run)})();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const APP_URL=location.origin+'/';
-const S={phones:{},wa_queue:{},myPhone:'',subinv:{},ninv:{},complaints:{},pmedia:[],greq:{},gnames:{},reports:{},audit:{},matches:[],stats:{},players:{},gallery:[],rsvps:{},names:{},access:{},config:{},votes:{},awards:{},teams:{},teamsDraft:{},feed:[],reacts:{},motm:{},bans:{},inbox:{},views:{},events:{},suggestions:{},alerts:{},rock:{},groups:{},thanks:{},tournaments:{},emails:{},fantasy:{},fround:{},ready:{}};
+const S={phones:{},wa_queue:{},myPhone:'',subinv:{},ninv:{},complaints:{},pmedia:[],greq:{},gnames:{},reports:{},audit:{},matches:[],stats:{},players:{},gallery:[],rsvps:{},names:{},access:{},config:{},votes:{},awards:{},teams:{},teamsDraft:{},feed:[],reacts:{},motm:{},bans:{},inbox:{},views:{},events:{},suggestions:{},alerts:{},rock:{},groups:{},thanks:{},tournaments:{},emails:{},ready:{}};
 let db=null,user=null,assets=null,timer=null,myId=null,openId=null,syncing=false,adminSeeded=false,numbering=false,chain=Promise.resolve();
 
 /* ---------- الوقت والعنوان ---------- */
@@ -1315,10 +1283,9 @@ function note(t){const n=$('#note');n.textContent=t;n.style.display=t?'block':'n
 
 /* ---------- التنقل ---------- */
 function go(v){
+  if(!document.getElementById('v-'+v)){v='home';if(location.hash!=='#home')history.replaceState(null,'','#home')}
   for(const a of document.querySelectorAll('#nav a')){a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v===v){try{a.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}}
   for(const m of document.querySelectorAll('main'))m.hidden=(m.id!=='v-'+v);
-  document.body.classList.toggle('fan',v==='fantasy');
-  if(v==='fantasy'){try{renderFantasy()}catch(e){}}
 }
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a){location.hash=a.dataset.v;}});
 function route(){go((location.hash||'#home').slice(1).replace(/^$/,'home'));try{markSeen(feedItems())}catch(e){}}
@@ -1510,7 +1477,7 @@ function ensureAdminOk(){
 }
 let rndT=0;
 function scheduleRender(){if(rndT)return;rndT=setTimeout(()=>{rndT=0;renderAll()},40)}
-function renderAll(){try{if(!$('#v-fantasy').hidden||isAdmin())renderFantasy()}catch(e){}renderTour();ensureAdminOk();ensureLevelCfg();ensurePushSub();renderSugBox();renderAnn();renderTops();renderGal();renderToast();checkSync();if(openId&&$("#dSheet").open)renderSheet();if($("#dPlayer").open){renderPlayerHead();renderPlayerDyn();if(formSig()!==lastSig)renderPlayerForm()}if($("#dAdmin").open)renderAdmin();renderStatus();updateBell();renderMedia();renderLog();renderBoard();renderAwardsPage();renderFeed();renderNotifCard();finalizeMotm();updateBadge();updateChip();if($('#dVote').open)renderVote()}
+function renderAll(){renderTour();ensureAdminOk();ensureLevelCfg();ensurePushSub();renderSugBox();renderAnn();renderTops();renderGal();renderToast();checkSync();if(openId&&$("#dSheet").open)renderSheet();if($("#dPlayer").open){renderPlayerHead();renderPlayerDyn();if(formSig()!==lastSig)renderPlayerForm()}if($("#dAdmin").open)renderAdmin();renderStatus();updateBell();renderMedia();renderLog();renderBoard();renderAwardsPage();renderFeed();renderNotifCard();finalizeMotm();updateBadge();updateChip();if($('#dVote').open)renderVote()}
 
 /* ---------- تذييل تفاصيل الإعلان ---------- */
 async function ensureNames(ids){
@@ -2305,7 +2272,6 @@ function renderPlayerHead(){
   const gLv='';
   const lvB=(L.lv?`<span class="pbadge">${esc(L.lv.i)} ${esc(L.lv.n)}</span>`:'');
   const pinfo=(no||pl.length||gB)?`<div class="pinfo">${no?`<div class="pib"><small>رقم العضوية</small><b>${esc(S.access[uid].no)}#</b></div>`:''}${pl.length?`<div class="pib"><small>المركز</small><div class="pch">${pl.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}${gB?`<div class="pib wide"><small>القروبات</small><div class="pch">${gB}</div></div>`:''}</div>`:'';
-  const fq=(()=>{try{const q=fRankOf(uid);return q?`<span class="pbadge" style="background:#ffd9ea;color:#a3205f">⚽ Bibi's Fantasy: المركز ${q.rank} من ${q.of} · ${q.tot} نقطة</span>`:''}catch(e){return ''}})();
   const hon=(L.honor?`<span class="pbadge">${esc(L.cfg.honor.i)} ${esc(L.cfg.honor.n)}</span>`:'')+L.custom.map(c=>`<span class="pbadge">🎖 ${esc(c)}</span>`).join('');
   const rk=Object.keys(S.rock).filter(k=>rockWinners(k).includes(uid)).length;
   const cell=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
@@ -2316,12 +2282,12 @@ function renderPlayerHead(){
   const ban=bi&&bi.active?`<div class="pban">⛔ عقوبة حرمان من اللعب<br>النوع: ${esc(bi.b.reason||'—')}<br>الحرمان: ${bi.b.games} ${bi.b.games>10?'':'مباراة'} · المتبقي: ${bi.left}</div>`:'';
   const pm=pmOf(uid);const nPh=pm.filter(x=>x.kind!=='reel').length,nRl=pm.filter(x=>x.kind==='reel').length;
   const hl=(ic,v,l,cls='')=>`<div class="hl ${cls}"><i>${ic}</i><span>${l}</span></div>`;
-  const hls=[hl(`<b>${+statScore(t,gk).toFixed(1)}</b>`,'','نقاط'),L.lv?hl(esc(L.lv.i),'',esc(L.lv.n)):'',(t.mv||0)?hl(`🌟<small>${t.mv}</small>`,'','رجل المباراة'):'',rk?hl(`🛡<small>${rk}</small>`,'','صخرة'):'',(t.g+t.a)?hl(`<b>${t.g+t.a}</b>`,'','مساهمات'):'',(()=>{try{const q=fRankOf(uid);return q?hl(`<img src="/fantasy-nav.png" alt="" width="26" height="30">`,'','Fantasy #'+q.rank,'fz'):''}catch(e){return ''}})()].join('');
+  const hls=[hl(`<b>${+statScore(t,gk).toFixed(1)}</b>`,'','نقاط'),L.lv?hl(esc(L.lv.i),'',esc(L.lv.n)):'',(t.mv||0)?hl(`🌟<small>${t.mv}</small>`,'','رجل المباراة'):'',rk?hl(`🛡<small>${rk}</small>`,'','صخرة'):'',(t.g+t.a)?hl(`<b>${t.g+t.a}</b>`,'','مساهمات'):'',''].join('');
   $('#plHead').innerHTML=`<div class="pf2"><div class="pf2c"><svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 Q100 40 200 80 T400 50 V120 H0Z" fill="rgba(255,210,63,.16)"/><circle cx="340" cy="26" r="46" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/><circle cx="340" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/></svg></div>${gear}
     <div class="pf2top"><div class="pf2av ${pm.some(x=>x.st==='ok')?'ring':''}">${avatar(uid,'big')}</div>
       <div class="pf2n"><div><b>${t.n}</b><span>مباراة</span></div><div><b>${t.g}</b><span>أهداف</span></div><div><b>${gk?t.sv:t.a}</b><span>${gk?'تصديات':'تمريرات'}</span></div></div></div>
     <h3 class="pn">${esc(nameOf(uid))}</h3>
-    <div class="pmeta">${lvB}${fq}${hon}</div>${pinfo}${gLv?`<div class="pleave">${gLv}</div>`:''}
+    <div class="pmeta">${lvB}${hon}</div>${pinfo}${gLv?`<div class="pleave">${gLv}</div>`:''}
     ${uid===myId?'<div class="sub">هذا ملفك</div>':''}${uid===myId&&!isAdmin()?'<div class="row" style="justify-content:center"><button class="ghost" data-cmpopen="1">🚩 رفع شكوى لبوبيبي</button></div>':''}
     <div class="pf2hl">${hls}</div></div>
     ${ban}${emH}${phH}${msg?`<div class="msg">${msg}</div>`:''}`;
@@ -3783,295 +3749,6 @@ function totalsP(uid,pred,only){
   for(const k of Object.keys(S.rock)){if(only&&k!==only)continue;if(rockWinners(k).includes(uid)){const mm=S.matches.find(x=>x.id===k);if(mm&&isFB(mm)&&isDone(mm)&&pred(mm.date||'')&&inGrpF(mm))rk++}}
   return {n,g,a,sv,svc,win,csp,mv,rk,np,gkb};
 }
-/* ================= Bibi's Fantasy ================= */
-const FAN_BUDGET=60,FAN_COLS=['#2e7d4f','#c0562b','#1f5fbf','#d4a017','#7a4fb0','#222222','#e9e9e9','#c0392b','#16a5a5','#e0679d'];
-const FKW=3*3600000;
-const fAdd=(d,n)=>new Date(new Date(d+'T00:00:00Z').getTime()+n*864e5).toISOString().slice(0,10);
-const fDays=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);
-const fRid=ms=>{const d=new Date(ms+FKW);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()-5+7)%7));return d.toISOString().slice(0,10)};
-const FEXC=Date.UTC(2026,10,19,23,0,0);
-const fCur=()=>fRid(Date.now()),fNext=()=>Date.now()<FEXC?'2026-11-20':fAdd(fCur(),7);
-const FCAT={gk:'حارس',def:'مدافع',mid:'وسط',fwd:'مهاجم'};
-function fCats(u){
-  const r=new Set();
-  for(const c of posList(u)){for(const [nm,codes] of POS)if(codes.includes(c))r.add(nm==='حراسة'?'gk':nm==='دفاع'?'def':nm==='وسط'?'mid':'fwd')}
-  return r.size?[...r]:['mid'];
-}
-const fEligibleIds=()=>Object.keys(S.access).filter(u=>S.access[u]&&S.access[u].status==='ok'&&+S.access[u].no>0);
-const fCfg=()=>{const k=Object.keys(S.fround||{}).sort().pop();return k?S.fround[k]:null};
-const fNo=u=>+((S.access[u]||{}).no)||0;
-const fLum=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255};
-function fShirt(col,no,empty){
-  const f=empty?'none':col,tc=fLum(col)>0.6?'#222':'#fff';
-  return `<svg viewBox="0 0 64 60" class="fsh"><path d="M20 4 L8 10 L2 24 L12 28 L16 22 L16 56 L48 56 L48 22 L52 28 L62 24 L56 10 L44 4 C42 9 38 12 32 12 C26 12 22 9 20 4Z" fill="${f}" stroke="${empty?'#ffffffaa':'#00000066'}" stroke-width="${empty?2:1.5}" ${empty?'stroke-dasharray="4 3"':''}/><text x="32" y="${empty?38:40}" text-anchor="middle" font-size="${empty?22:no>9?17:19}" font-weight="800" fill="${empty?'#ffffffcc':tc}">${empty?'+':no||''}</text></svg>`;
-}
-/* ----- النقاط ----- */
-let fMemo=new Map();
-function fPlPts(u,rid){
-  const k=u+'|'+rid;if(fMemo.has(k))return fMemo.get(k);
-  const hi=fAdd(rid,7);let best=null;
-  for(const m of S.matches){
-    if(m.priv||!isFB(m)||!isDone(m))continue;const d=m.date||'';if(d<rid||d>=hi)continue;
-    const t=totalsP(u,()=>true,m.id);if(t.n>0){const p=statScore(t,hasGK(u));best=best==null?p:Math.max(best,p)}
-  }
-  fMemo.set(k,best);return best;
-}
-const fEff=(doc,R)=>{if(!doc||!doc.r)return null;const k=Object.keys(doc.r).filter(x=>x<=R).sort().pop();return k?doc.r[k]:null};
-function fRound(doc,R){
-  const e=fEff(doc,R);if(!e)return null;
-  const P=u=>fPlPts(u,R),stp=e.st.map(P),bnp=e.bn.map(P);
-  let sum=0;const subIn=[],out=[];
-  stp.forEach(p=>{sum+=p||0});
-  if(e.bb){bnp.forEach((p,i)=>{if(p!=null){sum+=p;subIn.push(e.bn[i])}})}
-  else{
-    if(stp[0]==null&&bnp[0]!=null){sum+=bnp[0];subIn.push(e.bn[0]);out.push(e.st[0])}
-    const miss=[1,2,3,4,5].filter(i=>stp[i]==null);
-    if(miss.length&&bnp[1]!=null){
-      const b=e.bn[1];
-      for(const i of miss){
-        const ok=i===5?fPos(b).includes('fwd'):!!fForm(e.st.slice(1,5).map((u,j)=>j+1===i?b:u));
-        if(ok){sum+=bnp[1];subIn.push(b);out.push(e.st[i]);break}
-      }
-    }
-  }
-  let capU='',capB=0;const cp=P(e.cap);
-  if(cp!=null){capU=e.cap;capB=cp}else{const vp=P(e.vc);if(vp!=null){capU=e.vc;capB=vp}}
-  sum+=capB;
-  return {total:sum,stp,bnp,subIn,out,capU,capB,e};
-}
-function fRounds(doc){
-  if(!doc||!doc.r)return [];const ks=Object.keys(doc.r).sort();if(!ks.length)return [];
-  const a=[];for(let k=ks[0];k<=fCur();k=fAdd(k,7))a.push(k);return a;
-}
-const fTotal=doc=>fRounds(doc).reduce((s,R)=>{const r=fRound(doc,R);return s+(r?r.total:0)},0);
-function fAvail(doc,T){
-  const ks=Object.keys((doc&&doc.r)||{}).filter(k=>k<T).sort();if(!ks.length)return 99;
-  let a=2;for(let k=ks[0];fAdd(k,7)<=T;k=fAdd(k,7))a=2+Math.min(1,Math.max(0,a-((doc.r[k]&&doc.r[k].tu)||0)));return a;
-}
-function fChip(doc,T,which){
-  const l=Object.keys((doc&&doc.r)||{}).filter(k=>k!==T&&doc.r[k][which]).sort().pop();
-  const need=which==='wc'?91:28;if(!l)return {ok:true};
-  const d=fDays(l,T);return d>=need?{ok:true,last:l}:{ok:false,left:need-d,last:l};
-}
-/* ----- الأسعار: يحسبها الأدمن مرة بأول فتح لكل جولة ----- */
-let fPriceBusy=false;
-function fMaybePrices(){
-  if(!isAdmin()||fPriceBusy||!S.ready.fround||!S.ready.stats||!S.ready.access||!S.ready.players||!S.matches.length)return;
-  const cur=fCur();if(S.fround&&S.fround[cur]&&S.fround[cur].v>=2)return;
-  const ids=fEligibleIds();if(!ids.length)return;
-  fPriceBusy=true;
-  const rows=ids.map(u=>{const t=totalsP(u,()=>true);return {u,n:t.n,avg:t.n?statScore(t,hasGK(u))/t.n:0}});
-  const ranked=rows.filter(r=>r.n>0).sort((a,b)=>a.avg-b.avg),prices={},pos={};
-  ranked.forEach((r,i)=>{prices[r.u]=ranked.length>1?Math.round((5+10*Math.pow(i/(ranked.length-1),2.5))*2)/2:8});
-  rows.filter(r=>!r.n).forEach(r=>{prices[r.u]=5.5});
-  ids.forEach(u=>{pos[u]=fCats(u)});
-  db.doc('fround/'+cur).set({prices,pos,v:2,ts:Date.now()}).then(()=>{S.fround[cur]={prices,pos,v:2,ts:Date.now()};if(!$('#v-fantasy').hidden)renderFantasy()}).catch(()=>{}).finally(()=>{fPriceBusy=false});
-}
-/* ----- الواجهة ----- */
-let fTab='team',fd=null,fdKey='',fRd='',fScope='all',fSlot='',fMsg='';
-/* تشكيلة مرنة: حارس + 4 ميدان (2–3 مدافعين و1–2 وسط) + مهاجم واحد */
-const fPos=u=>{const c=fCfg();return (c&&c.pos&&c.pos[u])||[]};
-function fForm(four){
-  const combos=[];for(let m=0;m<16;m++){const c=[0,1,2,3].map(j=>(m>>j)&1?'def':'mid');const d=c.filter(x=>x==='def').length;if(d>=2&&d<=3)combos.push([d,c])}
-  combos.sort((a,b)=>a[0]-b[0]);
-  for(const [d,c] of combos){if(c.every((x,j)=>!four[j]||fPos(four[j]).includes(x)))return c}
-  return null;
-}
-const fDefForm=['def','def','mid','mid'];
-function fDraftInit(){
-  const doc=S.fantasy[myId]||{r:{}},T=fNext(),own=doc.r&&doc.r[T],e=own||fEff(doc,T);
-  const key=T+'|'+(own?own.ts:0)+'|'+Object.keys(doc.r||{}).length;
-  if(fd&&fdKey===key||fd&&fd.dirty&&fd.T===T)return;
-  fd={T,st:e?e.st.slice():Array(6).fill(''),bn:e?e.bn.slice():['',''],cap:e?e.cap:'',vc:e?e.vc:'',col:doc.col||'#2e7d4f',wc:!!(own&&own.wc),bb:!!(own&&own.bb),dirty:false};fdKey=key;
-}
-function fBase(T){const doc=S.fantasy[myId];if(!doc||!doc.r)return null;const k=Object.keys(doc.r).filter(x=>x<T).sort().pop();return k?doc.r[k]:null}
-function fPrice(u){const c=fCfg();return c&&c.prices&&typeof c.prices[u]==='number'?c.prices[u]:null}
-function fPaid(u,base){return !fd.wc&&base&&base.pp&&[...base.st,...base.bn].includes(u)&&typeof base.pp[u]==='number'?base.pp[u]:fPrice(u)}
-function fCost(base,skip){return [...fd.st,...fd.bn].reduce((s,u,i)=>s+(u&&u!==skip?(fPaid(u,base)||0):0),0)}
-function fSlotUid(k){return k[0]==='s'?fd.st[+k[1]]:fd.bn[+k[1]]}
-function fSlotCats(k){return k[0]==='s'?(k[1]==='0'?['gk']:k[1]==='5'?['fwd']:['def','mid']):k[1]==='0'?['gk']:['def','mid','fwd']}
-function fSlotBtn(k,u,o){
-  const cap=o.cap===u&&u?'<i class="fcb">C</i>':o.vc===u&&u?'<i class="fcb v">V</i>':'';
-  const empty=!u,nm=u?nameOf(u):'';
-  const sub=o.pts?(o.pts[k]!=null?(u&&o.cap===u?`<small class="fp pt cx">${o.pts[k]*2}<i dir="ltr">×2</i></small>`:`<small class="fp pt">${o.pts[k]}</small>`):`<small class="fp pt z">—</small>`):(u?`<small class="fp">${(fPrice(u)!=null?fPaid(u,o.base):'')}</small>`:`<small class="fp">${k[0]==='s'&&k[1]>='1'&&k[1]<='4'?FCAT[(o.f||fDefForm)[+k[1]-1]]:fSlotCats(k).length>1?'لاعب ميدان':FCAT[fSlotCats(k)[0]]}</small>`);
-  return `<button class="fs ${empty?'em':''} ${o.dim&&o.dim.has(u)?'dim':''}" data-fs="${k}" ${o.view?'disabled':''}>${cap}${fShirt(o.col,fNo(u),empty)}<span class="fnm">${esc(nm)}</span>${sub}</button>`;
-}
-function fPitchSvg(){
-  const L='<rect x="10" y="10" width="280" height="480" rx="10"/><line x1="10" y1="250" x2="290" y2="250"/><circle cx="150" cy="250" r="40"/><rect x="78" y="10" width="144" height="64"/><rect x="114" y="10" width="72" height="26"/><path d="M112 74 A38 38 0 0 0 188 74"/><rect x="78" y="426" width="144" height="64"/><rect x="114" y="464" width="72" height="26"/><path d="M112 426 A38 38 0 0 1 188 426"/><path d="M10 22 A12 12 0 0 0 22 10M278 10 A12 12 0 0 0 290 22M10 478 A12 12 0 0 1 22 490M278 490 A12 12 0 0 1 290 478"/><rect x="126" y="3" width="48" height="7" rx="2"/><rect x="126" y="490" width="48" height="7" rx="2"/>';
-  return `<svg class="pls" viewBox="0 0 300 500" preserveAspectRatio="none" aria-hidden="true"><g class="plg" fill="none" stroke="#ff4f9a" stroke-width="5">${L}</g><g fill="none" stroke="#ffd1e6" stroke-width="1.8" opacity=".9">${L}</g><circle cx="150" cy="250" r="2.6" fill="#ffd1e6"/></svg>`;
-}
-function fPitch(sq,o0){
-  const f=fForm(sq.st.slice(1,5))||fDefForm,o={...o0,f};
-  const g=(k)=>fSlotBtn(k,k[0]==='s'?sq.st[+k[1]]:sq.bn[+k[1]],o);
-  const ds=[1,2,3,4].filter(i=>f[i-1]==='def'),ms=[1,2,3,4].filter(i=>f[i-1]==='mid');
-  return `<div class="pitch">${fPitchSvg()}<div class="pitrows"><div class="prow">${g('s5')}</div><div class="prow">${ms.map(i=>g('s'+i)).join('')}</div><div class="prow">${ds.map(i=>g('s'+i)).join('')}</div><div class="prow">${g('s0')}</div></div></div>
-  <div class="bench"><b>الاحتياط</b><div class="prow">${g('b0')}${g('b1')}</div></div>`;
-}
-function renderFantasy(){
-  const el=$('#fanPage');if(!el)return;
-  if(!myId){el.innerHTML='<div class="none">سجّل دخولك</div>';return}
-  fMemo=new Map();fMaybePrices();
-  const cfg=fCfg(),T=fNext(),cur=fCur();
-  const warn=isAdmin()?(()=>{const ok=Object.keys(S.access).filter(u=>S.access[u]&&S.access[u].status==='ok');const nn=ok.filter(u=>!(+S.access[u].no>0)),np=ok.filter(u=>!posList(u).length);ensureNames(nn.concat(np));return (nn.length?`<div class="msg ban">⚠️ ${nn.length} لاعب بدون رقم عضوية ما يظهرون باللعبة: ${nn.map(u=>esc(nameOf(u))).join('، ')}</div>`:'')+(np.length?`<div class="msg">ℹ️ ${np.length} لاعب بدون مركز يعتبرون «وسط» باللعبة.</div>`:'')})():'';
-  const left=(()=>{const ms=(T==='2026-11-20'?FEXC:new Date(T+'T00:00:00Z').getTime()-FKW)-Date.now(),h=Math.max(0,Math.floor(ms/36e5));return h>=24?Math.floor(h/24)+' يوم و'+(h%24)+' ساعة':h+' ساعة'})();
-  const head=`<div class="flogo"><img src="/fantasy-logo.png" alt="Bibi's Fantasy" width="190" height="190"></div><div class="card fh"><div><b>الجولة الحالية</b> من الجمعة ${esc(cur)}</div><div class="hint">تعديل تشكيلة الجولة القادمة يقفل بعد ${left} ${T==='2026-11-20'?'(الجمعة 2 الفجر بتوقيت الكويت، لهذي الجولة فقط)':'(الجمعة 00:00 بتوقيت الكويت)'}</div></div>`;
-  const tabs=[['team','🧢 تشكيلتي'],['pts','📊 النقاط'],['lb','🏆 الترتيب'],['rules','📜 القواعد']].map(([k,l])=>`<button data-ftab="${k}" class="${fTab===k?'on':''}">${l}</button>`).join('');
-  let body='';
-  if(!cfg){body=`<div class="none">الأسعار ما تحدثت للحين. ${isAdmin()?'جاري تحديثها...':'تظهر اللعبة بعد ما يفتح الأدمن الموقع.'}</div>`}
-  else if(fTab==='team')body=fTeamTab(cfg,T);
-  else if(fTab==='pts')body=fPtsTab();
-  else if(fTab==='lb')body=fLbTab();
-  else body=fRulesTab();
-  el.innerHTML=warn+head+`<div class="seg fseg">${tabs}</div>`+body;
-}
-function fTeamTab(cfg,T){
-  fDraftInit();const doc=S.fantasy[myId]||{r:{}},base=fBase(T);
-  if(!(S.access[myId]&&S.access[myId].status==='ok'))return '<div class="none">اللعبة للأعضاء المعتمدين فقط</div>';
-  const cost=fCost(base),rem=FAN_BUDGET-cost;
-  const baseSet=base?[...base.st,...base.bn]:null,mine=[...fd.st,...fd.bn].filter(Boolean);
-  const used=baseSet&&!fd.wc?mine.filter(u=>!baseSet.includes(u)).length:0,avail=fAvail(doc,T);
-  const wc=fChip(doc,T,'wc'),bb=fChip(doc,T,'bb');
-  const chip=(k,lab,ic,st)=>`<button class="chip ${fd[k]?'on':''}" data-fchip="${k}" ${!st.ok&&!fd[k]?'disabled':''}>${ic} ${lab}${fd[k]?' ✓':''}${!st.ok&&!fd[k]?` <small>(بعد ${st.left} يوم)</small>`:''}</button>`;
-  const cols=FAN_COLS.map(c=>`<button class="fcol ${fd.col===c?'on':''}" data-fcol="${c}" style="background:${c}" aria-label="لون"></button>`).join('');
-  const full=fd.st.every(Boolean)&&fd.bn.every(Boolean);
-  return fCurBox(doc)+`<div class="fstat"><div><small>الميزانية المتبقية</small><b class="${rem<0?'neg':''}">${rem.toFixed(1)}</b></div><div><small>التبديلات</small><b class="${!fd.wc&&baseSet&&used>avail?'neg':''}">${fd.wc?'∞':baseSet?used+' / '+avail:'مفتوحة'}</b></div><div><small>قيمة التشكيلة</small><b>${cost.toFixed(1)}</b></div></div>
-  ${fPitch(fd,{edit:true,col:fd.col,cap:fd.cap,vc:fd.vc,base})}
-  <div class="card"><b>🧥 لون التيشيرت</b><div class="fcols">${cols}</div></div>
-  <div class="card"><b>⚡ القدرات الخاصة</b><div class="row wrap">${chip('wc','وايلد كارد','🃏',wc)}${chip('bb','بنش بوست','🚀',bb)}</div><div class="hint">وايلد كارد: تغيير كامل بدون حد للتبديلات (مرة كل 90 يوم). بنش بوست: نقاط البدلاء تنحسب لهذي الجولة (مرة بالشهر). ما يستخدمان معًا.</div></div>
-  ${fMsg?`<div class="msg ${fMsg[0]==='✅'?'':'ban'}">${esc(fMsg)}</div>`:''}
-  <div class="row"><button id="fSave" ${full&&fd.cap&&fd.vc?'':'disabled'}>💾 احفظ التشكيلة للجولة القادمة</button>${doc.r&&doc.r[T]?'<button class="ghost" data-fundo="1">↩ تراجع</button>':''}</div>
-  <div class="hint">${doc.r&&doc.r[T]?'تشكيلتك محفوظة للجولة القادمة، وتقدر تتراجع أو تعدّل لين الإغلاق. بعد الإغلاق تتعطل وتنتشر تشكيلتك بالترتيب.':'بعد الإغلاق ما تقدر تعدّل، وتنتشر تشكيلتك بالترتيب.'}</div>
-  <div class="hint">${full?(fd.cap&&fd.vc?'جاهزة للحفظ.':'اختر كابتن ونائب كابتن (اضغط لاعب أساسي).'):'عبّي كل الخانات (6 أساسيين و2 احتياط).'} · الجولة القادمة تبدأ الجمعة ${esc(T)}.</div>`;
-}
-function fRoundView(doc,rd){
-  const r=fRound(doc,rd),e=r.e,pts={};e.st.forEach((u,i)=>pts['s'+i]=r.stp[i]);e.bn.forEach((u,i)=>pts['b'+i]=r.bnp[i]);
-  const dim=new Set(e.bn.filter(u=>!r.subIn.includes(u)));
-  return `<div class="fstat"><div><small>مجموع الجولة</small><b>${r.total}</b></div><div><small>المجموع الكلي</small><b>${fTotal(doc)}</b></div></div>
-  ${fPitch(e,{view:true,col:(doc&&doc.col)||'#2e7d4f',cap:r.capU,vc:'',pts,dim})}
-  <div class="hint">${e.bb?'🚀 بنش بوست مفعّل: نقاط الاحتياط محسوبة. ':''}${r.out.length?'🔄 دخل الاحتياط بدل لاعب ما لعب. ':''}${r.capU?'الكابتن '+(r.capU===e.cap?'':'(نائبه) ')+esc(nameOf(r.capU))+' نقاطه ×2 (+'+r.capB+'). ':'ما لعب الكابتن ولا نائبه. '}نقاط اللاعب = أعلى مباراة له بالجولة، وما لعب = —، والاحتياط الباهت ما دخل بالحساب.</div>`;
-}
-const fRdSel=(rs,cur,id)=>`<select id="${id}">${rs.slice().reverse().map(k=>`<option value="${k}" ${k===cur?'selected':''}>جولة ${k}${k===fCur()?' (الحالية)':''}</option>`).join('')}</select>`;
-function fCurBox(doc){
-  const cur=fCur();if(!fRounds(doc).length)return '';
-  const r=fRound(doc,cur);if(!r)return '';
-  return `<div class="fstat fcur"><div><small>نقاط الجولة الحالية</small><b>${r.total}</b></div><div><small>مجموعك الكلي</small><b>${fTotal(doc)}</b></div></div>`;
-}
-function fRankOf(u){
-  const ids=Object.keys(S.fantasy).filter(x=>fRounds(S.fantasy[x]).length);if(!ids.includes(u))return null;
-  const rows=fLbRows(ids);const i=rows.findIndex(r=>r.u===u);return {rank:i+1,of:rows.length,tot:rows[i].tot};
-}
-function fPtsTab(){
-  const doc=S.fantasy[myId],rs=fRounds(doc);
-  if(!rs.length)return '<div class="none">لسه ما عندك جولات. احفظ تشكيلتك، وتبدأ نقاطك من أول جولة بعد الإغلاق.</div>';
-  if(!fRd||!rs.includes(fRd))fRd=rs[rs.length-1];
-  return `<div class="card">${fRdSel(rs,fRd,'fRd')}</div>`+fRoundView(doc,fRd);
-}
-let fvUid='',fvRd='';
-function fOpenView(u){
-  fvUid=u;fvRd='';ensureNames([u]);fRenderView();$('#dFanV').showModal();
-}
-function fRenderView(){
-  fMemo=new Map();const doc=S.fantasy[fvUid],rs=fRounds(doc);
-  if(!rs.length){$('#fanVBody').innerHTML=`<h3>${esc(nameOf(fvUid))}</h3><div class="none">ما سجّل تشكيلة بعد</div>`;return}
-  if(!fvRd||!rs.includes(fvRd))fvRd=rs[rs.length-1];
-  $('#fanVBody').innerHTML=`<div class="fvh">${avatar(fvUid)}<h3>${esc(nameOf(fvUid))}</h3></div>${fRdSel(rs,fvRd,'fvRd')}`+fRoundView(doc,fvRd);
-}
-function fLbRows(ids){
-  return ids.map(u=>{const d=S.fantasy[u];const rs=fRounds(d);const last=rs.length?fRound(d,rs[rs.length-1]):null;return {u,tot:fTotal(d),last:last?last.total:0,has:!!rs.length}}).sort((a,b)=>b.tot-a.tot||b.last-a.last);
-}
-function fLbTab(){
-  const gs=actGroups().filter(([id,g])=>g&&(isAdmin()||(g.members||[]).includes(myId)));
-  if(fScope!=='all'&&!gs.some(([id])=>id===fScope))fScope='all';
-  const scopes=[['all','🌍 العام'],...gs.map(([id,g])=>[id,'👥 '+g.name])];
-  const ids=fScope==='all'?Object.keys(S.fantasy).filter(u=>fRounds(S.fantasy[u]).length):(S.groups[fScope].members||[]);
-  ensureNames(ids);const rows=fLbRows(ids);
-  return `<div class="seg fseg">${scopes.map(([k,l])=>`<button data-fscope="${esc(k)}" class="${fScope===k?'on':''}">${esc(l)}</button>`).join('')}</div>`+
-  (rows.length?'<div class="hint">اضغط على اسم المشترك لتشوف تشكيلته ونتائجه</div>'+rows.map((r,i)=>`<div class="lb ${r.u===myId?'mine':''}" data-fv="${esc(r.u)}" style="cursor:pointer"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span>${avatar(r.u)}<div class="nm">${esc(nameOf(r.u))}<small>${r.has?'آخر جولة: '+r.last:'ما سجّل تشكيلة'}</small></div><span class="val">${r.tot}</span></div>`).join(''):'<div class="none">ما فيه مشاركين بعد</div>');
-}
-function fRulesTab(){
-  return `<div class="card rules"><b>طريقة اللعب</b><ul>
-  <li>تختار 8 لاعبين: 6 أساسيين (حارس + مهاجم واحد + 4 ميدان بتشكيلة مرنة: 2–3 مدافعين و1–2 وسط) و2 احتياط (حارس + لاعب ميدان). التشكيلة تتغير حسب اختيارك، مثلًا بدّل وسط بمدافع احتياط فتصير 3 مدافعين ووسط.</li>
-  <li>الميزانية ${FAN_BUDGET}. السعر من 5 إلى 15 حسب متوسط نقاط اللاعب بمنحنى حاد (القمة غالية جدًا، فما تقدر تجمع أفضل ثلاثة بتشكيلة وحدة)، واللاعب الجديد 5.5. الأسعار تتحدث كل جولة، وسعرك للاعب يثبت عند شرائه.</li>
-  <li>الجولة أسبوع كامل يبدأ الجمعة. تعديل الجولة القادمة يقفل الجمعة 00:00 بتوقيت الكويت.</li>
-  <li>نقاط اللاعب بالجولة = أعلى نقاط حصلها بمباراة واحدة. من ما لعب ياخذ صفر ويدخل بدله الاحتياط حسب المركز.</li>
-  <li>الكابتن نقاطه ×2. إذا ما لعب، ينتقل الضعف لنائب الكابتن.</li>
-  <li>تبديلان بكل جولة، ويتراكم تبديل واحد فقط من غير المستعمل (الأقصى 3).</li>
-  <li>🃏 وايلد كارد مرة كل 90 يوم: تغيّر التشكيلة كلها بدون حد، وتتسعّر بأسعار اليوم ضمن الميزانية.</li>
-  <li>🚀 بنش بوست مرة بالشهر: نقاط الاحتياط تنحسب لجولة واحدة.</li>
-  <li>النقاط نفس نقاط الموقع (أهداف، تمريرات، تصديات، شباك نظيف، صخرة الدفاع، رجل المباراة...).</li></ul></div>`;
-}
-function fSwapOpts(k){
-  /* تبديل أساسي/احتياط مع بقاء التشكيلة صالحة */
-  const pos=fPos,res=[],b1=fd.bn[1];
-  const can=(i,u)=>{if(!u)return false;if(i===5)return pos(u).includes('fwd');return !!fForm(fd.st.slice(1,5).map((x,j)=>j+1===i?u:x))};
-  if(k[0]==='s'){
-    const i=+k[1];
-    if(i===0){if(fd.bn[0]&&pos(fd.bn[0]).includes('gk'))res.push(['b0',fd.bn[0]])}
-    else if(can(i,b1))res.push(['b1',b1]);
-  }else if(k[1]==='0'){if(fd.st[0]&&pos(fd.st[0]).includes('gk')&&pos(fd.bn[0]).includes('gk'))res.push(['s0',fd.st[0]])}
-  else{for(let i=1;i<=5;i++){const u=fd.st[i];if(u&&can(i,b1))res.push(['s'+i,u])}}
-  return res;
-}
-function fSwapRow(k,cur){
-  const o=fSwapOpts(k);if(!o.length)return '';
-  return `<div class="hint">بدّل مع ${k[0]==='s'?'الاحتياط':'أساسي'}:</div><div class="row wrap">${o.map(([k2,u])=>`<button class="chip" data-fswap="${k2}">🔄 ${esc(nameOf(u))}</button>`).join('')}</div>`;
-}
-function fOpenPicker(k){
-  fSlot=k;const cfg=fCfg(),base=fBase(fd.T),cats=fSlotCats(k),cur=fSlotUid(k);
-  const rem=FAN_BUDGET-fCost(base,cur);
-  let ids=Object.keys(cfg.prices).filter(u=>(cfg.pos[u]||[]).some(c=>cats.includes(c)));
-  if(k[0]==='s'&&+k[1]>=1&&+k[1]<=4)ids=ids.filter(u=>fForm(fd.st.slice(1,5).map((x,j)=>j+1===+k[1]?u:x)));
-  ensureNames(ids);
-  const taken=new Set([...fd.st,...fd.bn].filter(x=>x&&x!==cur));
-  ids.sort((a,b)=>cfg.prices[b]-cfg.prices[a]||nameOf(a).localeCompare(nameOf(b),'ar'));
-  const isSt=k[0]==='s';
-  $('#fanBody').innerHTML=`<h3>${cur?'🔄 بدّل '+esc(nameOf(cur)):(cats.length>1?'اختر لاعب ميدان':'اختر '+FCAT[cats[0]])}</h3><div class="hint">${cur?'اختر لاعبًا بديلًا من القائمة. ':''}المتبقي من الميزانية: <b>${rem.toFixed(1)}</b></div>
-  ${cur?fSwapRow(k,cur):''}
-  ${cur?`<div class="row wrap">${isSt?`<button class="ghost" data-fcap="${esc(cur)}">👑 كابتن</button><button class="ghost" data-fvc="${esc(cur)}">🅥 نائب</button>`:''}<button class="ghost" data-fclear="1">إزالة اللاعب</button></div>`:''}
-  <div class="pklist">${ids.map(u=>{const p=cfg.prices[u],pay=fd.wc||!fBase(fd.T)||![...(base?base.st:[]),...(base?base.bn:[])].includes(u)?p:fPaid(u,base),dis=taken.has(u)||pay>rem+1e-9;return `<button class="pk ${dis?'dis':''}" data-fpick="${esc(u)}" ${dis?'disabled':''}>${avatar(u,'sm')}<span class="pkn">${esc(nameOf(u))}<small>#${fNo(u)} · ${(cfg.pos[u]||[]).map(c=>FCAT[c]).join('/')}${taken.has(u)?' · مختار':''}</small></span><b>${pay.toFixed(1)}</b></button>`}).join('')||'<div class="none">لا يوجد لاعبين بهذا المركز</div>'}</div>`;
-  $('#dFan').showModal();
-}
-document.addEventListener('click',e=>{
-  const fv=e.target.closest('[data-fv]');if(fv){fOpenView(fv.dataset.fv);return}
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ftab){fTab=b.dataset.ftab;fMsg='';renderFantasy();return}
-  if(b.dataset.fscope){fScope=b.dataset.fscope;renderFantasy();return}
-  if(b.dataset.fs&&fd){fOpenPicker(b.dataset.fs);return}
-  if(b.dataset.fpick&&fd){
-    const u=b.dataset.fpick,k=fSlot;
-    if(k[0]==='s'){const old=fd.st[+k[1]];fd.st[+k[1]]=u;if(fd.cap===old)fd.cap='';if(fd.vc===old)fd.vc=''}else fd.bn[+k[1]]=u;
-    fd.dirty=true;fMsg='';$('#dFan').close();renderFantasy();return;
-  }
-  if(b.dataset.fswap&&fd){
-    const a=fSlot,c=b.dataset.fswap,A=fSlotUid(a),B=fSlotUid(c);
-    const set=(k,u)=>{if(k[0]==='s')fd.st[+k[1]]=u;else fd.bn[+k[1]]=u};
-    set(a,B);set(c,A);
-    for(const x of [A,B]){if(fd.cap===x&&!fd.st.includes(x))fd.cap='';if(fd.vc===x&&!fd.st.includes(x))fd.vc=''}
-    fd.dirty=true;fMsg='';$('#dFan').close();renderFantasy();return;
-  }
-  if(b.dataset.fundo&&fd){
-    b.disabled=true;fMsg='';
-    fetch('/api/write',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({ops:[{op:'set',path:'fantasy/'+myId,data:{t:fd.T,undo:true}}]})})
-      .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){fMsg=j.error||'ما تم التراجع، حاول مرة ثانية'}else{fMsg='✅ تم التراجع عن تشكيلة الجولة القادمة';fd=null;fdKey=''}})
-      .catch(()=>{fMsg='تعذر الاتصال، حاول مرة ثانية'})
-      .finally(async()=>{try{await window.__refreshNow()}catch(e){}renderFantasy()});return;
-  }
-  if(b.dataset.fclear&&fd){const k=fSlot,old=fSlotUid(k);if(k[0]==='s')fd.st[+k[1]]='';else fd.bn[+k[1]]='';if(fd.cap===old)fd.cap='';if(fd.vc===old)fd.vc='';fd.dirty=true;$('#dFan').close();renderFantasy();return}
-  if(b.dataset.fcap&&fd){const u=b.dataset.fcap;if(fd.vc===u)fd.vc='';fd.cap=u;fd.dirty=true;$('#dFan').close();renderFantasy();return}
-  if(b.dataset.fvc&&fd){const u=b.dataset.fvc;if(fd.cap===u)fd.cap='';fd.vc=u;fd.dirty=true;$('#dFan').close();renderFantasy();return}
-  if(b.dataset.fcol&&fd){fd.col=b.dataset.fcol;fd.dirty=true;renderFantasy();return}
-  if(b.dataset.fchip&&fd){const k=b.dataset.fchip;fd[k]=!fd[k];if(fd[k]){fd[k==='wc'?'bb':'wc']=false}fd.dirty=true;renderFantasy();return}
-  if(b.id==='fSave'&&fd){
-    b.disabled=true;fMsg='';
-    const data={t:fd.T,st:fd.st,bn:fd.bn,cap:fd.cap,vc:fd.vc,col:fd.col,wc:fd.wc,bb:fd.bb};
-    fetch('/api/write',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({ops:[{op:'set',path:'fantasy/'+myId,data}]})})
-      .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){fMsg=j.error||'ما انحفظ، حاول مرة ثانية'}else{fMsg='✅ انحفظت تشكيلة الجولة القادمة';fd.dirty=false;fdKey='';playSnd('in')}})
-      .catch(()=>{fMsg='تعذر الاتصال، حاول مرة ثانية'})
-      .finally(async()=>{try{await window.__refreshNow()}catch(e){}renderFantasy()});return;
-  }
-});
-document.addEventListener('change',e=>{if(e.target.id==='fRd'){fRd=e.target.value;renderFantasy()}if(e.target.id==='fvRd'){fvRd=e.target.value;fRenderView()}});
-
 function renderBoardControls(){
   $('#lbMode').innerHTML=[['all','كل الوقت'],['year','السنة'],['month','الشهر']].map(([k,l])=>`<button data-m="${k}" class="${per.mode===k?'on':''}">${l}</button>`).join('');
   const ys=lbYears();
@@ -4883,7 +4560,7 @@ async function init(){
   try{if(user&&user.id)myId=await user.id()}catch(e){}
   if(!db){note('سجّل دخولك عشان تشوف البيانات');return}
   timer=setTimeout(()=>note('البيانات ما وصلت للحين، ممكن تكون قديمة'),10000);
-  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('pmedia','pmedia');sub('complaints','complaints',true);sub('phones','phones',true);sub('wa_queue','wa_queue',true);sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('fantasy','fantasy',true);sub('fround','fround',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);sub('greq','greq',true);sub('gnames','gnames',true);if(isAdmin()){sub('subinv','subinv',true);sub('ninv','ninv',true);sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
+  sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('pmedia','pmedia');sub('complaints','complaints',true);sub('phones','phones',true);sub('wa_queue','wa_queue',true);sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);sub('greq','greq',true);sub('gnames','gnames',true);if(isAdmin()){sub('subinv','subinv',true);sub('ninv','ninv',true);sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
   if(myId&&!isAdmin()){$('#meBtn').hidden=false;$('#bellBtn').hidden=false}
   if(isAdmin()){$('#adminBtn').hidden=false;$('#memBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm')}
   if(user&&user.canEdit&&user.canEdit()){document.querySelectorAll('[data-admin]').forEach(e=>e.classList.add('show'))}
@@ -5070,7 +4747,7 @@ $('#pSave').onclick=async()=>{
 };
 (function(){
   const get=()=>{try{return localStorage.getItem('bibi_theme')||'auto'}catch(e){return 'auto'}};
-  const apply=m=>{const d=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');const t=document.querySelector('meta[name=theme-color]');if(t)t.content=document.body&&document.body.classList.contains('fan')?t.content:(d?'#060E22':'#0B1B3A');const b=document.getElementById('themeBtn');if(b)b.textContent=m==='auto'?'🌓':m==='dark'?'🌙':'☀️'};
+  const apply=m=>{const d=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');const t=document.querySelector('meta[name=theme-color]');if(t)t.content=(d?'#060E22':'#0B1B3A');const b=document.getElementById('themeBtn');if(b)b.textContent=m==='auto'?'🌓':m==='dark'?'🌙':'☀️'};
   window.__applyTheme=apply;
   document.getElementById('themeBtn').onclick=()=>{const n={auto:'dark',dark:'light',light:'auto'}[get()];try{localStorage.setItem('bibi_theme',n)}catch(e){}apply(n);note(n==='auto'?'المظهر: حسب الجهاز':n==='dark'?'المظهر: داكن':'المظهر: فاتح');setTimeout(()=>note(''),1200)};
   try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(get()==='auto')apply('auto')})}catch(e){}
