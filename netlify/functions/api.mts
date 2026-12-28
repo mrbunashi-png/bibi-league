@@ -402,13 +402,13 @@ export default async (req: Request) => {
     if (!admin) return bad('forbidden', 403);
     let b: any; try { b = await req.json(); } catch { return bad('bad json'); }
     const act = String((b && b.act) || ''); const keys: string[] = Array.isArray(b.keys) ? b.keys.map(String).slice(0, 200) : [];
-    if (!['approve', 'skip', 'approveall'].includes(act)) return bad('bad act');
+    if (!['approve', 'skip', 'approveall', 'skipall'].includes(act)) return bad('bad act');
     let n = 0;
     await mutate('wa_queue', (cur) => {
       const o = { ...cur };
       for (const [k, v] of Object.entries<any>(o)) {
         if (!v || v.st !== 'pending') continue;
-        if (act === 'approveall' || keys.includes(k)) { o[k] = { ...v, st: act === 'skip' ? 'skipped' : 'approved', ap: Date.now() }; n++; }
+        if (act === 'approveall' || act === 'skipall' || keys.includes(k)) { o[k] = { ...v, st: (act === 'skip' || act === 'skipall') ? 'skipped' : 'approved', ap: Date.now() }; n++; }
       }
       return o;
     });

@@ -3555,13 +3555,16 @@ function waPanel(){
   const cnt=k=>es.filter(([,x])=>x.st===k).length;const pend=es.filter(([,x])=>x.st==='pending').sort((a,b)=>b[1].ts-a[1].ts);
   const done=cnt('sent'),fail=cnt('failed')+cnt('no_chat');
   const items=pend.slice(0,40).map(([k,x])=>`<div class="waq"><div class="waqh"><b>${esc(nameOf(x.to))}</b><small>${esc(WAKIND[x.k]||x.k)} · ${esc(String(x.p||'').replace(/\d(?=\d{3})/g,'•'))}</small></div><div class="waqt">${esc(String(x.tx||'').slice(0,160))}</div><div class="waqb"><button class="ok" data-waok="${esc(k)}">اعتماد</button><button class="red" data-waskip="${esc(k)}">تخطي</button></div></div>`).join('');
-  return `<details class="okd" ${pend.length?'open':''}><summary>💬 طابور الواتساب (بانتظارك ${pend.length})</summary><div class="hint">ما ينرسل شي قبل اعتمادك. بعد الاعتماد تسحبه بيبي وترسل من رقمك بدفعات صغيرة. تم الإرسال: ${done} · فشل/بدون محادثة: ${fail}</div>${pend.length?`<div class="row"><button class="ok" data-waall="1">اعتماد الكل (${pend.length})</button></div>${items}${pend.length>40?`<div class="hint">يظهر أحدث 40 من ${pend.length}</div>`:''}`:'<div class="empty">ما فيه رسائل بانتظار الاعتماد</div>'}</details>`;
+  return `<details class="okd" ${pend.length?'open':''}><summary>💬 طابور الواتساب (بانتظارك ${pend.length})</summary><div class="hint">ما ينرسل شي قبل اعتمادك. بعد الاعتماد تسحبه بيبي وترسل من رقمك بدفعات صغيرة. تم الإرسال: ${done} · فشل/بدون محادثة: ${fail}</div>${pend.length?`<div class="row"><button class="ok" data-waall="1">اعتماد الكل (${pend.length})</button><button class="red" data-waskipall="1">تخطي الكل (${pend.length})</button></div>${items}${pend.length>40?`<div class="hint">يظهر أحدث 40 من ${pend.length}</div>`:''}`:'<div class="empty">ما فيه رسائل بانتظار الاعتماد</div>'}</details>`;
 }
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-waok],[data-waskip],[data-waall]');if(!b)return;e.stopPropagation();
-  const d=b.dataset;b.disabled=true;
+  const b=e.target.closest('[data-waok],[data-waskip],[data-waall],[data-waskipall]');if(!b)return;e.stopPropagation();
+  const d=b.dataset;
+  if(d.waskipall&&!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد: تخطي الكل؟ (ما ينرسل شي)';setTimeout(()=>{try{delete b.dataset.sure;renderAdmin()}catch(_){}},5000);return}
+  b.disabled=true;
   try{
     if(d.waall)await gPost('wa',{act:'approveall'});
+    else if(d.waskipall)await gPost('wa',{act:'skipall'});
     else await gPost('wa',{act:d.waok?'approve':'skip',keys:[d.waok||d.waskip]});
     try{renderAdmin()}catch(_){}
   }catch(x){note('تعذر تنفيذ الاعتماد');b.disabled=false}
