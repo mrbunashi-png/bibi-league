@@ -812,7 +812,7 @@ html[data-theme=dark] .tdots i{background:#4a5878}html[data-theme=dark] .tdots i
 .mym .myi{display:flex;flex-direction:column;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}.mym .myi span{font-weight:700;font-size:14px}.mym .myi small{color:var(--mute);font-size:12px}
 
 /* بطاقات الإعلانات المضغوطة بعمودين (معتمدة بقرار حمد 25 ديسمبر) */
-#status .vcard{display:flex;align-items:center;justify-content:space-between;gap:10px;border-inline-start:5px solid var(--line)}#status .vmonth{border-inline-start-color:#2a6fdb}#status .vyear{border-inline-start-color:#e0a800}.vcard .vtx{display:flex;flex-direction:column;gap:2px;min-width:0}.vcard .vtx small{color:var(--mute);font-size:11.5px;line-height:1.4}.vcard .vper{font-size:13px;font-weight:700}.vcard .vmine{color:var(--ink,#0b1b3a);font-weight:700}#awBody .vrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);box-sizing:border-box}
+#status .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}#status .vgrid .vcard{margin:0;flex-direction:column;align-items:stretch;justify-content:space-between;padding:10px}#status .vgrid .vcard button{width:100%}#status .vgrid .vcard:only-child{grid-column:1/-1;flex-direction:row;align-items:center}#status .vgrid .vcard:only-child button{width:auto}#status .vcard{display:flex;align-items:center;justify-content:space-between;gap:10px;border-inline-start:5px solid var(--line)}#status .vmonth{border-inline-start-color:#2a6fdb}#status .vyear{border-inline-start-color:#e0a800}.vcard .vtx{display:flex;flex-direction:column;gap:2px;min-width:0}.vcard .vtx small{color:var(--mute);font-size:11.5px;line-height:1.4}.vcard .vper{font-size:13px;font-weight:700}.vcard .vmine{color:var(--ink,#0b1b3a);font-weight:700}#awBody .vrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);box-sizing:border-box}
 #awBody .vrow.bad{border-color:#f0c4c0}
 #awBody .vav{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%}
 #awBody .vav>*{width:44px!important;height:44px!important;max-width:none;flex:none;object-fit:cover}
@@ -2152,12 +2152,14 @@ function renderStatus(){
       const rv=myRock(m.id);
       h+=`<div class="card">🛡 <span>صوّت لصخرة الدفاع<br><small style="color:var(--mute)">${esc(matchTitle(m))} · يقفل منتصف الليل${rv?' · صوتك: '+esc(nameOf(rv)):''}</small></span><button data-mo="${esc(m.id)}">${rv?'غيّر':'صوّت'}</button></div>`;
     }
+    let vh='';
     for(const w of openWindows().sort((a,b)=>(a.type==='month'?0:1)-(b.type==='month'?0:1))){
       const isM=w.type==='month';
       if(!(isM?NP.monthO:NP.yearO))continue;
       const v=myVote(w),left=w.closeMs-now;const minSh=minSharedFor(w.type,w.key);
-      h+=`<div class="card vcard ${isM?'vmonth':'vyear'}"><div class="vtx"><b>${isM?'🗳 التصويت للاعب الشهر':'👑 التصويت للاعب السنة'}</b><div class="vper">${esc(w.label)}</div><small>الشرط: لعبت مع المرشح ${minSh} مباريات أو أكثر ${isM?'هذا الشهر':'داخل قروبك'}</small><small>يقفل ${esc(w.closes)}${(isM?NP.monthC:NP.yearC)&&left<=864e5?' · ⏰ باقي '+hrs(left):''}</small>${v?`<small class="vmine">صوتك: ${esc(nameOf(v))}</small>`:''}</div><button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button></div>`;
+      vh+=`<div class="card vcard ${isM?'vmonth':'vyear'}"><div class="vtx"><b>${isM?'🗳 التصويت للاعب الشهر':'👑 التصويت للاعب السنة'}</b><div class="vper">${esc(w.label)}</div><small>الشرط: لعبت مع المرشح ${minSh} مباريات أو أكثر ${isM?'هذا الشهر':'داخل قروبك'}</small><small>يقفل ${esc(w.closes)}${(isM?NP.monthC:NP.yearC)&&left<=864e5?' · ⏰ باقي '+hrs(left):''}</small>${v?`<small class="vmine">صوتك: ${esc(nameOf(v))}</small>`:''}</div><button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button></div>`;
     }
+    if(vh)h+=`<div class="vgrid">${vh}</div>`;
   }
   if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`;for(const w of openWindows(undefined,true))h+=`<div class="card">👁 <span>من صوّت لمن · ${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}<br><small style="color:var(--mute)">${esc(w.label)}</small></span><button data-vaud="${w.type}|${w.key}">عرض</button></div>`}
   el.innerHTML=h;
@@ -4284,11 +4286,23 @@ function voteAuditHtml(type,key){
     const rows=all.map(x=>({...x,why:voteReason(type,key,x.voter,x.t,pr,pc,mem)})).sort((a,b)=>(a.why?1:0)-(b.why?1:0)||nameOf(a.voter).localeCompare(nameOf(b.voter),'ar'));
     const okN=rows.filter(r=>!r.why).length;
     const voted=new Set(all.map(x=>x.voter));
-    const pend=(mem?[...mem]:regList()).filter(u=>!voted.has(u));
+    const pool=(mem?[...mem]:regList());
+    const pend=pool.filter(u=>!voted.has(u));
+    /* تصنيف اللي ما صوّتوا: يقدر يصوّت (له مرشح مؤهل) / لعب بس ما عنده مرشح مؤهل / ما لعب بالفترة */
+    const canV=[],noC=[],noP=[];
+    pend.forEach(u=>{
+      if(!playedIds(u,pr).size){noP.push(u);return}
+      let c=0;for(const t of pool){if(t!==u&&!voteReason(type,key,u,t,pr,pc,mem))c++}
+      (c?canV:noC).push(c?{u,c}:u);
+    });
+    canV.sort((x,y)=>y.c-x.c);
+    const eligN=canV.length+noC.length;
     return `<h3>👁 ${type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3><div class="sub">${esc(periodName(type,key))} · الأصوات ظاهرة لك أنت بس</div>
-      <div class="hint">صوّتوا ${rows.length} · محسوبة ${okN}${rows.length-okN?` · مرفوضة ${rows.length-okN}`:''} · ما صوّتوا بعد ${pend.length}${okN<VOTE.minVoters?` · ⚠️ الحد الأدنى للأصوات ${VOTE.minVoters}`:''}</div>
+      <div class="hint">صوّتوا ${rows.length} · محسوبة ${okN}${rows.length-okN?` · مرفوضة ${rows.length-okN}`:''} · مؤهلين للتصويت ${eligN} (صوّت ${voted.size}) · ما صوّتوا بعد ${pend.length}${okN<VOTE.minVoters?` · ⚠️ الحد الأدنى للأصوات ${VOTE.minVoters}`:''}</div>
       ${rows.length?rows.map(r=>`<div class="vrow ${r.why?'bad':'good'}"><div class="vav">${avatar(r.voter)}</div><div class="vtxt"><div class="vv">${esc(nameOf(r.voter))}</div><div class="vt">← <b>${esc(nameOf(r.t))}</b></div></div><span class="vst">${r.why?'غير محسوب':'محسوب ✅'}</span>${r.why?`<div class="vwhy">${esc(r.why)}</div>`:''}</div>`).join(''):'<div class="empty">ما صوّت أحد للحين</div>'}
-      ${pend.length?`<details class="okd"><summary>ما صوّتوا (${pend.length})</summary>${pend.map(u=>`<div class="ent"><div class="who">${avatar(u)}<div>${esc(nameOf(u))}</div></div></div>`).join('')}</details>`:''}`;
+      ${canV.length?`<details class="okd" open><summary>يقدرون يصوّتون وما صوّتوا (${canV.length})</summary>${canV.map(x=>`<div class="ent"><div class="who">${avatar(x.u)}<div>${esc(nameOf(x.u))} <small style="color:var(--mute)">· ${x.c} مرشح متاح</small></div></div></div>`).join('')}</details>`:''}
+      ${noC.length?`<details class="okd"><summary>لعبوا بس ما عندهم مرشح مؤهل (${noC.length})</summary>${noC.map(u=>`<div class="ent"><div class="who">${avatar(u)}<div>${esc(nameOf(u))}</div></div></div>`).join('')}</details>`:''}
+      ${noP.length?`<details class="okd"><summary>ما لعبوا بالفترة (${noP.length})</summary>${noP.map(u=>`<div class="ent"><div class="who">${avatar(u)}<div>${esc(nameOf(u))}</div></div></div>`).join('')}</details>`:''}`;
   });
 }
 function openVoteAudit(str){const [type,key]=str.split('|');awCtx={audit:true};$('#awBody').innerHTML=voteAuditHtml(type,key);$('#dAward').showModal()}
