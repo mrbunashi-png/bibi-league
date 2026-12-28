@@ -86,6 +86,26 @@ type Kind = 'pre' | 'rem' | 'vote' | 'gal' | 'full' | 'short' | 'promo' | 'list'
    يدخل الطابور فقط اللاعب اللي ما عنده إشعارات جهاز شغّالة، وعنده رقم محفوظ، وما أوقف رسائل الواتساب.
    الإرسال الفعلي بعد موافقة حمد على الدفعة، ومن خارج هالموقع. */
 const WA_KINDS = new Set(['pre', 'rem', 'vote', 'full', 'short', 'promo', 'list', 'sum', 'award', 'teams', 'cancel']);
+/* ---- تقليص الواتساب (قاعدة حمد): التكرارية فقط تتأثر بالخمول والسقف اليومي؛ الأساسية دائمًا توصل ---- */
+const WA_RECUR = new Set(['rem', 'list', 'promo', 'teams']);        /* تكرارية */
+const WA_ADMIN_QUIET = new Set(['rem', 'list', 'promo', 'teams', 'short', 'full']); /* نسخ الأدمن غير المهمة تتوقف */
+const WA_RECUR_DAILY_CAP = +(process.env.WA_RECUR_CAP || 2);        /* سقف يومي لكل لاعب للتكرارية */
+const WA_GRACE_DAYS = 14;                                           /* اللاعب الجديد معفى أول 14 يوم */
+const kwDay = (t: number) => new Date(t + 3 * 3600000).toISOString().slice(0, 10);
+/* نشط = حضر فعليًا (إحصائيات/تشكيلة/تسجيل «جاي») واحدة على الأقل من آخر 5 مباريات منتهية */
+async function recentAttendance(): Promise<(u: string) => boolean> {
+  const [matches, stats, teams, rsvps] = await Promise.all([readColl('matches'), readColl('stats'), readColl('teams'), readColl('rsvps')]);
+  const last5 = Object.entries<any>(matches).filter(([, m]) => m && (m.done === true || startMs(m) + 3 * 3600000 < Date.now()) && !m.cancelled && m.date && (!m.sport || m.sport === 'football'))
+    .sort((a, b) => (b[1].date + (b[1].time || '')).localeCompare(a[1].date + (a[1].time || ''))).slice(0, 5).map(([id]) => id);
+  if (!last5.length) return () => true; /* ما فيه سجل مباريات: لا نصنف أحدًا خاملًا */
+  const att = new Set<string>();
+  for (const mid of last5) {
+    for (const [u, x] of Object.entries<any>(stats)) if (x && x.m && x.m[mid]) att.add(u);
+    const T = teams[mid]; if (T) for (const k of ['g', 'c', 'gs', 'cs', 'ts']) for (const u of (Array.isArray(T[k]) ? T[k] : [])) if (typeof u === 'string') att.add(u);
+    for (const [u] of regs(rsvps, mid, ['in'])) att.add(u);
+  }
+  return (u: string) => att.has(u);
+}
 const hasPush = (rec: any) => !!(rec && Array.isArray(rec.subs) && rec.subs.length);
 function waText(name: string, body: string, seed: string) {
   const n = (name || '').trim().split(/\s+/)[0] || '';
@@ -100,11 +120,26 @@ async function enqueueWa(ids: string[], o: { key: string; kind: Kind; t: string;
   const adm = new Set<string>(Object.keys(au || {}));
   /* الأدمن يُعامل دائمًا كأن إشعارات جهازه مطفية: كل إشعار يوصله واتساب (إلا لو أوقفها هو من إعداداته) */
   const el = ids.filter((u) => (WA_KINDS.has(o.kind) || adm.has(u)) && (adm.has(u) || !hasPush(push[u])) && phones[u] && phones[u].p && !(players[u] && players[u].np && players[u].np.s_wa === 0));
-  if (!el.length) return;
+  let el2 = el.filter((u) => !(adm.has(u) && WA_ADMIN_QUIET.has(o.kind)));
+  const auto = !/^(rmd_|gst_)/.test(o.key); /* تذكيرات المشرف اليدوية ما تُفلتر */
+  if (WA_RECUR.has(o.kind) && auto && el2.length) {
+    const access = await readColl('access'); const attended = await recentAttendance();
+    el2 = el2.filter((u) => adm.has(u) || attended(u) || (access[u] && access[u].ts && ts - access[u].ts < WA_GRACE_DAYS * 86400000));
+  }
+  if (!el2.length) return;
   await mutate('wa_queue', (cur) => {
     const n: Record<string, any> = { ...cur }; const old = ts - 30 * 86400000;
     for (const [k, v] of Object.entries<any>(n)) if (v && v.ts < old && v.st !== 'pending' && v.st !== 'approved') delete n[k];
-    for (const u of el) { const k = u + '_' + o.key; if (!n[k]) n[k] = { to: u, p: phones[u].p, tx: waText((profiles[u] || {}).name || '', o.t, u + o.key), k: o.kind, mid: o.mid || '', ts, st: 'pending' }; }
+    const today = kwDay(ts);
+    for (const u of el2) {
+      const k = u + '_' + o.key;
+      if (WA_RECUR.has(o.kind) && auto) {
+        const mine = Object.values<any>(n).filter((v) => v && v.to === u);
+        if (mine.filter((v) => WA_RECUR.has(v.k) && kwDay(v.ts) === today).length >= WA_RECUR_DAILY_CAP) continue;
+        if (o.kind === 'teams' && o.mid && mine.some((v) => v.k === 'teams' && v.mid === o.mid)) continue; /* التشكيلة: أول مرة فقط لكل مباراة */
+      }
+      if (!n[k]) n[k] = { to: u, p: phones[u].p, tx: waText((profiles[u] || {}).name || '', o.t, u + o.key), k: o.kind, mid: o.mid || '', ts, st: 'pending' };
+    }
     return n;
   });
 }
@@ -281,7 +316,7 @@ async function regReminder(mid: string, m: any, st: number, now: number, _matche
   const lk = 'rem:' + mid; let due = false, n = 0;
   await mutate('nlog', (cur) => {
     const r = cur[lk]; const base = r ? r.ts : +m.createdAt; n = r ? r.n : 0;
-    if (now - base < 6 * 3600000) { due = false; return cur; }
+    if (n >= 3 || now - base < 24 * 3600000) { due = false; return cur; }
     due = true; return { ...cur, [lk]: { ts: now, n: n + 1 } };
   });
   if (!due) return;
