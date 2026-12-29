@@ -316,6 +316,12 @@ a.pl{color:var(--ink);font-weight:700;text-decoration:underline dotted;text-unde
 .stwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:#fff}
 .stt{border-collapse:collapse;font-size:12px;white-space:nowrap}.stt th,.stt td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center}
 .stt th{position:sticky;top:0;background:#E8EEF6;cursor:pointer}.stt td:first-child,.stt th:first-child{position:sticky;right:0;background:#fff;text-align:right;font-weight:700}.stt th:first-child{background:#E8EEF6;z-index:2}
+.ent[hidden]{display:none}
+.await{margin:6px 0 10px}.await h2{margin:6px 0}.await button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0;padding:10px 12px;font-size:14px;text-align:start}
+.agrp h4{margin:14px 0 2px;font-size:13px;color:var(--mute);font-weight:700}.agrp .atools{margin-top:4px}
+.admq{width:100%;margin:6px 0 8px}
+.mgnew{margin:6px 0 4px}.mgnew button{width:100%}
+details.mgs{margin:6px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}details.mgs>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--wood)}details.mgs[open]>summary{margin-bottom:6px}
 .atools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.atools button{padding:10px 6px;font-size:13px}
 .sgi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}.sgi small{color:var(--mute);display:block}.sgi p{margin:6px 0;white-space:pre-wrap;line-height:1.7}
 .sgi .b{display:flex;gap:6px;flex-wrap:wrap}.sgi .b button{padding:3px 10px;font-size:12px}
@@ -838,7 +844,7 @@ html[data-theme=dark] body:not(.fan) .tt:not(.as):not(.ap):not(.mv):not(.rk) .av
 html[data-theme=dark] body:not(.fan) :is(.tt.as .tcn){color:#1A1405} /* فوق الذهبي */
 html[data-theme=dark] body:not(.fan) :is(.adm2r .ghost[data-delpost],details.tmore>summary){color:#E58A7C!important} /* أحمر أفتح للقراءة */
 html[data-theme=dark] body:not(.fan) :is(.crown,.ann .d,.chip.on,.fseg button.on,.x){color:var(--ink)} /* نص غامق فوق خلفية زرقاء */
-html[data-theme=dark] body:not(.fan) :is(details.sec>summary,details.okd>summary,details.ptsx>summary,.mfs>b,.mnote,.tc h5,.mcm b,.soon b,.tt .tcn,h2){color:var(--ink)} /* نصوص كانت بلون الأزرق الغامق وتختفي بالليلي */
+html[data-theme=dark] body:not(.fan) :is(details.sec>summary,details.okd>summary,details.ptsx>summary,details.mgs>summary,.mfs>b,.mnote,.tc h5,.mcm b,.soon b,.tt .tcn,h2){color:var(--ink)} /* نصوص كانت بلون الأزرق الغامق وتختفي بالليلي */
 html[data-theme=dark] body:not(.fan) .pch span,html[data-theme=dark] .newtag{background:#C9A95A;color:#1A1405}
 html[data-theme=dark] body:not(.fan) nav.bar a.on,html[data-theme=dark] body:not(.fan) .when .rel,html[data-theme=dark] body:not(.fan) .tag.lat{background:#C9A95A;color:#1A1405}
 html[data-theme=dark] body:not(.fan) .tt.as .av{background:#0B1B3A;color:#D8BE7A}
@@ -1336,14 +1342,14 @@ function openMore(){
   let h='<h3>المزيد</h3>';
   if(!$('#adminBtn').hidden){const c=($('#admCnt').hidden?'':($('#admCnt').textContent||'').trim());h+=row('admin','🛠 الأدمن',c?`<b>${esc(c)}</b>`:'')}
   if(!$('#grpBtn').hidden)h+=row('grp','🛡 قروبي');
-  if(!$('#meBtn').hidden)h+=row('me','👤 بروفايلي');
+  if(!$('#meBtn').hidden||(isAdmin()&&myId))h+=row('me','👤 بروفايلي');
   if(!$('#navTour').hidden)h+=row('tour','🏟 البطولات');
   h+=row('media','📸 صور وفيديو')+row('rules','📜 قوانين اللعب');
   h+=`<button class="mrow out" data-more="out">🚪 تسجيل الخروج</button><div class="mlinks"><a href="/privacy.html" target="_blank" rel="noopener">الخصوصية</a> · <a href="/terms.html" target="_blank" rel="noopener">الشروط</a></div>`;
   $('#moreBody').innerHTML=h;if(!$('#dMore').open)$('#dMore').showModal();
 }
 $('#moreBody').addEventListener('click',async e=>{const b=e.target.closest('[data-more]');if(!b)return;const k=b.dataset.more;$('#dMore').close();
-  if(k==='admin')$('#adminBtn').click();else if(k==='grp')$('#grpBtn').click();else if(k==='me')$('#meBtn').click();
+  if(k==='admin')$('#adminBtn').click();else if(k==='grp')$('#grpBtn').click();else if(k==='me'){if(myId)openPlayer(myId)}
   else if(k==='out'){try{await BibiAuth.logout()}catch(x){}location.reload()}
   else location.hash=k});
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.id==='navMore'){openMore();return}location.hash=a.dataset.v;});
@@ -2951,21 +2957,27 @@ function grpStatsBlock(gid){
   const fin=S.matches.filter(m=>isDone(m)&&isFB(m)&&(mGroups(m).includes(gid)||(!mGroups(m).length&&defG()===gid))).length;
   return `<details class="ptsx"><summary>📊 إحصائيات القروب (${fin} مباراة منتهية)</summary>`+(rows.length?`<div class="stt2">`+rows.map(r=>`<div class="pr"><span>${esc(nameOf(r.u))}</span><span class="stk"><small>${r.n} مباراة</small> <small>⚽ ${r.g}</small> <small>🎯 ${r.a}</small></span></div>`).join('')+`</div>`:'<div class="hint">ما فيه أعضاء</div>')+`</details>`;
 }
+const mgOpen=new Set();
 function renderMyGrp(){
   const ids=mySubs().filter(g=>S.groups&&S.groups[g]);
-  $('#mgBody').innerHTML=`<h3>🛡 قروبي</h3><div class="hint">أنت مشرف فرعي: تعلن لعب لقروبك، تقسم الفريقين، تسجل الأهداف، وتتابع الدفع. الإشعارات المخصصة والمجموعات الثانية من صلاحية الأدمن.</div>`+
-  (ids.length?ids.map(g=>{const x=S.groups[g],mem=x.members||[];ensureNames(mem);return `<div class="grp"><h4><span>👥 ${esc(x.name)}</span><b>${mem.length}</b></h4>
-    <div class="mgm">${mem.map(u=>`<span class="chip">${esc(nameOf(u))}${(x.subs||[]).includes(u)?' 🛡':` <button class="chx" data-gkick="${esc(g)}" data-u="${esc(u)}" aria-label="إزالة">✕</button>`}</span>`).join('')}</div>${grpStatsBlock(g)}${invBlock(g)}
-    <label>اسم القروب</label><div class="row"><input id="mgName_${esc(g)}" value="${esc(x.name)}" maxlength="40"><button data-gren="${esc(g)}">حفظ الاسم</button></div>
+  const sec=(g,k,t,inner,open)=>`<details class="mgs" data-k="${esc(g)}:${k}" ${(mgOpen.has(g+':'+k)||(open&&!mgOpen.has(g+':'+k+':c')))?'open':''}><summary>${t}</summary>${inner}</details>`;
+  $('#mgBody').innerHTML=`<h3>🛡 قروبي</h3><div class="hint">أنت مشرف فرعي: تدير قروبك وتعلن اللعب له.</div><div class="mgnew"><button data-newmatch="1">+ إعلان لعب جديد</button></div>`+
+  (ids.length?ids.map(g=>{const x=S.groups[g],mem=x.members||[];ensureNames(mem);return `<div class="grp"><h4><span>👥 ${esc(x.name)}</span><b>${mem.length}</b></h4>`+
+    sec(g,'m',`👥 الأعضاء (${mem.length})`,`<div class="mgm">${mem.map(u=>`<span class="chip">${esc(nameOf(u))}${(x.subs||[]).includes(u)?' 🛡':` <button class="chx" data-gkick="${esc(g)}" data-u="${esc(u)}" aria-label="إزالة">✕</button>`}</span>`).join('')}</div>${grpStatsBlock(g)}`,true)+
+    sec(g,'i','🔗 الدعوة',invBlock(g))+
+    sec(g,'s','⚙️ إعدادات القروب',`<label>اسم القروب</label><div class="row"><input id="mgName_${esc(g)}" value="${esc(x.name)}" maxlength="40"><button data-gren="${esc(g)}">حفظ الاسم</button></div>
     <label class="mgchk"><input type="checkbox" data-gpub="${esc(g)}" ${x.pub?'checked':''}> تظهر صور وفيديوهات القروب في الصفحة العامة</label>
-    <div class="row"><button class="ghost" data-gup="${esc(g)}">+ صورة أو فيديو للقروب</button></div>${repForm(g)}<div class="row"><button class="ghost" data-cmpopen="${esc(g)}">🚩 رفع شكوى لبوبيبي</button></div></div>`}).join('')+myReports():'<div class="empty">ما عندك قروب</div>');
+    <div class="row"><button class="ghost" data-gup="${esc(g)}">+ صورة أو فيديو للقروب</button></div>`)+
+    sec(g,'r','📨 التقارير والشكاوى',`${repForm(g)}<div class="row"><button class="ghost" data-cmpopen="${esc(g)}">🚩 رفع شكوى لبوبيبي</button></div>`)+`</div>`}).join('')+myReports():'<div class="empty">ما عندك قروب</div>');
 }
+$('#mgBody').addEventListener('toggle',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k||!t.classList.contains('mgs'))return;if(t.open){mgOpen.add(k);mgOpen.delete(k+':c')}else{mgOpen.delete(k);mgOpen.add(k+':c')}},true);
 $('#grpBtn').onclick=()=>{renderMyGrp();$('#dMyGrp').showModal()};
 async function grpAct(gid,body){
   const r=await fetch('/api/group',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({gid,...body})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'fail');return j;
 }
 $('#mgBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.newmatch){$('#dMyGrp').close();openMatchDlg(null);return}
   if(d.gren){const v=($('#mgName_'+d.gren)||{}).value||'';try{await grpAct(d.gren,{act:'rename',name:v});note('✅ انحفظ الاسم');setTimeout(()=>note(''),1500);try{await window.__refreshNow()}catch(_){}renderMyGrp()}catch(_){note('ما انحفظ الاسم')}return}
   if(d.gkick){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='؟ تأكيد';return}
     try{await grpAct(d.gkick,{act:'kick',uid:d.u});try{await window.__refreshNow()}catch(_){}renderMyGrp()}catch(_){note('ما تمت الإزالة')}return}
@@ -3552,7 +3564,8 @@ function sancHtml(){
   const bans=Object.keys(S.bans).filter(u=>S.bans[u]&&+S.bans[u].games>0);
   const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(l)}</option>`;
   const cur=sanc.uid&&banInfo(sanc.uid);
-  return `<h2>⚖️ العقوبات</h2><div class="card sanc">
+  const nAct=bans.filter(u=>{const i=banInfo(u);return i&&i.active}).length;
+  return `<details class="okd" id="admSanc" ${sancOpen?'open':''}><summary>⚖️ العقوبات${nAct?' ('+nAct+' جارية)':''}</summary><div class="card sanc">
     <label>اللاعب</label><select data-sc="uid">${opt('','— اختر لاعب —',!sanc.uid)}${oks.map(u=>opt(u,nameOf(u),u===sanc.uid)).join('')}</select>
     <label>عدد المباريات (حد أقصى 10)</label><select data-sc="games">${[1,2,3,4,5,6,7,8,9,10].map(n=>opt(n,n+(n===1?' مباراة':' مباريات'),n===sanc.games)).join('')}</select>
     <label>السبب</label><select data-sc="reason">${BAN_REASONS.map(r=>opt(r,r,r===sanc.reason)).join('')}${opt('__other','أخرى…',sanc.reason==='__other')}</select>
@@ -3560,9 +3573,9 @@ function sancHtml(){
     ${cur&&cur.active?`<div class="hint">⚠️ عنده حرمان فعال (بقي ${cur.left}). تطبيق حرمان جديد يستبدله.</div>`:''}
     <div class="row"><button data-scapply="1" ${sanc.uid&&(sanc.reason!=='__other'||sanc.other.trim())?'':'disabled'}>تطبيق الحرمان</button></div>
     ${bans.length?'<h3 style="margin:14px 0 4px">العقوبات المسجلة</h3>'+bans.map(u=>{const i=banInfo(u);return `<div class="bn"><div><b>${esc(nameOf(u))}</b><small>${i.active?`بقي ${i.left} من ${i.b.games} قيمز`:'منتهي'} · ${esc(i.b.reason||'')}</small></div><button class="ghost red" data-scdel="${esc(u)}">رفع</button></div>`}).join(''):''}
-  </div>`;
+  </div></details>`;
 }
-let admOk=false;
+let admOk=false,sancOpen=false,admQ='';
 
 /* ---------- رقم التلفون + طابور الواتساب (المرحلة الثانية) ---------- */
 const CC_LIST=['965','966','971','974','973','968','20','962','961','964','1','44'];
@@ -3658,16 +3671,29 @@ function renderAdmin(){
   const g={pending:[],ok:[],no:[]};
   ids.forEach(u=>{const st=statusOf(u);g[st==='ok'?'ok':st==='no'?'no':'pending'].push(u)});
   const byName=(a,b)=>(((+(S.access[a]||{}).no)||1e9)-((+(S.access[b]||{}).no)||1e9))||nameOf(a).localeCompare(nameOf(b),'ar');
-  const row=(u,btns,after)=>`<div class="ent${after?' entp':''}"><div class="who">${avatar(u)}<div><a class="pl" data-uid="${esc(u)}">${esc(nameOf(u))}</a><small>${S.access[u]&&S.access[u].no?'عضو #'+S.access[u].no+' · ':''}${esc(posText(u)||'بدون مركز')}${S.players[u].ts?' · '+esc(fmtTs(S.players[u].ts)):''}</small></div></div><div class="b">${btns}</div>${after||''}</div>`;
+  const row=(u,btns,after)=>`<div class="ent${after?' entp':''}" data-nm="${esc(nameOf(u))}"><div class="who">${avatar(u)}<div><a class="pl" data-uid="${esc(u)}">${esc(nameOf(u))}</a><small>${S.access[u]&&S.access[u].no?'عضو #'+S.access[u].no+' · ':''}${esc(posText(u)||'بدون مركز')}${S.players[u].ts?' · '+esc(fmtTs(S.players[u].ts)):''}</small></div></div><div class="b">${btns}</div>${after||''}</div>`;
   const btn=(k,u,l,c='')=>`<button class="${c}" data-${k}="${esc(u)}">${l}</button>`;
-  const me=myId?`<div class="ent"><div class="who">${avatar(myId)}<div><b>${esc(nameOf(myId))}</b><small>ملفي الشخصي${posText(myId)?' · '+esc(posText(myId)):''}</small></div></div><div class="b"><button class="ok" data-me="1">فتح ملفي</button></div></div>`:'';
   const sec=(t,list,fn)=>`<h2>${t} (${list.length})</h2>${list.length?list.sort(byName).map(fn).join(''):'<div class="empty">لا أحد</div>'}`;
   const nSg=sgList().filter(x=>x.st==='new').length;
-  $('#adBody').innerHTML=me+(bkMsg()?`<div class="msg ban">${bkMsg()}</div>`:'')+waPanel()+`<div class="atools"><button class="ghost" data-stats="1">📊 إحصائيات المشتركين</button><button class="ghost" data-sugg="1">📬 بريد الأدمن${nSg?' ('+nSg+')':''}</button><button class="ghost" data-notify="1">📣 إشعار مخصص</button><button class="ghost" data-ntest="1">🧪 جرّب الإشعارات على نفسي</button><button class="ghost" data-lvl="1">🎖 المستويات والألقاب</button><button class="ghost" data-grp="1">👥 المجموعات</button><button class="ghost" data-cmpopen="1">🚩 الشكاوى${(()=>{const n=Object.values(S.complaints||{}).filter(c=>c&&c.st==='new').length;return n?` <b class="bdg">${n}</b>`:''})()}</button><button class="ghost" data-rep="1">📨 البريد الداخلي${(()=>{const n=Object.values(S.reports||{}).filter(r=>r&&r.status==='new').length;return n?` <b class="bdg">${n}</b>`:''})()}</button><button class="ghost" data-aud="1">🧾 سجل المشرفين</button><button class="ghost" data-mynp="1">🔔 إعدادات إشعاراتي</button><button class="ghost" data-thx="1">🙏 شكر المواظبين</button><button class="ghost" data-bk="1">💾 النسخ الاحتياطي</button><button class="ghost" data-vctl="1">⏱ التحكم بالتصويت والقفل</button><button class="ghost" data-health="1">🩺 صحة الموقع</button></div>`+awardsAdminHtml()+sancHtml()+
-    sec('بانتظار الموافقة',g.pending,u=>row(u,btn('ap',u,'قبول','ok')+btn('no',u,'رفض','red')))+
-    `<details class="okd" ${admOk?'open':''}><summary>المعتمدين (${g.ok.length})</summary><datalist id="ccl">${CC_LIST.map(c=>`<option value="+${c}">`).join('')}</datalist>${g.ok.length?g.ok.sort(byName).map(u=>row(u,u===myId?'':`<button class="red ico" data-rm="${esc(u)}" aria-label="حذف ${esc(nameOf(u))}">${ic('trash-2',16)}</button>`,phoneBox(u,'adm'))).join(''):'<div class="empty">لا أحد</div>'}</details>`+
-    sec('المرفوضين',g.no,u=>row(u,btn('ap',u,'قبول','ok')+btn('rm',u,'حذف','red')));
+  const nCmp=Object.values(S.complaints||{}).filter(c=>c&&c.st==='new').length,nRep=Object.values(S.reports||{}).filter(r=>r&&r.status==='new').length,nAw=pendingAwards().length;
+  const nWa=Object.values(S.wa_queue||{}).filter(x=>x&&x.st==='pending').length;
+  const aw=[[g.pending.length,'👤 طلبات انضمام','data-jump="admPend"'],[nAw,'🏆 جوائز بانتظار الاعتماد','data-jump="admAw"'],[nCmp,'🚩 شكاوى جديدة','data-cmpopen="1"'],[nRep,'📨 رسائل بريد داخلي','data-rep="1"'],[nSg,'📬 بريد الأدمن','data-sugg="1"'],[nWa,'💬 طابور الواتساب','data-jump="admWa"']].filter(x=>x[0]);
+  const await_=`<div class="await">${aw.length?'<h2>ينتظرك</h2>'+aw.map(x=>`<button class="ghost" ${x[2]}><span>${x[1]}</span><b class="bdg">${x[0]}</b></button>`).join(''):'<div class="empty">ما ينتظرك شي ✓</div>'}</div>`;
+  const bt=(k,l,extra='')=>`<button class="ghost" data-${k}="1">${l}${extra}</button>`;
+  const bd=n=>n?` <b class="bdg">${n}</b>`:'';
+  const grp=(t,inner)=>`<div class="agrp"><h4>${t}</h4><div class="atools">${inner}</div></div>`;
+  const tools=grp('اللاعبون',bt('stats','📊 إحصائيات المشتركين')+bt('grp','👥 المجموعات')+bt('lvl','🎖 المستويات والألقاب')+bt('thx','🙏 شكر المواظبين'))+
+    grp('التواصل',bt('notify','📣 إشعار مخصص')+bt('sugg','📬 بريد الأدمن',nSg?' ('+nSg+')':'')+bt('rep','📨 البريد الداخلي',bd(nRep))+bt('cmpopen','🚩 الشكاوى',bd(nCmp))+bt('ntest','🧪 جرّب الإشعارات على نفسي')+bt('mynp','🔔 إعدادات إشعاراتي'))+
+    grp('اللعب والتصويت',bt('vctl','⏱ التحكم بالتصويت والقفل'))+
+    grp('النظام',bt('bk','💾 النسخ الاحتياطي')+bt('health','🩺 صحة الموقع')+bt('aud','🧾 سجل المشرفين'));
+  const pendSec=g.pending.length?`<div id="admPend">${sec('بانتظار الموافقة',g.pending,u=>row(u,btn('ap',u,'قبول','ok')+btn('no',u,'رفض','red')))}</div>`:'';
+  $('#adBody').innerHTML=(bkMsg()?`<div class="msg ban">${bkMsg()}</div>`:'')+await_+pendSec+awardsAdminHtml('pend')+`<div id="admWa">${waPanel()}</div>`+tools+awardsAdminHtml('done')+sancHtml()+
+    `<details class="okd" id="admOkd" ${admOk?'open':''}><summary>المعتمدين (${g.ok.length})</summary>${g.ok.length>=5?`<input type="search" id="admQ" class="admq" placeholder="ابحث بالاسم" aria-label="ابحث بالاسم" value="${esc(admQ)}">`:''}<datalist id="ccl">${CC_LIST.map(c=>`<option value="+${c}">`).join('')}</datalist>${g.ok.length?g.ok.sort(byName).map(u=>row(u,u===myId?'':`<button class="red ico" data-rm="${esc(u)}" aria-label="حذف ${esc(nameOf(u))}">${ic('trash-2',16)}</button>`,phoneBox(u,'adm'))).join(''):'<div class="empty">لا أحد</div>'}</details>`+
+    (g.no.length?sec('المرفوضين',g.no,u=>row(u,btn('ap',u,'قبول','ok')+btn('rm',u,'حذف','red'))):'');
+  admFilter();
 }
+function admFilter(){const q=admQ.trim();document.querySelectorAll('#admOkd .ent[data-nm]').forEach(r=>{r.hidden=!!q&&!(r.dataset.nm||'').includes(q)})}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='admQ'){admQ=e.target.value;admFilter()}});
 function updateBadge(){
   const b=$('#admCnt');if(!isAdmin())return;
   const n=Object.keys(S.players).filter(u=>statusOf(u)==='pending').length+pendingAwards().length+sgList().filter(x=>x.st==='new').length;
@@ -3707,6 +3733,7 @@ $('#adBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!isAdmin())return;
   const d=b.dataset;
   if(d.me){openPlayer(myId);return}
+  if(d.jump){const t=document.getElementById(d.jump);if(t){const dd=t.matches('details')?t:t.querySelector('details');if(dd)dd.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(d.stats){openStats();return}
   if(d.sugg){openSugg();return}
   if(d.grp){openGroups();return}
@@ -4007,13 +4034,13 @@ function pendingAwards(){
   years.forEach(y=>{(gids.length?gids:[null]).forEach(g=>{const k=yKey(y,g);if(!S.awards[awardId('year',k)]&&hasStats('year',k))out.push({type:'year',key:k})})});
   return out.sort((x,y)=>keyBase(y.key).localeCompare(keyBase(x.key)));
 }
-function awardsAdminHtml(){
+function awardsAdminHtml(part){
   const pend=pendingAwards();
   const done=Object.values(S.awards).sort((x,y)=>y.key.localeCompare(x.key));
   const pr=a=>`<div class="ent"><div>${esc(awardLabel(a))}</div><div class="b"><button class="ok" data-aw="${a.type}|${a.key}">مراجعة واعتماد</button></div></div>`;
   const dn=a=>`<div class="ent"><div>${esc(awardLabel(a))}<small>${a.winner?esc(nameOf(a.winner)):'تم التخطي'}</small></div><div class="b"><button data-aw="${a.type}|${a.key}">تعديل</button></div></div>`;
-  return `<h2>🏆 جوائز بانتظار الاعتماد (${pend.length})</h2>${pend.length?pend.map(pr).join(''):'<div class="empty">ما فيه</div>'}`+
-    (done.length?`<h2>الجوائز المعتمدة (${done.length})</h2>${done.map(dn).join('')}`:'');
+  if(part==='pend')return pend.length?`<h2 id="admAw">🏆 جوائز بانتظار الاعتماد (${pend.length})</h2>${pend.map(pr).join('')}`:'';
+  return done.length?`<h2>الجوائز المعتمدة (${done.length})</h2>${done.map(dn).join('')}`:'';
 }
 /* شروط تصويت لاعب الشهر: المصوّت لازم يكون لعب بالشهر، والمرشح لازم يكونون لعبوا مع بعض 3 مباريات أو أكثر */
 function playedIds(uid,pred){
@@ -4750,7 +4777,7 @@ async function init(){
 
 /* ---------- نماذج الأدمن ---------- */
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('#adBody').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('okd'))admOk=e.target.open},true);
+$('#adBody').addEventListener('toggle',e=>{const t=e.target;if(!t.classList||!t.classList.contains('okd'))return;if(t.id==='admSanc')sancOpen=t.open;else if(t.id==='admOkd')admOk=t.open},true);
 $('#mSport').onchange=()=>{$('#mSportOther').hidden=$('#mSport').value!=='other'};
 let audSel=new Set(),audQ='';
 
