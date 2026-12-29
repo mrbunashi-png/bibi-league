@@ -80,4 +80,9 @@ r=await call(null,'GET','wa/pull?limit=10',null,H);ok(r.j.items.length===0,'بع
 const q2=JSON.parse(globalThis.__BLOB.get('c/wa_queue').d);ok(q2.e1.st==='skipped'&&q2.e2.st==='skipped'&&q2.e3.st==='sent','الحالات: skipped,skipped,sent');
 r=await call('admin','POST','wa',{act:'skipall'});ok(r.j.n===0,'تخطي الكل مرة ثانية: صفر');
 Date.now=RN;
+// طلب حذف الحساب
+r=await call('u2','POST','complaint',{kind:'delete'});ok(r.s===200&&r.j.ok&&r.j.id,'لاعب يرسل طلب حذف حسابه');
+r=await call('u2','POST','complaint',{kind:'delete'});ok(r.s===200&&r.j.dup===true,'طلب الحذف المكرر ما ينعد مرة ثانية');
+const cpd=Object.values(JSON.parse(globalThis.__BLOB.get('c/complaints').d));ok(cpd.filter(x=>x.kind==='delete'&&x.by==='u2').length===1,'طلب حذف واحد فقط محفوظ');
+r=await call('admin','POST','complaint',{kind:'delete'});ok(r.s===403,'الأدمن ما يطلب حذف حسابه من هالطريق');
 console.log(fails?'FAILS='+fails:'ALL PASS');

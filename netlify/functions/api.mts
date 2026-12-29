@@ -418,6 +418,16 @@ export default async (req: Request) => {
       try { await notifyUsers({ uids: [c.by], key: 'cp_' + id + '_' + st, kind: 'welcome', h: st === 'resolved' ? '✅ تمت معالجة شكواك' : st === 'rejected' ? 'ℹ️ تم إغلاق شكواك' : '👀 شفنا شكواك', t: nt || 'وصلتنا شكواك وراجعناها.' }); } catch {}
       return json({ ok: true });
     }
+    if (b.kind === 'delete') {
+      if (admin) return bad('forbidden', 403);
+      const cp0: Record<string, any> = await readColl('complaints');
+      if (Object.values<any>(cp0).some((x) => x && x.by === uid && x.kind === 'delete' && x.st === 'new')) return json({ ok: true, dup: true });
+      const id0 = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+      await mutate('complaints', (cur) => ({ ...cur, [id0]: { by: uid, gid: '', kind: 'delete', text: '🗑 طلب حذف الحساب والبيانات الشخصية', st: 'new', ts: Date.now() } }));
+      await bump();
+      await notifyAdmins(url.origin, '🗑 طلب حذف حساب', 'لاعب طلب حذف حسابه، شوفه في الشكاوى');
+      return json({ ok: true, id: id0 });
+    }
     const text = String(b.text || '').trim().slice(0, 800); if (text.length < 10) return bad('too short');
     const gid = String(b.gid || ''); if (gid && !okName(gid)) return bad('bad gid');
     const cp: Record<string, any> = await readColl('complaints');
