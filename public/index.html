@@ -1708,15 +1708,16 @@ $('#shBody').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.da
 
 /* حفظ ردي: كل التعديلات تمر بطابور واحد عشان ما تتداخل */
 function saveOwn(coll,fn,uid=myId){
-  chain=chain.then(async()=>{
+  const p=chain.then(async()=>{
     if(!db||!uid)return;
     const cur=JSON.parse(JSON.stringify(S[coll][uid]||{}));
     const next=fn(cur);
     if(!next)return;
     await db.doc(coll+'/'+uid).set(next);
     S[coll][uid]=next;
-  }).catch(()=>note('ما انحفظ، جرب مرة ثانية'));
-  return chain;
+  });
+  chain=p.catch(()=>{}); /* الطابور يكمل حتى لو انرفضت كتابة */
+  return p.catch(e=>{note('ما انحفظ، جرب مرة ثانية');throw e}); /* الفشل يوصل للمستدعي عشان ما تطلع رسالة نجاح كاذبة */
 }
 const saveMine=fn=>saveOwn('rsvps',fn);
 const PAY_RULE_FROM=Date.parse('2026-11-14T00:00:00Z'); /* القاعدة تسري على المباريات اللي انضافت من هذا التاريخ، المباريات القديمة ما تنحسب */
