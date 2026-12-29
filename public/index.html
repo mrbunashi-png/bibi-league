@@ -1394,7 +1394,7 @@ function matchCard(m){
   const f=fmtDate(m.date);const up=!isDone(m);const lat=m.id===latestMatchId()&&S.matches.length>1;
   return `<div class="card ann ${up?'':'pastc'} ${lat?'latest':''}" data-id="${esc(m.id)}">${up&&!m.cancelled?'':`<div class="d"><b>${esc(f.day)}</b><span>${esc(f.mon)}</span></div>`}
       <div><div class="t">${esc(matchTitle(m))}<span class="tag ${up&&!m.cancelled?'up':'done'}">${m.cancelled?'ملغاة':up?'قادم':'انلعب'}</span>${lat?'<span class="tag lat">🆕 آخر إعلان</span>':(up&&!m.cancelled&&m.createdAt&&Date.now()-m.createdAt<864e5?'<span class="tag lat">🆕 جديد</span>':'')}</div>
-      ${up&&!m.cancelled?whenBlock(m)+(m.note?`<div class="s">📝 ${esc(m.note)}</div>`:''):`${m.time?`<div class="s">⏰ ${esc(time12(m.time))}</div>`:''}<div class="s">📍 ${esc(m.place||'يُحدد لاحقًا')}${m.note?' · '+esc(m.note):''}</div>`}${liveLine(m.id)}
+      ${up&&!m.cancelled?whenBlock(m)+(m.note?`<div class="s">📝 <bdi>${esc(m.note)}</bdi></div>`:''):`${m.time?`<div class="s">⏰ ${esc(time12(m.time))}</div>`:''}<div class="s">📍 <bdi>${esc(m.place||'يُحدد لاحقًا')}</bdi>${m.note?' · <bdi>'+esc(m.note)+'</bdi>':''}</div>`}${liveLine(m.id)}
       ${matchBadge(m)}<div class="s">✅ Going: ${goingLabel(m.id)}</div>${m.fee?`<div class="feeb">💰 القطية ${esc(m.fee)} د.ك${myId&&isPaid(m.id,myId)?' · ✅ دفعت':''}</div>`:''}</div>
       <div class="more">${up?'اضغط لتأكيد حضورك':'اضغط للتفاصيل'} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></div>`;
 }
@@ -1692,10 +1692,10 @@ function renderSheet(){
   const row=(ic,l,v)=>`<div class="mr"><span class="ic">${ic}</span><div><small>${l}</small><b>${v}</b></div></div>`;
   const head=matchBadge(m)+`<div class="mhead"><h3>${esc(matchTitle(m))}</h3>${past?'<span class="tag done">انلعبت</span>':'<span class="tag up">قادمة</span>'}
     <div class="mrows">
-      ${!past&&!m.cancelled?whenBlock(m):row(ic('calendar',18),'الموعد',esc(f.wk)+' '+esc(f.day)+' '+esc(f.mon)+(m.time?' · '+esc(time12(m.time)):''))+row(ic('map-pin',18),'المكان',esc(m.place||'يُحدد لاحقًا')+(url?` <a href="${esc(url)}" target="_blank" rel="noopener">${ic('map-pin',14)} الخريطة</a>`:''))}
+      ${!past&&!m.cancelled?whenBlock(m):row(ic('calendar',18),'الموعد',esc(f.wk)+' '+esc(f.day)+' '+esc(f.mon)+(m.time?' · '+esc(time12(m.time)):''))+row(ic('map-pin',18),'المكان','<bdi>'+esc(m.place||'يُحدد لاحقًا')+'</bdi>'+(url?` <a href="${esc(url)}" target="_blank" rel="noopener">${ic('map-pin',14)} الخريطة</a>`:''))}
       ${m.fee?row(ic('banknote',18),'القطية',esc(m.fee)+' د.ك على الشخص'):''}
       ${L.cap!==Infinity?row(ic('users',18),'السعة',`${L.used}/${L.cap} (${esc(m.format)} ضد ${esc(m.format)})`):''}
-    </div>${m.note?`<div class="mnote">📝 ${esc(m.note)}</div>`:''}</div>`;
+    </div>${m.note?`<div class="mnote">📝 <bdi>${esc(m.note)}</bdi></div>`:''}</div>`;
   const mine=past?(myId&&my.s?`<div class="msg">حالتك: ${stLabel}</div>`:''):`<div class="mine"><div class="mlab">تسجيلك <b>${stLabel}</b></div>
     <div class="opts">${STATUS.map(([k,l,ic])=>`<button class="opt ${my.s===k?'on':''}" data-s="${k}" ${myStatus()==='ok'&&!(bi&&(k==='in'||k==='sub'))&&!(debt.length&&(k==='in'||k==='sub')&&my.s!==k)?'':'disabled'}>${ic} ${l}</button>`).join('')}</div>
     ${my.s==='in'?(guestsOpen(m)?`<div class="guests"><span>Guests معك (حد أقصى 5)</span><span class="st"><button data-gd="-1">−</button><b>${+my.g||0}</b><button data-gd="1">+</button></span></div>`:`<div class="guests off">🚫 الضيوف غير مسموح في هذي المباراة</div>`):''}
