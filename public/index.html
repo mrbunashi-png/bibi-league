@@ -878,7 +878,8 @@ button.rx.rxm{padding:4px 12px;font-weight:700}
 details.sec.orgt>summary{font-weight:800}
 details[data-sec=nr] .pr{justify-content:flex-start;gap:12px}
 details[data-sec=nr] .pr .who{flex:0 1 auto}
-details[data-sec=nr] .row.wrap{margin:6px 0}
+details[data-sec=nr] .row.wrap{margin:6px 0;padding-bottom:0}
+.fd .rxs .adm2r{margin:0;margin-inline-start:auto}
 html.cmp #annWrap.one{grid-template-columns:minmax(0,1fr)}
 html.cmp #annWrap.one .card.ann .wtop{flex-direction:row;align-items:center;justify-content:space-between}
 html.cmp #annWrap.one .card.ann .when{padding:12px 14px}
@@ -1600,7 +1601,7 @@ async function ensureNames(ids){
   }catch(e){}
 }
 function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:''}
-const secOpen={going:true,queue:true,out:false,watch:false,teams:true,pay:true,adm:false,calc:true,nr:true};
+const secOpen={going:true,queue:true,out:false,watch:false,teams:true,pay:false,adm:false,calc:false,nr:false};
 function sec(key,title,count,body,note=''){
   return `<details class="sec" data-sec="${key}" ${secOpen[key]?'open':''}><summary><span>${title}</span><b>${count}</b></summary>${note?`<div class="hint">${note}</div>`:''}${body}</details>`;
 }
@@ -4698,7 +4699,7 @@ function feedCard(it){
     menu=`<details class="kb"><summary aria-label="خيارات الإعلان">⋯</summary><div class="kbm"><button data-wa="${esc(it.id)}">📤 أرسل للقروب</button>${it.kind==='match'&&!it.m.tid?`<button data-fedit="${esc(it.m.id)}">✏️ تعديل الإعلان</button>`:''}<button data-delpost="${esc(it.id)}" data-kind="${it.kind}" style="color:#E58A7C">🗑 ${it.kind==='post'?'حذف المنشور':'حذف الإعلان'}</button></div></details>`;
     adm=`<div class="adm2r"><button class="ghost" data-seen="${esc(it.id)}">👁 ${st.seen.length}/${st.seen.length+st.not.length}</button></div>`;
   }
-  return `<div class="card fd ${it.kind==='match'&&it.m.id===latestMatchId()&&S.matches.length>1?'latest':''}"><div class="fh"><span>${head}</span><span class="fhr"><span>${esc(fmtTs(it.ts))}</span>${menu}</span></div>${body}${quick}<div class="rxs">${bar}</div>${adm}</div>`;
+  return `<div class="card fd ${it.kind==='match'&&it.m.id===latestMatchId()&&S.matches.length>1?'latest':''}"><div class="fh"><span>${head}</span><span class="fhr"><span>${esc(fmtTs(it.ts))}</span>${menu}</span></div>${body}${quick}<div class="rxs">${bar}${adm}</div></div>`;
 }
 let feedMore=false;
 function renderFeed(){
