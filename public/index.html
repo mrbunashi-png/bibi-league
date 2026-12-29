@@ -4059,6 +4059,7 @@ function vctlRows(){
   const tdy=kwToday(),a=new Date(Date.parse(tdy+'T00:00:00+03:00')-3*864e5).toISOString().slice(0,10),b=new Date(Date.parse(tdy+'T00:00:00+03:00')+7*864e5).toISOString().slice(0,10);
   S.matches.filter(m=>isFB(m)&&!m.cancelled&&m.date>=a&&m.date<=b).sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||''))).forEach(m=>{
     const st=matchStartMs(m);if(!isFinite(st))return;const d=new Date(st+60*60000+3*3600000);const def=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)-3*3600000;
+    if(def<=Date.now())return; /* التصويت انقفل بموعده الافتراضي: ما يفيد التعديل */
     rows.push({k:'match|'+m.id,t:'رجل المباراة + صخرة الدفاع',sub:`${m.date} · ${m.time||''} · ${m.place||''}`,cur:closeWith(def,'match',m.id),def});
   });
   return rows;
