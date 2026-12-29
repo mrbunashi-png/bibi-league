@@ -882,6 +882,11 @@ details[data-sec=nr] .pr{justify-content:flex-start;gap:12px}
 details[data-sec=nr] .pr .who{flex:0 1 auto}
 details[data-sec=nr] .row.wrap{margin:6px 0}
 html.cmp #annWrap.one{grid-template-columns:minmax(0,1fr)}
+html.cmp #annWrap.one .card.ann .wtop{flex-direction:row;align-items:center;justify-content:space-between}
+html.cmp #annWrap.one .card.ann .when{padding:12px 14px}
+html[data-theme=dark] body:not(.fan) .opts .opt[data-s=in]{background:var(--yl);border-color:var(--yl);color:#1A1405}
+html[data-theme=dark] body:not(.fan) .opts .opt[data-s=in].on{background:#4FA37B;border-color:#4FA37B;color:#06150E}
+html[data-theme=dark] body:not(.fan) .opts .opt[data-s=in]:disabled{background:transparent;color:var(--mute);border-color:var(--line)}
 .fh{align-items:center}.fh .fhr{display:flex;align-items:center;gap:8px}
 details.kb{position:relative;display:inline-block}
 details.kb>summary{list-style:none;cursor:pointer;padding:0 9px;border-radius:8px;font-size:18px;line-height:1.3;color:var(--mute);border:1px solid var(--line)}
