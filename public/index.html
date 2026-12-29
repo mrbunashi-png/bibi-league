@@ -909,8 +909,8 @@ details.kb[open]>summary{background:var(--line);color:var(--ink)}
 .tdots i{width:8px;height:8px}.tdots i.on{width:22px}
 
 /* الحزمة 6 */
-.pres{font-size:17px;font-weight:800;margin:6px 0;display:flex;gap:6px;align-items:center;justify-content:center;direction:ltr}
-.pres b{font-size:20px}
+.pres{font-size:15px;font-weight:800;margin:6px 0;display:flex;gap:6px;align-items:center;justify-content:flex-end;direction:ltr}
+.pres b{font-size:17px}
 .pwin{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:3px 0;min-width:0}
 .pwin i{font-style:normal;flex:none}
 .pwin span{min-width:0;overflow-wrap:anywhere;line-height:1.5}
@@ -919,7 +919,6 @@ details.kb[open]>summary{background:var(--line);color:var(--ink)}
 .lbtw{position:relative}
 .lbtw .lbtabs{scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
 .lbtw .lbtabs::-webkit-scrollbar{display:none}
-.lbtw .tnav{top:calc(50% - 4px)}
 .lb .nm small{font-size:12px;color:var(--mute)}
 body:not([data-view=home]) header.hero p{display:none}
 body:not([data-view=home]) header.hero h1 .bl{width:112px;max-width:none;margin:0 auto}
@@ -933,6 +932,19 @@ body:not([data-view=home]) header.hero.isadm{padding-top:104px}
 .sstat label{display:grid;gap:4px;font-size:12px;color:var(--mute);text-align:center}
 .sstat input{width:100%!important;text-align:center}
 .sstat+.row{margin-top:8px}.sstat+.row button{width:100%}
+
+header.hero.isadm .me.bell{left:12px;right:auto}
+details.sec>summary>b:empty{display:none}
+details.sec>summary>b{margin-inline-start:auto}
+details.sec>summary::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;margin-inline-start:10px;margin-top:-3px}
+details.sec[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+details.sec>summary:not(:has(>b:not(:empty)))::after{margin-inline-start:auto}
+@media (max-width:560px){
+ #status .vgrid{grid-template-columns:1fr}
+ #status .vgrid .vcard{flex-direction:row;align-items:center;padding:10px 12px}
+ #status .vgrid .vcard button{width:auto;flex:none;padding:8px 16px}
+ #status .vgrid .vcard .vtx b{font-size:14px;line-height:1.4}
+}
 </style>
 </head>
 <body>
@@ -996,7 +1008,7 @@ body:not([data-view=home]) header.hero.isadm{padding-top:104px}
     <div class="tabs" id="lbMode"></div>
     <div id="lbGrp" class="lbgrp"></div>
     <div class="selrow" id="lbSel"></div>
-    <div class="lbtw"><button class="tnav p" data-lbn="1" aria-label="السابق">›</button><div class="lbtabs" id="lbTabs"></div><button class="tnav n" data-lbn="-1" aria-label="التالي">‹</button></div>
+    <div class="lbtw"><div class="lbtabs" id="lbTabs"></div></div>
     <div id="lbNote"></div>
     <div id="lbList"></div>
   </main>
@@ -1571,13 +1583,13 @@ function totals(uid){
   const ids=new Set(Object.keys((S.stats[uid]&&S.stats[uid].m)||{}));
   for(const k of Object.keys(S.events))if(mRec(uid,k))ids.add(k);
   ids.forEach(k=>{const mm=S.matches.find(x=>x.id===k);if(!mm||!isFB(mm)||!isDone(mm))return;const r=mRec(uid,k);n++;if(r){g+=r.goals;a+=r.assists;sv+=r.saves}});
-  let mv=0;for(const k of Object.keys(S.motm)){if(S.motm[k]&&S.motm[k].winner===uid){const mm=S.matches.find(x=>x.id===k);if(mm&&isFB(mm))mv++}}
+  let mv=0;for(const k of Object.keys(S.motm)){if(motmWs(k).includes(uid)){const mm=S.matches.find(x=>x.id===k);if(mm&&isFB(mm))mv++}}
   let rk=0;for(const k of Object.keys(S.rock)){if(rockWinners(k).includes(uid)){const mm=S.matches.find(x=>x.id===k);if(mm&&isFB(mm)&&isDone(mm))rk++}}
   return {n,g,a,sv,mv,rk};
 }
 function renderTops(){
   if(lockedForMe()){const el=$('#tops2');if(el)el.innerHTML=`<div class="tlock"><span>🔒</span><div><b>المتصدرين مقفلة</b><small>إلى ${kwDT(lockOn().until).split(' · ')[0]} · إعلان لاعب السنة</small></div></div>`;return}
-  const ids=[...new Set(Object.keys(S.stats).concat(evUids()).concat(Object.values(S.motm).map(d=>d&&d.winner).filter(Boolean)).concat(Object.keys(S.rock).flatMap(rockWinners)))].filter(isOk);
+  const ids=[...new Set(Object.keys(S.stats).concat(evUids()).concat(Object.keys(S.motm).flatMap(motmWs)).concat(Object.keys(S.rock).flatMap(rockWinners)))].filter(isOk);
   ensureNames(ids);
   const all=ids.map(uid=>({uid,...totals(uid)}));
   const defs=[['⚽ الهدّاف','g','هدف'],['🎯 صانع الأهداف','a','أسيست'],['🔥 Top Appearances','n','مباراة'],['🌟 رجل المباراة','mv','مرة'],['🛡 صخرة الدفاع','rk','مرة']];
@@ -2654,7 +2666,6 @@ $('#lvBody').addEventListener('click',e=>{
 let stSort={k:'no',d:1};
 function memberRows(){
   const fin=S.matches.filter(m=>m.date&&isDone(m));
-  const mw=Object.values(S.motm);
   return regList().filter(admPass).map(uid=>{
     const t=totalsP(uid,()=>true),ac=S.access[uid]||{},L=lvInfo(uid);
     let inn=0,out=0,sub=0,watch=0,none=0,elig=0,voted=0;
@@ -2667,7 +2678,7 @@ function memberRows(){
       else if(!r){if(mRec(uid,m.id)||teamOf(S.teams[m.id],uid))inn++;else if((ac.ts||0)<=matchStartMs(m))none++}
       if(isFB(m)&&motmEligible(m,uid)&&motmState(m).s==='closed'){elig++;if(((S.votes[uid]||{}).o||{})[m.id])voted++}
     }
-    const aw=Object.values(S.awards).filter(a=>a.winner===uid),mo=aw.filter(a=>a.type==='month').length,yr=aw.length-mo,mm=mw.filter(x=>x&&x.winner===uid).length,fxn=fantasyList().filter(f=>f.winner&&fantasyUid(f)===uid).length;
+    const aw=Object.values(S.awards).filter(a=>a.winner===uid),mo=aw.filter(a=>a.type==='month').length,yr=aw.length-mo,mm=Object.keys(S.motm).filter(k=>motmWs(k).includes(uid)).length,fxn=fantasyList().filter(f=>f.winner&&fantasyUid(f)===uid).length;
     const rkn=Object.keys(S.rock).filter(k=>rockWinners(k).includes(uid)).length;
     const chips=[mm?`<span class="awc" title="رجل المباراة">🌟 ${mm}</span>`:'',rkn?`<span class="awc" title="صخرة الدفاع">🛡 ${rkn}</span>`:'',mo?`<span class="awc" title="لاعب الشهر">📅 ${mo}</span>`:'',yr?`<span class="awc" title="لاعب السنة">🏆 ${yr}</span>`:'',fxn?`<span class="awc" title="Fantasy">⚽ ${fxn}</span>`:''];
     return {uid,name:nameOf(uid),no:+ac.no||1e9,lv:L.lv?L.lv.i+' '+L.lv.n+(L.honor||L.custom.length?' 🏅':''):'—',lvn:L.idx,n:t.n,g:t.g,a:t.a,sv:t.sv,ov:+statScore(t,hasGK(uid)).toFixed(1),inn,out,sub,watch,none,voted,novote:elig-voted,aw:mo+yr+mm+fxn+rkn,awt:chips.join('')};
@@ -3317,7 +3328,7 @@ function tourStats(c){
   mids.forEach(r=>{
     goals+=r.ga+r.gb;const d=Math.abs(r.ga-r.gb);if(!big||d>big.d)big={d,r};
     const ag=evAgg(r.m.id);if(ag)Object.entries(ag.u).forEach(([u,v])=>{const p=P[u]=P[u]||{g:0,a:0,s:0,mv:0};p.g+=v.goals;p.a+=v.assists;p.s+=v.saves});
-    const mv=S.motm[r.m.id];if(mv&&mv.winner){const p=P[mv.winner]=P[mv.winner]||{g:0,a:0,s:0,mv:0};p.mv++}
+    motmWs(r.m.id).forEach(w=>{const p=P[w]=P[w]||{g:0,a:0,s:0,mv:0};p.mv++})
   });
   const top=k=>Object.entries(P).filter(([,v])=>v[k]>0).sort((a,b)=>b[1][k]-a[1][k]).slice(0,5);
   ensureNames(Object.keys(P));
@@ -3951,7 +3962,7 @@ function totalsP(uid,pred,only){
     }
   });
   let mv=0;
-  for(const k of Object.keys(S.motm)){if(only&&k!==only)continue;if(S.motm[k]&&S.motm[k].winner===uid){const mm=S.matches.find(x=>x.id===k);if(mm&&isFB(mm)&&isDone(mm)&&pred(mm.date||'')&&inGrpF(mm))mv++}}
+  for(const k of Object.keys(S.motm)){if(only&&k!==only)continue;if(motmWs(k).includes(uid)){const mm=S.matches.find(x=>x.id===k);if(mm&&isFB(mm)&&isDone(mm)&&pred(mm.date||'')&&inGrpF(mm))mv++}}
   let rk=0;
   for(const k of Object.keys(S.rock)){if(only&&k!==only)continue;if(rockWinners(k).includes(uid)){const mm=S.matches.find(x=>x.id===k);if(mm&&isFB(mm)&&isDone(mm)&&pred(mm.date||'')&&inGrpF(mm))rk++}}
   return {n,g,a,sv,svc,win,csp,mv,rk,np,gkb};
@@ -4017,7 +4028,6 @@ function renderBoard0(){
     return `<div class="lb ${top?'t'+rank:''} ${r.uid===myId?'mine':''}" data-uid="${esc(r.uid)}"><span class="rk">${medal}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}${lvTag(r.uid)}<small>${r.g} أهداف · ${r.a} أسيست${({sv:` · ${r.sv} تصدي`,mv:` · ${r.mv} رجل مباراة`,rk:` · ${r.rk} صخرة`,n:` · ${r.n} مباراة`})[boardTab]||''}${useVotes?` · 🗳 ${r.v}`:''}</small></div><div class="vcol"><span class="val ${v>0?'':'z'}">${fmt(v)}</span>${showTot&&fmt(totOf(r.uid))!==fmt(v)?`<span class="lbtot">الإجمالي ${fmt(totOf(r.uid))}</span>`:''}</div></div>`;
   }).join(''):'<div class="card empty">ما فيه لاعبين مسجلين للحين</div>';
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lbn]');if(b){const c=$('#lbTabs');c.scrollBy({left:(+b.dataset.lbn)*Math.max(160,c.clientWidth*.6),behavior:'smooth'})}});
 $('#lbMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){perAuto=false;per.mode=b.dataset.m;renderBoardControls();renderBoard()}});
 $('#mediaGrp').addEventListener('change',e=>{if(e.target.id==='mdG'){medF=e.target.value;renderMedia()}});
 $('#lbGrp').addEventListener('change',e=>{if(e.target.id==='lbG'){grpF=e.target.value;renderBoard();renderTops&&0}});
@@ -4082,7 +4092,7 @@ function achHtml(uid){
   const list=Object.values(S.awards).filter(a=>a.winner===uid).sort((x,y)=>(y.key>x.key?1:y.key<x.key?-1:0));
   const fx=fantasyList().filter(f=>f.winner&&fantasyUid(f)===uid);
   const grp=(arr,label)=>arr.length?`<span>🏆 ${label}${arr.length>1?' ×'+arr.length:''}<br><small>${arr.map(a=>esc(periodName(a.type,a.key))).join('، ')}</small></span>`:'';
-  const motmN=Object.values(S.motm).filter(x=>x&&x.winner===uid).length;
+  const motmN=Object.keys(S.motm).filter(k=>motmWs(k).includes(uid)).length;
   const rockN=Object.keys(S.rock).filter(k=>rockWinners(k).includes(uid)).length;
   const chips=[grp(list.filter(a=>a.type!=='month'),'Player of the Year'),grp(list.filter(a=>a.type==='month'),'Player of the Month'),motmN?`<span>🌟 رجل المباراة${motmN>1?' ×'+motmN:''}</span>`:'',rockN?`<span>🛡 صخرة الدفاع${rockN>1?' ×'+rockN:''}</span>`:'']
     .filter(Boolean).concat(fx.map(f=>`<span>⚽ Premier League Fantasy · Bibi's League ${esc(f.label)}</span>`));
@@ -4630,7 +4640,7 @@ const hrs=ms=>{const h=Math.ceil(ms/3600000);return h>=1?h+' ساعة':'أقل �
 function motmHtml(m){
   if(!isFB(m))return '';
   const d=S.motm[m.id];
-  if(d&&d.winner)return `<div class="crown"><b>🌟 رجل المباراة</b><div class="nm2">${esc(nameOf(d.winner))}</div></div>`;
+  if(d&&(d.winner||(d.ws&&d.ws.length)))return `<div class="crown"><b>🌟 رجل المباراة</b><div class="nm2">${motmWs(m.id).map(u=>esc(nameOf(u))).join('، ')}</div></div>`;
   const st=motmState(m);
   const head=(r='')=>`<h4 class="mh"><span>🌟 رجل المباراة</span><span>${r}</span></h4>`;
   if(st.s==='open'){
@@ -4663,9 +4673,10 @@ async function finalizeMotm(){
     const ids=Object.keys(tally);if(!ids.length)continue;
     const sc=u=>{const r=mRec(u,m.id);return r?r.goals*3+r.assists*2:0};
     ids.sort((a,b)=>tally[b]-tally[a]||sc(b)-sc(a)||a.localeCompare(b));
+    const ws=ids.filter(u=>tally[u]===tally[ids[0]]);
     finSet.add(m.id);
-    try{await db.doc('motm/'+m.id).set({winner:ids[0],tally,ts:Date.now()});
-      await sendAch(ids[0],'a'+m.id,`🌟 مبروك ${nameOf(ids[0])}! اختارك اللاعبين رجل المباراة في «${matchTitle(m)}» 👏`,m.id)}catch(e){finSet.delete(m.id)}
+    try{await db.doc('motm/'+m.id).set({winner:ws[0],ws,tally,ts:Date.now()});
+      for(const w of ws)await sendAch(w,'a'+m.id,`🌟 مبروك ${nameOf(w)}! اختارك اللاعبين رجل المباراة${ws.length>1?' (مناصفة)':''} في «${matchTitle(m)}» 👏`,m.id)}catch(e){finSet.delete(m.id)}
   }
 }
 
@@ -4889,7 +4900,7 @@ async function init(){
   timer=setTimeout(()=>note('البيانات ما وصلت للحين، ممكن تكون قديمة'),10000);
   sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('pmedia','pmedia');sub('complaints','complaints',true);sub('phones','phones',true);sub('wa_queue','wa_queue',true);sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);sub('greq','greq',true);sub('gnames','gnames',true);if(isAdmin()){sub('subinv','subinv',true);sub('ninv','ninv',true);sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
   if(myId&&!isAdmin()){$('#meBtn').hidden=false;$('#bellBtn').hidden=false;document.querySelector('header.hero').classList.add('isme')}
-  if(isAdmin()){$('#adminBtn').hidden=false;$('#memBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm')}
+  if(isAdmin()){$('#adminBtn').hidden=false;$('#memBtn').hidden=false;if(myId)$('#bellBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm')}
   if(user&&user.canEdit&&user.canEdit()){document.querySelectorAll('[data-admin]').forEach(e=>e.classList.add('show'))}
   if(isSub()){$('#grpBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm');document.querySelectorAll('.topadd').forEach(e=>e.classList.add('show'));const ap=$('#addPhoto2');if(ap&&ap.parentNode)ap.parentNode.classList.add('show')}
   tryJoin();tryOpenMatch();loadMyPhone();
