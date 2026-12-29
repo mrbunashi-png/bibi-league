@@ -866,6 +866,41 @@ nav.bar a.mini{display:none!important}
 .mlinks{text-align:center;font-size:13px;color:var(--mute);margin-top:10px}.mlinks a{color:inherit;text-decoration:underline}
 body:not([data-view=home]) #status{display:none}
 button.rx.rxm{padding:4px 12px;font-weight:700}
+
+/* ===== الحزمة 5 ===== */
+.opts{grid-template-columns:repeat(3,1fr)}
+.opts .opt:not([data-s=in]){font-size:13px;padding:9px 4px}
+.opts .opt[data-s=in]{grid-column:1/-1;background:var(--yl);color:#1A1405;border-color:var(--yl);font-weight:800;font-size:16px;padding:14px 6px}
+.opts .opt[data-s=in].on{background:#4FA37B;border-color:#4FA37B;color:#06150E}
+.opts .opt[data-s=in]:disabled{background:transparent;color:var(--mute);border-color:var(--line)}
+.when .wcap{display:grid;gap:5px;font-size:13px;border-top:1px dashed rgba(255,255,255,.25);padding-top:8px}
+.when .wcap i{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.2);position:relative;overflow:hidden}
+.when .wcap i::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--p);background:var(--yl);border-radius:6px}
+.when .wnote{font-size:13px;opacity:.9;line-height:1.6}
+details.sec.orgt>summary{font-weight:800}
+details[data-sec=nr] .pr{justify-content:flex-start;gap:12px}
+details[data-sec=nr] .pr .who{flex:0 1 auto}
+details[data-sec=nr] .row.wrap{margin:6px 0}
+html.cmp #annWrap.one{grid-template-columns:minmax(0,1fr)}
+.fh{align-items:center}.fh .fhr{display:flex;align-items:center;gap:8px}
+details.kb{position:relative;display:inline-block}
+details.kb>summary{list-style:none;cursor:pointer;padding:0 9px;border-radius:8px;font-size:18px;line-height:1.3;color:var(--mute);border:1px solid var(--line)}
+details.kb>summary::-webkit-details-marker{display:none}
+details.kb[open]>summary{background:var(--line);color:var(--ink)}
+.kbm{position:absolute;inset-inline-end:0;top:calc(100% + 4px);z-index:6;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:2px;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.kbm button{width:100%;text-align:start;background:transparent;color:var(--ink);border:0;padding:9px 10px;font-size:14px;border-radius:8px}
+.kbm button:hover{background:rgba(127,127,127,.15)}
+.fd .qg{display:flex;align-items:center;gap:8px;margin-top:10px}
+.fd .qg .qb{flex:1;padding:12px;border-radius:12px;border:0;background:var(--yl);color:#1A1405;font-weight:800;font-size:15px}
+.fd .qg .qs{flex:1;font-weight:700;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(79,163,123,.16)}
+.fd .qg .ghost{padding:8px 14px;font-size:13px}
+.audc{display:grid;gap:8px}.audb{display:flex;gap:8px;flex-wrap:wrap}.audb button{display:grid;gap:0;text-align:center;padding:8px 14px}.audb small{font-size:11px;color:var(--mute)}
+#pushX{padding:4px 10px;font-size:13px}
+#topsBox{position:relative}
+.tnav{display:none;position:absolute;top:50%;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tnav.n{left:-6px}.tnav.p{right:-6px}
+@media (hover:hover) and (min-width:700px){.tnav{display:block}}
+.tdots i{width:8px;height:8px}.tdots i.on{width:22px}
 </style>
 </head>
 <body>
@@ -904,6 +939,7 @@ button.rx.rxm{padding:4px 12px;font-weight:700}
       <h2>الأفضل</h2>
       <div class="tops2" id="tops2"></div>
       <div class="tdots" id="tdots" aria-hidden="true"></div>
+      <button class="tnav n" data-tn="-1" aria-label="التالي">‹</button><button class="tnav p" data-tn="1" aria-label="السابق">›</button>
     </div>
     <h2>الإعلانات</h2>
     <div id="annWrap"><div id="ann"></div><div id="ann2"></div></div>
@@ -1386,17 +1422,17 @@ function relWhen(m){
   const dd=Math.round((day(st)-day(now))/86400000);
   return dd<=0?'اليوم':dd===1?'بكرة':dd===2?'بعد يومين':'بعد '+dd+' أيام';
 }
-function whenBlock(m){
+function whenBlock(m,extra=''){
   const f=m.date?fmtDate(m.date):null;const url=safeUrl(m.mapUrl);const rel=relWhen(m);
   return `<div class="when"><div class="wtop"><div><div class="wd">📅 ${f?esc(f.wk+' '+f.day+' '+f.mon):'الموعد يُحدد لاحقًا'}</div><div class="wt">⏰ ${m.time?esc(time12(m.time)):'الوقت يُحدد لاحقًا'}</div></div>${rel?`<span class="rel">${esc(rel)}</span>`:''}</div>
-    <div class="wp"><span>📍 ${esc(m.place||'المكان يُحدد لاحقًا')}</span>${url?`<a class="wmap" href="${esc(url)}" target="_blank" rel="noopener">🗺 افتح الخريطة</a>`:''}</div></div>`;
+    <div class="wp"><span>📍 ${esc(m.place||'المكان يُحدد لاحقًا')}</span>${url?`<a class="wmap" href="${esc(url)}" target="_blank" rel="noopener">🗺 افتح الخريطة</a>`:''}</div>${extra}</div>`;
 }
 function matchCard(m){
   const today=todayStr();
   const f=fmtDate(m.date);const up=!isDone(m);const lat=m.id===latestMatchId()&&S.matches.length>1;
   return `<div class="card ann ${up?'':'pastc'} ${lat?'latest':''}" data-id="${esc(m.id)}">${up&&!m.cancelled?'':`<div class="d"><b>${esc(f.day)}</b><span>${esc(f.mon)}</span></div>`}
       <div><div class="t">${esc(matchTitle(m))}<span class="tag ${up&&!m.cancelled?'up':'done'}">${m.cancelled?'ملغاة':up?'قادم':'انلعب'}</span>${lat?'<span class="tag lat">🆕 آخر إعلان</span>':(up&&!m.cancelled&&m.createdAt&&Date.now()-m.createdAt<864e5?'<span class="tag lat">🆕 جديد</span>':'')}</div>
-      ${up&&!m.cancelled?whenBlock(m)+(m.note?`<div class="s">📝 ${esc(m.note)}</div>`:''):`${m.time?`<div class="s">⏰ ${esc(time12(m.time))}</div>`:''}<div class="s">📍 ${esc(m.place||'يُحدد لاحقًا')}${m.note?' · '+esc(m.note):''}</div>`}${liveLine(m.id)}
+      ${up&&!m.cancelled?whenBlock(m)+(m.note?`<div class="s">📝 <bdi>${esc(m.note)}</bdi></div>`:''):`${m.time?`<div class="s">⏰ ${esc(time12(m.time))}</div>`:''}<div class="s">📍 <bdi>${esc(m.place||'يُحدد لاحقًا')}</bdi>${m.note?' · <bdi>'+esc(m.note)+'</bdi>':''}</div>`}${liveLine(m.id)}
       ${matchBadge(m)}<div class="s">✅ Going: ${goingLabel(m.id)}</div>${m.fee?`<div class="feeb">💰 القطية ${esc(m.fee)} د.ك${myId&&isPaid(m.id,myId)?' · ✅ دفعت':''}</div>`:''}</div>
       <div class="more">${up?'اضغط لتأكيد حضورك':'اضغط للتفاصيل'} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></div>`;
 }
@@ -1408,6 +1444,7 @@ function renderAnn(){
   const list=all.slice(0,ANN_CAP);
   $('#ann').innerHTML=list.length?list.slice(0,2).map(matchCard).join(''):'<div class="card empty">ما فيه لعب قادم حاليًا 👇</div>';
   $('#ann2').innerHTML=list.slice(2).map(matchCard).join('');
+  $('#annWrap').classList.toggle('one',list.length===1);
   try{renderMyMatches()}catch(e){}
   $('#annMore').innerHTML=all.length>ANN_CAP?`<div class="row"><button class="ghost" id="annAll">عرض كل الإعلانات القادمة (${all.length})</button></div>`:'';
 }
@@ -1422,7 +1459,7 @@ function initTopsDots(){
     const h=d.querySelector('.thint');if(h&&Math.abs(c.scrollLeft)>8)h.remove();
   },{passive:true});
 }
-document.addEventListener('click',e=>{if(!e.target.closest('#annAll'))return;logTab='up';const n=document.querySelector('#nav a[data-v=log]');if(n)n.click();try{renderLog()}catch(_){}});
+document.addEventListener('click',e=>{const tn=e.target.closest('[data-tn]');if(tn){const c=document.getElementById('tops2');if(c)c.scrollBy({left:(+tn.dataset.tn)*Math.max(200,c.clientWidth*.7),behavior:'smooth'});return}if(!e.target.closest('#annAll'))return;logTab='up';const n=document.querySelector('#nav a[data-v=log]');if(n)n.click();try{renderLog()}catch(_){}});
 let logTab='all';
 let logOpen={up:true,past:true};
 function renderLog(){
@@ -1695,12 +1732,14 @@ function renderSheet(){
   const stLabel=eff==='in'?'✅ أنت Going':eff==='wait'?`🪑 في الاحتياط (رقم ${qi+1})`:my.s==='sub'?'🪑 احتياط':my.s==='out'?'❌ Not Going':my.s==='watch'?'👀 مشاهد':'ما سجلت بعد';
   const paidN=L.going.filter(p=>isPaid(openId,p.uid)).length;
   const row=(ic,l,v)=>`<div class="mr"><span class="ic">${ic}</span><div><small>${l}</small><b>${v}</b></div></div>`;
+  const capHtml=L.cap!==Infinity?`<div class="wcap"><span>السعة <b>${L.used}/${L.cap}</b> · ${esc(m.format)} ضد ${esc(m.format)}</span><i style="--p:${Math.min(100,Math.round(L.used/L.cap*100))}%"></i></div>`:'';
+  const noteHtml=m.note?`<div class="wnote">📝 <bdi>${esc(m.note)}</bdi></div>`:'';
   const head=matchBadge(m)+`<div class="mhead"><h3>${esc(matchTitle(m))}</h3>${past?'<span class="tag done">انلعبت</span>':'<span class="tag up">قادمة</span>'}
     <div class="mrows">
-      ${!past&&!m.cancelled?whenBlock(m):row(ic('calendar',18),'الموعد',esc(f.wk)+' '+esc(f.day)+' '+esc(f.mon)+(m.time?' · '+esc(time12(m.time)):''))+row(ic('map-pin',18),'المكان',esc(m.place||'يُحدد لاحقًا')+(url?` <a href="${esc(url)}" target="_blank" rel="noopener">${ic('map-pin',14)} الخريطة</a>`:''))}
+      ${!past&&!m.cancelled?whenBlock(m,capHtml+noteHtml):row(ic('calendar',18),'الموعد',esc(f.wk)+' '+esc(f.day)+' '+esc(f.mon)+(m.time?' · '+esc(time12(m.time)):''))+row(ic('map-pin',18),'المكان','<bdi>'+esc(m.place||'يُحدد لاحقًا')+'</bdi>'+(url?` <a href="${esc(url)}" target="_blank" rel="noopener">${ic('map-pin',14)} الخريطة</a>`:''))}
       ${m.fee?row(ic('banknote',18),'القطية',esc(m.fee)+' د.ك على الشخص'):''}
-      ${L.cap!==Infinity?row(ic('users',18),'السعة',`${L.used}/${L.cap} (${esc(m.format)} ضد ${esc(m.format)})`):''}
-    </div>${m.note?`<div class="mnote">📝 ${esc(m.note)}</div>`:''}</div>`;
+      ${(past||m.cancelled)&&L.cap!==Infinity?row(ic('users',18),'السعة',`${L.used}/${L.cap} (${esc(m.format)} ضد ${esc(m.format)})`):''}
+    </div>${(past||m.cancelled)&&m.note?`<div class="mnote">📝 <bdi>${esc(m.note)}</bdi></div>`:''}</div>`;
   const mine=past?(myId&&my.s?`<div class="msg">حالتك: ${stLabel}</div>`:''):`<div class="mine"><div class="mlab">تسجيلك <b>${stLabel}</b></div>
     <div class="opts">${STATUS.map(([k,l,ic])=>`<button class="opt ${my.s===k?'on':''}" data-s="${k}" ${myStatus()==='ok'&&!(bi&&(k==='in'||k==='sub'))&&!(debt.length&&(k==='in'||k==='sub')&&my.s!==k)?'':'disabled'}>${ic} ${l}</button>`).join('')}</div>
     ${my.s==='in'?(guestsOpen(m)?`<div class="guests"><span>Guests معك (حد أقصى 5)</span><span class="st"><button data-gd="-1">−</button><b>${+my.g||0}</b><button data-gd="1">+</button></span></div>`:`<div class="guests off">🚫 الضيوف غير مسموح في هذي المباراة</div>`):''}
@@ -1723,7 +1762,7 @@ function renderSheet(){
   const teams=teamsHtml(openId);
   const agL=evAgg(openId);
   const liveCard=agL?`<div class="livecard"><small>${past?'النتيجة النهائية':'🔴 مباشر'}</small><b>🔵 ${agL.gs} - ${agL.cs} 🔴</b></div>`:'';
-  const adm=canMgr(openId)?sec('adm','🛠 أدوات الأدمن','',`<div class="payh">📣 النشر والتنظيم</div>
+  const adm=canMgr(openId)?sec('adm','⚙️ النشر والإدارة','',`<div class="payh">📣 النشر والتنظيم</div>
     <div class="row wrap"><button class="wabtn" data-share="${esc(openId)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.4 15.1L2 22l5-1.6A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.35-2 1.4-.5.05-1.1.2-3.7-.8-3.1-1.2-5.1-4.4-5.3-4.6-.15-.2-1.25-1.65-1.25-3.15s.8-2.25 1.1-2.55c.25-.3.6-.35.8-.35h.55c.2 0 .4 0 .6.5l.85 2.1c.1.2.15.4 0 .6-.1.2-.2.35-.4.55-.2.2-.4.45-.55.6-.2.2-.4.4-.2.8.25.4 1 1.65 2.15 2.65 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.15.85-.1.2-.3.95-1.1 1.2-1.5.25-.4.5-.3.85-.2l2 .95c.35.15.6.25.65.4.1.15.1.8-.15 1.5Z"/></svg><span>شارك واتساب</span></button>${isAdmin()?`<button class="ghost" data-msgreg="${esc(openId)}">💬 رسالة للمسجلين</button>`:''}<button class="ghost" data-guestsw="${guestsOpen(m)?'0':'1'}">${guestsOpen(m)?'🚫 اقفل الضيوف':'✅ افتح الضيوف'}</button>${(L.going.length||S.teams[openId]||S.teamsDraft[openId])?`<button data-teams="${esc(openId)}">⚔️ تقسيمة الفريقين</button><button class="ghost" data-autoteams="${esc(openId)}">⚖️ سوّ التشكيلة تلقائيًا</button>`:''}</div>
     ${subTools(m,L)}<div class="payh">⚙️ حالة المباراة</div>
     <div class="row wrap">${m.tid?tourBtns(m):past&&m.done===true?`<button class="ghost" data-mkdone="0">↩️ رجّعها قادمة</button>`:!past?`<button class="ghost" data-mkdone="1">✅ حوّلها إلى «انلعبت» الحين</button>`:''}${m.cancelled?`<button class="ghost" data-cnxundo="1">↩️ رجّع المباراة</button>`:!past?`<button class="ghost" data-cnxask="1">🚫 إلغاء المباراة</button>`:''}${past&&!m.cancelled&&!m.tid?`<button class="ghost" data-sumsend="1">📊 أرسل ملخصات اللاعبين</button>`:''}</div><div id="sumPrev">${sumHtml[m.id]||''}</div>
@@ -1759,9 +1798,9 @@ function renderSheet(){
     motmHtml(m)+rockHtml(m)+
     (L.out.length?sec('out','❌ Not Going',L.out.length,list(L.out,false)):'')+
     (L.watch.length?sec('watch','👀 مشاهد',L.watch.length,list(L.watch,false)):'')+
-    (isFB(m)?matchStatsHtml(openId):'')+
+    (isFB(m)&&past?matchStatsHtml(openId):'')+
     (galL.length?`<div class="grp"><h4><span>📸 صور وفيديو المباراة</span><span>${galL.length}</span></h4><div class="gal" id="shGal">${galL.map(thumb).join('')}</div></div>`:'')+
-    nrHtml+calc+payHtml+adm;
+    (()=>{const org=nrHtml+calc+payHtml+adm;return org?`<details class="sec orgt" data-sec="org" ${secOpen.org?'open':''}><summary><span>🛠 أدوات المنظم</span><b></b></summary>${org}</details>`:''})();
 }
 $('#shBody').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.sec;if(k)secOpen[k]=e.target.open},true);
 
@@ -1807,6 +1846,7 @@ function setRsvp(s,gst){
     return {...cur,m,e,n};
   }).then(()=>{
     if(lateOut)db.doc('alerts/'+myId+'_late_'+mid).set({t:1}).catch(()=>{});
+    try{renderFeed()}catch(e){}
     const r=((S.rsvps[myId]||{}).m||{})[mid];
     if(r&&(r.s==='in'||r.s==='sub')&&r.k===undefined&&roleChoiceNeeded(myId))openRole(mid);
   });
@@ -2220,7 +2260,8 @@ function renderStatus(){
     }
     if(vh)h+=`<div class="vgrid">${vh}</div>`;
   }
-  if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`;for(const w of auditWindows().filter(w=>w.type==='month'||!grpDormant(w.gid)||Object.values(S.votes||{}).some(v=>v&&v.y&&v.y[w.key])))h+=`<div class="card">👁 <span>من صوّت لمن · ${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}<br><small style="color:var(--mute)">${esc(w.label)}</small></span><button data-vaud="${w.type}|${w.key}">عرض</button></div>`}
+  if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`;{const aw=auditWindows().filter(w=>w.type==='month'||!grpDormant(w.gid)||Object.values(S.votes||{}).some(v=>v&&v.y&&v.y[w.key]));
+    if(aw.length)h+=`<div class="card audc"><span>👁 من صوّت لمن</span><div class="audb">${aw.map(w=>`<button class="ghost" data-vaud="${w.type}|${w.key}">${w.type==='month'?'لاعب الشهر':'لاعب السنة'}<small>${esc(w.label)}</small></button>`).join('')}</div></div>`}}
   el.innerHTML=h;
 }
 $('#status').addEventListener('click',e=>{
@@ -3423,14 +3464,15 @@ function pushCard(){
   if(!myId||!(isAdmin()||myStatus()==='ok'||myStatus()==='pending'))return '';
   const how='<button class="ghost" id="ntOpen">الطريقة</button>';
   const wait=myStatus()==='pending'?' عشان يوصلك إشعار قبولك.':'.';
-  if(pushOK()&&Notification.permission==='default')return `<div class="card cta"><div><b>🔔 فعّل إشعارات جهازك</b><br><small>توصلك التذكيرات والنتائج والإنجازات حتى لو الموقع مقفل${wait}${STANDALONE?'':' والأفضل تضيف الموقع للشاشة الرئيسية أول (زر «الطريقة»).'}</small></div><div class="row" style="margin:0"><button id="pushOn">فعّل</button>${STANDALONE?'':how}</div></div>`;
+  if(pushOK()&&Notification.permission==='default'){try{if(localStorage.getItem('bibi_pushx')==='1')return ''}catch(e){}}
+  if(pushOK()&&Notification.permission==='default')return `<div class="card cta"><div><b>🔔 فعّل إشعارات جهازك</b><br><small>توصلك التذكيرات والنتائج والإنجازات حتى لو الموقع مقفل${wait}${STANDALONE?'':' والأفضل تضيف الموقع للشاشة الرئيسية أول (زر «الطريقة»).'}</small></div><div class="row" style="margin:0"><button id="pushOn">فعّل</button>${STANDALONE?'':how}<button class="ghost" id="pushX" aria-label="إخفاء">✕</button></div></div>`;
   if(!pushOK()&&IOS&&!STANDALONE)return `<div class="card cta"><div><b>🔔 عشان توصلك الإشعارات على الآيفون</b><br><small>أضف الموقع للشاشة الرئيسية من سفاري، افتحه من الأيقونة الجديدة، ثم فعّل الإشعارات.</small></div>${how}</div>`;
   if(pushOK()&&Notification.permission==='denied')return `<div class="card"><div><b>🔕 إشعارات جهازك محظورة من المتصفح</b><br><small>فعّلها من إعدادات الموقع بالمتصفح عشان توصلك.</small></div>${how}</div>`;
   return '';
 }
 try{navigator.permissions&&navigator.permissions.query({name:'notifications'}).then(q=>{q.onchange=()=>{try{ensurePushSub();renderStatus()}catch(e){}}}).catch(()=>{})}catch(e){}
 addEventListener('focus',()=>{try{ensurePushSub();renderStatus()}catch(e){}});
-document.addEventListener('click',e=>{if(e.target.id==='pushOn')enablePush();if(e.target.id==='ntOpen')openNotif()});
+document.addEventListener('click',e=>{if(e.target.id==='pushX'){try{localStorage.setItem('bibi_pushx','1')}catch(_){}try{renderStatus()}catch(_){}return}if(e.target.id==='pushOn')enablePush();if(e.target.id==='ntOpen')openNotif()});
 function pushTo(uid,t,b,u){
   if(!isAdmin())return;
   fetch('/api/push',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({to:[uid],t,b,u:u||'/'})}).catch(()=>{});
@@ -3915,7 +3957,7 @@ function renderBoard0(){
   let note='';
   if(boardTab==='ov'){
     const top=list[0];
-    const title=per.mode==='month'?'<bdi>Player of the Month</bdi>':per.mode==='year'?'<bdi>Player of the Year</bdi>':'أفضل لاعب (الكل)';
+    const title=per.mode==='month'?'لاعب الشهر':per.mode==='year'?'لاعب السنة':'أفضل لاعب (الكل)';
     const winner=aw&&aw.winner?aw.winner:(top&&top.ov>0?top.uid:null);
     if(winner)note+=`<div class="crown"><b>👑 ${title}</b><span>${esc(perLabel())}${per.mode!=='all'?(aw&&aw.winner?' · معتمد ✅':' · مؤقت'):''}</span><div class="nm2">${esc(nameOf(winner))}</div></div>`;
     note+=useVotes?`<div class="sub">النتيجة النهائية من 100 = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت</div>`:`<details class="ptsx"><summary>كيف تنحسب النقاط؟</summary><ul class="ptl"><li>مباراة: ${W.n} (الحارس ${W.nGK})</li><li>هدف: ${W.g}</li><li>أسيست: ${W.a}</li><li>تصدية: ${W.sv} (حد ${SV_CAP} بالمباراة)</li><li>فوز: ${W.win}</li><li>شباك نظيف: حارس ${W.csGK} / مدافع ${W.csDef}</li><li>رجل المباراة: ${W.motm}</li><li>صخرة الدفاع: ${W.rock}</li><li class="w">الحارس: +${W.gkb} على كل هدف وأسيست إذا لعب المباراة كاملة حارس</li>${per.mode!=='all'?'<li class="w">التصويت يُضاف بعد اعتماد الجائزة</li>':''}</ul></details>`;
@@ -4130,7 +4172,7 @@ function voteAuditHtml(type,key){
     const mx=Math.max(1,...rkList.map(x=>x.ok));
     let rnk=0,pv=-1;
     const rkHtml=rkList.length?`<h4 class="vh4">🏆 ترتيب المرشحين بالأصوات المحسوبة</h4><div class="vrk">${rkList.map((x,i)=>{if(x.ok!==pv){rnk=i+1;pv=x.ok}return `<div class="vrkr ${rnk===1&&x.ok>0?'f1':''}"><span class="vn">${rnk}</span>${avatar(x.u)}<div class="vm"><div class="vnm">${esc(nameOf(x.u))}</div><div class="vbar"><i style="width:${Math.round(x.ok/mx*100)}%"></i></div></div><div class="vct"><b>${x.ok}</b><small>صوت</small>${x.bad?`<em>+${x.bad} مرفوض</em>`:''}</div></div>`}).join('')}</div>`:'<div class="none">ما فيه أصوات للحين</div>';
-    return `<h3>👁 ${type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3><div class="sub">${esc(periodName(type,key))} · الأصوات ظاهرة لك أنت بس</div>
+    return `<h3>👁 ${type==='month'?'لاعب الشهر':'لاعب السنة'}</h3><div class="sub">${esc(periodName(type,key))} · الأصوات ظاهرة لك أنت بس</div>
       <div class="vtl"><div><b>${rows.length}</b><small>صوّتوا</small></div><div class="g"><b>${okN}</b><small>محسوبة</small></div><div class="r"><b>${rows.length-okN}</b><small>مرفوضة</small></div><div><b>${canV.length}</b><small>يقدرون ولسه</small></div></div>
       ${okN<VOTE.minVoters?`<div class="hint">⚠️ الحد الأدنى للأصوات ${VOTE.minVoters} حتى تُعتمد الجائزة</div>`:''}
       ${rkHtml}
@@ -4153,7 +4195,7 @@ let lastLk=null;
 setInterval(()=>{try{const l=lockedForMe();if(l!==lastLk){lastLk=l;renderBoard();renderTops()}}catch(e){}},15000);
 function vctlRows(){
   const rows=[];
-  for(const w of auditWindows())rows.push({k:w.type+'|'+w.key,t:w.type==='month'?'Player of the Month':'Player of the Year',sub:w.label,cur:w.closeMs,def:w.defMs});
+  for(const w of auditWindows())rows.push({k:w.type+'|'+w.key,t:w.type==='month'?'لاعب الشهر':'لاعب السنة',sub:w.label,cur:w.closeMs,def:w.defMs});
   const tdy=kwToday(),a=new Date(Date.parse(tdy+'T00:00:00+03:00')-3*864e5).toISOString().slice(0,10),b=new Date(Date.parse(tdy+'T00:00:00+03:00')+7*864e5).toISOString().slice(0,10);
   S.matches.filter(m=>isFB(m)&&!m.cancelled&&m.date>=a&&m.date<=b).sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||''))).forEach(m=>{
     const st=matchStartMs(m);if(!isFinite(st))return;const d=new Date(st+60*60000+3*3600000);const def=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)-3*3600000;
@@ -4217,7 +4259,7 @@ function openAward(str){
 function renderAward(){
   const {type,key}=awCtx;const rows=awardRows(type,key);
   if(!awCtx.pick&&rows[0])awCtx.pick=rows[0].uid;
-  $('#awBody').innerHTML=`<h3>🏆 ${type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3><div class="sub">${esc(periodName(type,key))} · اختر الفائز ثم اعتمد</div>
+  $('#awBody').innerHTML=`<h3>🏆 ${type==='month'?'لاعب الشهر':'لاعب السنة'}</h3><div class="sub">${esc(periodName(type,key))} · اختر الفائز ثم اعتمد</div>
     <div class="hint">النتيجة = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. الأصوات ظاهرة لك أنت بس.</div>
     ${rows.vOk?'':`<div class="msg ban">⚠️ الأصوات الصحيحة ${rows.nv||0} فقط، والحد الأدنى ${VOTE.minVoters}. ما ينحسب التصويت والنتيجة من الإحصائيات بس.</div>`}
     ${rows.length?rows.map((r,i)=>`<div class="lb ${r.uid===awCtx.pick?'pick':''}" data-pick="${esc(r.uid)}"><span class="rk">${i+1}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a} · نقاط ${+r.st.toFixed(1)} · 🗳 <b>${r.v}</b></small></div><span class="val">${+r.fin.toFixed(1)}</span></div>`).join(''):'<div class="empty">ما فيه مرشحين</div>'}
@@ -4261,7 +4303,7 @@ function renderVote(){
     return {iPlayed,cands,low};
   });
   ensureNames(cands.concat(low).map(c=>c.uid));
-  $('#voBody').innerHTML=`<h3>🗳 ${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}</h3>
+  $('#voBody').innerHTML=`<h3>🗳 ${w.type==='month'?'لاعب الشهر':'لاعب السنة'}</h3>
     <div class="sub">${esc(w.label)} · يقفل ${esc(w.closes)}</div>
     <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.${isM?` تصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر هذا الشهر.`:` لاعب السنة خاص بقروبك${manyGroups()&&w.gid?' «'+esc(gNameOf(w.gid))+'»':''}، وتصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر.`}</div>
     ${cur&&!cands.some(c=>c.uid===cur)?`<div class="hint" style="color:#b3261e;font-weight:700">⚠️ صوتك السابق لـ«${esc(nameOf(cur))}» غير محسوب لأنه ما حقق شرط ${minSh} مباريات معك. اختر لاعب من القائمة تحت وصوتك الجديد يحل مكانه.</div>`:''}
@@ -4466,9 +4508,9 @@ function renderAwardsPage(){
   const can=myStatus()==='ok'||isAdmin();
   const wins=openWindows();
   h+='<h2>🗳 التصويت</h2>';
-  h+=wins.length?wins.map(w=>{const v=myVote(w);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span>${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span>${can?`<button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button>`:''}</div>`}).join(''):`<div class="card empty">التصويت مسكّر. يفتح آخر ${VOTE.monthDays} أيام من كل شهر (<bdi>Player of the Month</bdi>)، وآخر ${VOTE.yearDays} أيام من ديسمبر (<bdi>Player of the Year</bdi>).</div>`;
-  h+=block('👑 Player of the Month',MONTHS[+ck.slice(5)-1]+' '+cy,prov('month',ck));
-  {const gs=actGroups().filter(([id,g])=>isAdmin()||(g.members||[]).includes(myId));if(!gs.length)h+=block('👑 Player of the Year',cy,prov('year',cy));else gs.forEach(([id,g])=>{const k=yKey(cy,id);h+=block('👑 Player of the Year'+(manyGroups()?' · '+esc(g.name):''),cy,prov('year',k))})}
+  h+=wins.length?wins.map(w=>{const v=myVote(w);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span>${w.type==='month'?'لاعب الشهر':'لاعب السنة'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span>${can?`<button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button>`:''}</div>`}).join(''):`<div class="card empty">التصويت مسكّر. يفتح آخر ${VOTE.monthDays} أيام من كل شهر (لاعب الشهر)، وآخر ${VOTE.yearDays} أيام من ديسمبر (لاعب السنة).</div>`;
+  h+=block('👑 لاعب الشهر',MONTHS[+ck.slice(5)-1]+' '+cy,prov('month',ck));
+  {const gs=actGroups().filter(([id,g])=>isAdmin()||(g.members||[]).includes(myId));if(!gs.length)h+=block('👑 لاعب السنة',cy,prov('year',cy));else gs.forEach(([id,g])=>{const k=yKey(cy,id);h+=block('👑 لاعب السنة'+(manyGroups()?' · '+esc(g.name):''),cy,prov('year',k))})}
   const list=Object.values(S.awards).filter(a=>a.winner&&isOk(a.winner)).sort((x,y)=>y.key.localeCompare(x.key)||(x.type<y.type?1:-1));
   h+=fantasyHtml();
   h+='<h2>🏛 Hall of Fame</h2>';
@@ -4660,12 +4702,18 @@ function feedCard(it){
     head='📢 إعلان';
     body=`<div class="ft">${esc(it.text).replace(/\n/g,'<br>')}</div>`;
   }
-  let adm='';
+  let adm='',menu='',quick='';
+  if(it.kind==='match'&&myId&&(myStatus()==='ok'||isAdmin())&&!isDone(it.m)&&!it.m.cancelled){
+    const mid=it.m.id,e=effOf(mid,myId),my=(S.rsvps[myId]&&S.rsvps[myId].m&&S.rsvps[myId].m[mid])||{};
+    const lab=e==='in'?'✅ Going':e==='wait'?'🪑 في الاحتياط':my.s==='out'?'❌ Not Going':my.s==='watch'?'👀 مشاهد':my.s==='sub'?'🪑 احتياط':'';
+    quick=lab?`<div class="qg"><span class="qs">${lab}</span><button class="ghost" data-open="${esc(mid)}">غيّر</button></div>`:`<div class="qg"><button class="qb" data-qgo="${esc(mid)}">✅ Going</button></div>`;
+  }
   if(isAdmin()){
     const st=seenStats(it);
-    adm=`<div class="adm2r"><button data-wa="${esc(it.id)}">📤 أرسل للقروب</button><button class="ghost" data-seen="${esc(it.id)}">👁 ${st.seen.length}/${st.seen.length+st.not.length}</button><button class="ghost" data-delpost="${esc(it.id)}" data-kind="${it.kind}" style="color:#9a3b2e">🗑 ${it.kind==='post'?'حذف المنشور':'حذف الإعلان'}</button></div>`;
+    menu=`<details class="kb"><summary aria-label="خيارات الإعلان">⋯</summary><div class="kbm"><button data-wa="${esc(it.id)}">📤 أرسل للقروب</button>${it.kind==='match'&&!it.m.tid?`<button data-fedit="${esc(it.m.id)}">✏️ تعديل الإعلان</button>`:''}<button data-delpost="${esc(it.id)}" data-kind="${it.kind}" style="color:#E58A7C">🗑 ${it.kind==='post'?'حذف المنشور':'حذف الإعلان'}</button></div></details>`;
+    adm=`<div class="adm2r"><button class="ghost" data-seen="${esc(it.id)}">👁 ${st.seen.length}/${st.seen.length+st.not.length}</button></div>`;
   }
-  return `<div class="card fd ${it.kind==='match'&&it.m.id===latestMatchId()&&S.matches.length>1?'latest':''}"><div class="fh"><span>${head}</span><span>${esc(fmtTs(it.ts))}</span></div>${body}<div class="rxs">${bar}</div>${adm}</div>`;
+  return `<div class="card fd ${it.kind==='match'&&it.m.id===latestMatchId()&&S.matches.length>1?'latest':''}"><div class="fh"><span>${head}</span><span class="fhr"><span>${esc(fmtTs(it.ts))}</span>${menu}</span></div>${body}${quick}<div class="rxs">${bar}</div>${adm}</div>`;
 }
 let feedMore=false;
 function renderFeed(){
@@ -4675,6 +4723,7 @@ function renderFeed(){
   el.innerHTML=items.length?items.slice(0,FN).map(feedCard).join('')+(items.length>FN?`<details class="tmore" id="feedMore" ${feedMore?'open':''}><summary>عرض الباقي (${items.length-FN})</summary>${items.slice(FN).map(feedCard).join('')}</details>`:''):'<div class="card empty">ما فيه منشورات للحين</div>';
   markSeen(items);
 }
+document.addEventListener('click',e=>{document.querySelectorAll('details.kb[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 let seenT=null;
 function markSeen(items){
   if(!myId||!db||!S.ready.reacts||!(myStatus()==='ok'||isAdmin()))return;
@@ -4699,6 +4748,12 @@ $('#feed').addEventListener('click',e=>{
     const [id,em]=r.dataset.rx.split('|');
     saveOwn('reacts',cur=>{const rr={...(cur.r||{})};if(rr[id]===em)delete rr[id];else rr[id]=em;return {...cur,r:rr}}).then(renderFeed);return;
   }
+  const qg=e.target.closest('[data-qgo]');
+  if(qg){const mid=qg.dataset.qgo,mx=S.matches.find(x=>x.id===mid);if(!mx)return;
+    if(unpaidDebts(myId).length||banBlocks(myId,mid)||(mx.guest&&mx.gst&&mx.gst.mode==='approve')){openId=mid;renderSheet();$('#dSheet').showModal();return}
+    openId=mid;qg.disabled=true;playSnd('in');setRsvp('in',0);return}
+  const fe=e.target.closest('[data-fedit]');
+  if(fe&&isAdmin()){const mm=S.matches.find(x=>x.id===fe.dataset.fedit);if(mm)openMatchDlg(mm);return}
   const wa=e.target.closest('[data-wa]');
   if(wa&&isAdmin()){const it=feedItems().find(x=>x.id===wa.dataset.wa);if(it)showShare(it.kind==='match'?shareText(it.m):`📢 ${it.text}\n\n${APP_URL}`);return}
   const sn=e.target.closest('[data-seen]');if(sn&&isAdmin()){openSeen(sn.dataset.seen);return}
