@@ -54,7 +54,7 @@ export const startMs = (m: any) => (m && m.date ? Date.parse(`${m.date}T${m.time
 const isFB = (m: any) => !m.sport || m.sport === 'football';
 const SPORTS: Record<string, string> = { football: 'كرة قدم', volleyball: 'كرة طائرة', padel: 'بادل', basketball: 'كرة سلة' };
 export function titleOf(m: any) {
-  const wk = m.date ? new Date(m.date + 'T00:00:00').toLocaleDateString('ar-KW', { weekday: 'long' }) : '';
+  const wk = m.date ? new Date(m.date + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long' }) : '';
   const sport = m.sportOther || SPORTS[m.sport] || 'كرة قدم';
   const fmt = m.format ? `${m.format} ضد ${m.format}` : '';
   return ['لعب', sport, wk, fmt].filter(Boolean).join(' ');
@@ -183,7 +183,7 @@ const T = {
   rem: (m: any, left: number, n: number, now: number) => {
     const seats = left === 1 ? 'باقي مقعد واحد' : left === 2 ? 'باقي مقعدين' : left <= 10 ? `باقي ${left} مقاعد` : `باقي ${left} مقعد`;
     const dd = Math.round((Date.parse(m.date + 'T00:00:00+03:00') - Date.parse(new Date(now + KW).toISOString().slice(0, 10) + 'T00:00:00+03:00')) / 86400000);
-    const day = dd <= 0 ? 'اليوم' : dd === 1 ? 'بكرة' : 'يوم ' + new Date(m.date + 'T00:00:00').toLocaleDateString('ar-KW', { weekday: 'long' });
+    const day = dd <= 0 ? 'اليوم' : dd === 1 ? 'بكرة' : 'يوم ' + new Date(m.date + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long' });
     const when = day + (m.time ? ' الساعة ' + time12(m.time) : '');
     const v = n % 3;
     return v === 0 ? `${seats} على «${titleOf(m)}» ${when}. سجّل حضورك الحين`
@@ -356,7 +356,7 @@ async function yearVoteOpen(access: Record<string, any>, now: number) {
 /* نهاية كل مباراة: اللي كانوا Going فيها وباقي لهم 3 مباريات قادمة أو أكثر يوصلهم عدّاد وقائمة */
 async function matchEndLists(matches: Record<string, any>, rsvps: Record<string, any>, access: Record<string, any>, now: number) {
   const ok = (u: string) => !!(access[u] && access[u].status === 'ok');
-  const WK = (m: any) => (m.date ? new Date(m.date + 'T00:00:00').toLocaleDateString('ar-KW', { weekday: 'long', day: 'numeric', month: 'long' }) : '');
+  const WK = (m: any) => (m.date ? new Date(m.date + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }) : '');
   const upcoming = Object.entries<any>(matches).filter(([, m]) => m && !m.cancelled && m.done !== true && isFinite(startMs(m)) && startMs(m) > now).sort((a, b) => startMs(a[1]) - startMs(b[1]));
   for (const [mid, m] of Object.entries<any>(matches)) {
     if (!m || m.cancelled) continue;
@@ -442,7 +442,7 @@ export async function sendTests(uid: string) {
 
 
 /* ---- البطولات ---- */
-const fmtDay = (d: string) => (d ? new Date(d + 'T00:00:00').toLocaleDateString('ar-KW', { weekday: 'long', day: 'numeric', month: 'long' }) : '');
+const fmtDay = (d: string) => (d ? new Date(d + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }) : '');
 function tourCtx(t: any, m: any) {
   const A = (t && (t.teams || []).find((x: any) => x.id === m.ta)) || { n: 'الفريق الأول', m: [] };
   const B = (t && (t.teams || []).find((x: any) => x.id === m.tb)) || { n: 'الفريق الثاني', m: [] };
