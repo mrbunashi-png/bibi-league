@@ -874,7 +874,7 @@ button.rx.rxm{padding:4px 12px;font-weight:700}
   <button class="me" id="meBtn" hidden>👤 بروفايلي</button>
   <button class="me bell" id="bellBtn" hidden aria-label="التنبيهات">🔔 <b id="bellCnt" hidden></b></button>
   <button class="me adm" id="grpBtn" hidden>🛡 قروبي</button>
-  <button class="me adm" id="adminBtn" hidden>🛠 الأدمن <b id="admCnt" hidden></b></button>
+  <button class="me adm" id="adminBtn" hidden>💀 الأدمن <b id="admCnt" hidden></b></button>
   <button class="me adm2" id="memBtn" hidden aria-label="اللاعبين"><span>👥 <b id="mReg">0</b></span><span>🔥 <b id="mAct">0</b></span></button>
   <div class="ball">⚽</div>
   <h1><img class="bl" src="/logo-lockup.svg" alt="تقسيمة بوبيبي للأنشطة الرياضية" width="230" height="110"></h1>
@@ -1069,7 +1069,7 @@ button.rx.rxm{padding:4px 12px;font-weight:700}
 
 <dialog class="sheet" id="dAdmin">
   <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h3>🛠 لوحة الأدمن</h3>
+  <h3>💀 لوحة الأدمن</h3>
   <div id="adBody"></div>
 </dialog>
 
@@ -1340,7 +1340,7 @@ function go(v){
 function openMore(){
   const row=(id,t,extra='')=>`<button class="mrow" data-more="${id}"><span>${t}</span>${extra}</button>`;
   let h='<h3>المزيد</h3>';
-  if(!$('#adminBtn').hidden){const c=($('#admCnt').hidden?'':($('#admCnt').textContent||'').trim());h+=row('admin','🛠 الأدمن',c?`<b>${esc(c)}</b>`:'')}
+  if(!$('#adminBtn').hidden){const c=($('#admCnt').hidden?'':($('#admCnt').textContent||'').trim());h+=row('admin','💀 الأدمن',c?`<b>${esc(c)}</b>`:'')}
   if(!$('#grpBtn').hidden)h+=row('grp','🛡 قروبي');
   if(!$('#meBtn').hidden||(isAdmin()&&myId))h+=row('me','👤 بروفايلي');
   if(!$('#navTour').hidden)h+=row('tour','🏟 البطولات');
