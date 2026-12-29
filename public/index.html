@@ -4301,7 +4301,7 @@ function renderAward(){
   $('#awBody').innerHTML=`<h3>🏆 ${type==='month'?'لاعب الشهر':'لاعب السنة'}</h3><div class="sub">${esc(periodName(type,key))} · اختر الفائز ثم اعتمد</div>
     <div class="hint">النتيجة = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. الأصوات ظاهرة لك أنت بس.</div>
     ${rows.vOk?'':`<div class="msg ban">⚠️ الأصوات الصحيحة ${rows.nv||0} فقط، والحد الأدنى ${VOTE.minVoters}. ما ينحسب التصويت والنتيجة من الإحصائيات بس.</div>`}
-    ${rows.length?rows.map((r,i)=>`<div class="lb ${r.uid===awCtx.pick?'pick':''}" data-pick="${esc(r.uid)}"><span class="rk">${i+1}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a} · نقاط ${+r.st.toFixed(1)} · 🗳 <b>${r.v}</b></small></div><span class="val">${+r.fin.toFixed(1)}</span></div>`).join(''):'<div class="empty">ما فيه مرشحين</div>'}
+    ${rows.length?rows.map((r,i)=>`<div class="lb ${r.uid===awCtx.pick?'pick':''}" data-pick="${esc(r.uid)}"><span class="rk">${i+1}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ${r.g} أهداف · ${r.a} أسيست · نقاط ${+r.st.toFixed(1)} · ${r.v} أصوات</small></div><span class="val">${+r.fin.toFixed(1)}</span></div>`).join(''):'<div class="empty">ما فيه مرشحين</div>'}
     <div class="row"><button data-ok="1" ${awCtx.pick?'':'disabled'}>اعتماد الفائز</button><button class="ghost" data-skip="1">تخطي هذي الفترة</button></div>`;
 }
 $('#awBody').addEventListener('click',e=>{
@@ -4346,7 +4346,7 @@ function renderVote(){
     <div class="sub">${esc(w.label)} · يقفل ${esc(w.closes)}</div>
     <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.${isM?` تصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر هذا الشهر.`:` لاعب السنة خاص بقروبك${manyGroups()&&w.gid?' «'+esc(gNameOf(w.gid))+'»':''}، وتصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر.`}</div>
     ${cur&&!cands.some(c=>c.uid===cur)?`<div class="hint" style="color:#b3261e;font-weight:700">⚠️ صوتك السابق لـ«${esc(nameOf(cur))}» غير محسوب لأنه ما حقق شرط ${minSh} مباريات معك. اختر لاعب من القائمة تحت وصوتك الجديد يحل مكانه.</div>`:''}
-    ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · لعبتم مع بعض ${r.sh} · ⚽ ${r.g} · 🎯 ${r.a}</small></div></div>`).join(''):`<div class="empty">${iPlayed?'ما فيه لاعب لعبت معه '+minSh+' مباريات أو أكثر '+(isM?'هذا الشهر':'هالسنة في قروبك'):(isM?'ما لعبت أي مباراة هذا الشهر، فما تقدر تصوّت':'ما لعبت أي مباراة هالسنة في هذا القروب، فما تقدر تصوّت')}</div>`}
+    ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · لعبتم مع بعض ${r.sh} · ${r.g} أهداف · ${r.a} أسيست</small></div></div>`).join(''):`<div class="empty">${iPlayed?'ما فيه لاعب لعبت معه '+minSh+' مباريات أو أكثر '+(isM?'هذا الشهر':'هالسنة في قروبك'):(isM?'ما لعبت أي مباراة هذا الشهر، فما تقدر تصوّت':'ما لعبت أي مباراة هالسنة في هذا القروب، فما تقدر تصوّت')}</div>`}
     ${low.length?`<details class="vlow"><summary>غير مرشحين للتصويت (${low.length})</summary>${low.map(r=>`<div class="lb dim">${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>غير مرشح للتصويت: ${[r.sh<minSh?'لعبتم مع بعض '+gamesTxt(r.sh)+' (المطلوب '+minSh+')':'',r.n<minTot?'لعب '+gamesTxt(r.n)+' بالسنة (المطلوب '+minTot+')':''].filter(Boolean).join(' · ')} · لعب ${r.n} ${r.n===1?'مباراة':'مباريات'} بالقروب</small></div></div>`).join('')}</details>`:''}`;
 }
 $('#voBody').addEventListener('click',e=>{
@@ -4542,7 +4542,7 @@ function renderAwardsPage(){
   const ids=regList();ensureNames(ids);
   const prov=(type,key)=>scopeRun(type,key,()=>{const pr=predFor(type,key);return (type==='year'?yMembers(key):ids).map(uid=>{const x=totalsP(uid,pr);return {uid,...x,st:statScore(x,isGK((S.players[uid]||{}).pos))}}).filter(r=>r.n>0&&r.st>0).sort((x,y)=>y.st-x.st||y.g-x.g||y.a-x.a).slice(0,3)});
   const block=(title,label,rows)=>`<h2>${title}</h2><div class="sub">${esc(label)} · ترتيب مؤقت حسب نقاط الأداء، يتغير مع المباريات</div>`+
-    (rows.length?rows.map((r,i)=>`<div class="lb t${i+1}" data-uid="${esc(r.uid)}"><span class="rk">${['🥇','🥈','🥉'][i]}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a}${r.gk||r.sv?` · 🧤 ${r.sv}`:''}</small></div><span class="val">${+r.st.toFixed(1)}</span></div>`).join(''):'<div class="card empty">بعد أول مباراة</div>');
+    (rows.length?rows.map((r,i)=>`<div class="lb t${i+1}" data-uid="${esc(r.uid)}"><span class="rk">${['🥇','🥈','🥉'][i]}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ${r.g} أهداف · ${r.a} أسيست${r.gk||r.sv?` · ${r.sv} تصدي`:''}</small></div><span class="val">${+r.st.toFixed(1)}</span></div>`).join(''):'<div class="card empty">بعد أول مباراة</div>');
   let h='';
   const can=myStatus()==='ok'||isAdmin();
   const wins=openWindows();
