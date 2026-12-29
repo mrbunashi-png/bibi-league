@@ -37,11 +37,29 @@ const STATUS_KEY = '_status';
 export async function readBkStatus() {
   try { return (await backups().get(STATUS_KEY, { type: 'json' })) || {}; } catch { return {}; }
 }
+/* تنظيف تنبيهات اللاعبين الأقدم من N يوم (تنحذف من الموقع فقط، وتبقى بنسخ النسخ الاحتياطي). تنفذ بعد نسخة ناجحة */
+export async function pruneInbox(days = 60) {
+  const st = docs();
+  const cutoff = Date.now() - days * 864e5;
+  for (let i = 0; i < 6; i++) {
+    const r: any = await st.getWithMetadata('c/inbox', { type: 'json' });
+    if (!r || !r.data) return 0;
+    const cur: Record<string, any> = r.data;
+    const next: Record<string, any> = {};
+    let removed = 0;
+    for (const [k, v] of Object.entries(cur)) { if (v && typeof v.ts === 'number' && v.ts < cutoff) removed++; else next[k] = v; }
+    if (!removed) return 0;
+    const res: any = await st.setJSON('c/inbox', next, { onlyIfMatch: r.etag });
+    if (res && res.modified !== false) return removed;
+  }
+  return 0;
+}
 export async function runAutoBackup(keep = 10) {
   const bk = backups();
   const prev: any = await readBkStatus();
   try {
     const key = await saveBackup('auto-', keep);
+    try { await pruneInbox(60); } catch {}
     await bk.setJSON(STATUS_KEY, { lastOk: new Date().toISOString(), lastKey: key, lastErr: null, lastErrAt: null, fails: 0 });
     return key;
   } catch (e: any) {
