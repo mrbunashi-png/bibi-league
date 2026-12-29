@@ -1949,6 +1949,9 @@ const isAdmin=()=>!!(user&&user.canEdit&&user.canEdit());
 const mySubs=()=>(user&&user.subs?user.subs():[])||[];
 const isSub=()=>!isAdmin()&&mySubs().length>0;
 const mGroups=m=>m&&m.aud&&m.aud.t==='groups'?(m.aud.ids||[]):[];
+/* قروب خامل = ما فيه أي مباراة كرة قدم (غير ملغاة) خلال آخر 30 يوم أو قادمة. القروب الافتراضي يشمل المباريات بدون جمهور محدد */
+const grpDormant=gid=>{if(!gid)return false;const dg=defG(),lim=new Date(Date.now()+3*3600000-30*864e5).toISOString().slice(0,10);
+  return !S.matches.some(m=>m&&m.date&&!m.cancelled&&isFB(m)&&m.date>=lim&&(mGroups(m).length?mGroups(m).includes(gid):gid===dg))};
 const canMgr=mid=>{if(isAdmin())return true;if(!isSub())return false;const g=mGroups(S.matches.find(x=>x.id===mid));return g.length>0&&g.every(x=>mySubs().includes(x))};
 const isOk=uid=>!!(S.access[uid]&&S.access[uid].status==='ok');
 function statusOf(uid){
@@ -2136,12 +2139,13 @@ function renderStatus(){
     for(const w of openWindows().sort((a,b)=>(a.type==='month'?0:1)-(b.type==='month'?0:1))){
       const isM=w.type==='month';
       if(!(isM?NP.monthO:NP.yearO))continue;
+      if(!isM&&grpDormant(w.gid))continue; /* قروب خامل: ما تظهر بطاقة التصويت */
       const v=myVote(w),left=w.closeMs-now;const minSh=minSharedFor(w.type,w.key);
       vh+=`<div class="card vcard ${isM?'vmonth':'vyear'}"><div class="vtx"><b>${isM?'🗳 التصويت للاعب الشهر':'👑 التصويت للاعب السنة'}</b><div class="vper">${esc(w.label)}</div><small>الشرط: لعبت مع المرشح ${minSh} مباريات أو أكثر ${isM?'هذا الشهر':'داخل قروبك'}</small><small>يقفل ${esc(w.closes)}${(isM?NP.monthC:NP.yearC)&&left<=864e5?' · ⏰ باقي '+hrs(left):''}</small>${v?`<small class="vmine">صوتك: ${esc(nameOf(v))}</small>`:''}</div><button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button></div>`;
     }
     if(vh)h+=`<div class="vgrid">${vh}</div>`;
   }
-  if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`;for(const w of auditWindows())h+=`<div class="card">👁 <span>من صوّت لمن · ${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}<br><small style="color:var(--mute)">${esc(w.label)}</small></span><button data-vaud="${w.type}|${w.key}">عرض</button></div>`}
+  if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`;for(const w of auditWindows().filter(w=>w.type==='month'||!grpDormant(w.gid)||Object.values(S.votes||{}).some(v=>v&&v.y&&v.y[w.key])))h+=`<div class="card">👁 <span>من صوّت لمن · ${w.type==='month'?'<bdi>Player of the Month</bdi>':'<bdi>Player of the Year</bdi>'}<br><small style="color:var(--mute)">${esc(w.label)}</small></span><button data-vaud="${w.type}|${w.key}">عرض</button></div>`}
   el.innerHTML=h;
 }
 $('#status').addEventListener('click',e=>{
