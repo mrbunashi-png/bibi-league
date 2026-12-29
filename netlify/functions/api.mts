@@ -743,10 +743,14 @@ export default async (req: Request) => {
       } else if (!subOK && !ADMIN_ONLY.has(c) && !SELF_WRITE.has(c) && c !== 'suggestions') return bad('forbidden', 403);
       if (!admin && c === 'votes' && o.op !== 'delete') {
         /* التصويت يُقفل فعليًا في السيرفر: لاعب السنة ولاعب شهر ديسمبر يقفلون بنفس اللحظة (1 يناير 00:00 بتوقيت الكويت)، وأي تغيير بصوت نافذته مقفلة يُرفض */
+        const vc: any = ((await readColl('config')) as any).vctl; /* إغلاق يدوي مبكّر يحدده الأدمن من لوحة التحكم بالتصويت */
         const closeOf = (kind: string, key: string): number => {
           const b = String(key).split('@')[0];
-          if (kind === 'y') return Date.UTC(+b + 1, 0, 1) - 3 * 3600000;
-          const [yy, mm] = b.split('-').map(Number); return Date.UTC(yy, mm, 1) - 3 * 3600000;
+          let def: number;
+          if (kind === 'y') def = Date.UTC(+b + 1, 0, 1) - 3 * 3600000;
+          else { const [yy, mm] = b.split('-').map(Number); def = Date.UTC(yy, mm, 1) - 3 * 3600000; }
+          const ov = vc && vc.o && vc.o[(kind === 'y' ? 'year|' : 'month|') + String(key)];
+          return typeof ov === 'number' && ov < def ? ov : def;
         };
         const cur0: any = (await readColl('votes'))[uid] || {};
         const nowMs = Date.now();
