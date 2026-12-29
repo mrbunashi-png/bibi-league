@@ -914,6 +914,7 @@ details.kb[open]>summary{background:var(--line);color:var(--ink)}
 .pwin{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:3px 0;min-width:0}
 .pwin i{font-style:normal;flex:none}
 .pwin span{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.pwin em{font-style:normal;color:var(--mute);margin-inline-end:6px}
 #logList .card.ann .wtop{flex-direction:row;align-items:center;justify-content:space-between}
 .lbtw{position:relative}
 .lbtw .lbtabs{scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
@@ -1460,8 +1461,8 @@ function pastRes(m){
   if(ag)h+=`<div class="pres">🔵 <b>${ag.gs}</b> - <b>${ag.cs}</b> 🔴</div>`;
   const nm=a=>a.map(u=>`<bdi>${esc(nameOf(u))}</bdi>`).join('، ');
   const mv=motmWs(m.id),rk=typeof rockWinners==='function'?rockWinners(m.id):[];
-  if(mv.length)h+=`<div class="pwin"><i>🌟</i><span>${nm(mv)}</span></div>`;
-  if(rk.length)h+=`<div class="pwin"><i>🛡</i><span>${nm(rk)}</span></div>`;
+  if(mv.length)h+=`<div class="pwin"><i>🌟</i><span><em>رجل المباراة</em>${nm(mv)}</span></div>`;
+  if(rk.length)h+=`<div class="pwin"><i>🛡</i><span><em>صخرة الدفاع</em>${nm(rk)}</span></div>`;
   return h;
 }
 function matchCard(m){
@@ -1469,7 +1470,7 @@ function matchCard(m){
   const f=fmtDate(m.date);const up=!isDone(m);const lat=m.id===latestMatchId()&&S.matches.length>1;
   return `<div class="card ann ${up?'':'pastc'} ${lat?'latest':''}" data-id="${esc(m.id)}">${up&&!m.cancelled?'':`<div class="d"><b>${esc(f.day)}</b><span>${esc(f.mon)}</span></div>`}
       <div><div class="t">${esc(matchTitle(m))}<span class="tag ${up&&!m.cancelled?'up':'done'}">${m.cancelled?'ملغاة':up?'قادم':'انلعب'}</span>${lat?'<span class="tag lat">🆕 آخر إعلان</span>':(up&&!m.cancelled&&m.createdAt&&Date.now()-m.createdAt<864e5?'<span class="tag lat">🆕 جديد</span>':'')}</div>
-      ${up&&!m.cancelled?whenBlock(m)+(m.note?`<div class="s">📝 <bdi>${esc(m.note)}</bdi></div>`:''):`${m.time?`<div class="s">⏰ ${esc(time12(m.time))}</div>`:''}<div class="s">📍 <bdi>${esc(m.place||'يُحدد لاحقًا')}</bdi>${m.note?' · <bdi>'+esc(m.note)+'</bdi>':''}</div>`}${liveLine(m.id)}
+      ${up&&!m.cancelled?whenBlock(m)+(m.note?`<div class="s">📝 <bdi>${esc(m.note)}</bdi></div>`:''):`${m.time?`<div class="s">⏰ ${esc(time12(m.time))}</div>`:''}<div class="s">📍 <bdi>${esc(m.place||'يُحدد لاحقًا')}</bdi>${m.note?' · <bdi>'+esc(m.note)+'</bdi>':''}</div>`}${isDone(m)&&!m.cancelled&&isFB(m)?'':liveLine(m.id)}
       ${isDone(m)&&!m.cancelled?matchBadge(m).replace('<div class="bigdone">🏁 انتهت المباراة</div>','')+pastRes(m):matchBadge(m)}<div class="s">✅ Going: ${goingLabel(m.id)}</div>${m.fee?`<div class="feeb">💰 القطية ${esc(m.fee)} د.ك${myId&&isPaid(m.id,myId)?' · ✅ دفعت':''}</div>`:''}</div>
       <div class="more">${up?'اضغط لتأكيد حضورك':'اضغط للتفاصيل'} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></div>`;
 }
