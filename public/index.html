@@ -850,6 +850,7 @@ html[data-theme=dark] .lockv .lk h3{color:#D8BE7A}
 html[data-theme=dark] .vrkr.f1{background:linear-gradient(90deg,rgba(201,169,90,.22),rgba(201,169,90,.06))}
 html[data-theme=dark] .tlock{border-color:rgba(201,169,90,.45)}
 .acct{margin-top:10px;justify-content:center;gap:8px}.hint.acct{text-align:center}.hint.acct a{color:inherit;text-decoration:underline}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #C9A95A;outline-offset:2px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -3877,6 +3878,15 @@ const minSharedFor=(type,key)=>type==='year'?(parseInt(keyBase(key||''),10)>=202
 (function(){let sent=0;const skip=/ResizeObserver|Script error|voting closed|Load failed|NetworkError|Failed to fetch/i;const send=(m,src)=>{m=String(m||'');if(sent>=5||!m||skip.test(m))return;sent++;try{fetch('/api/log',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({m,src:String(src||''),pg:location.hash.slice(1,40)})}).catch(()=>{})}catch(e){}};
 addEventListener('error',e=>send(e.message,(e.filename||'').split('/').pop()+':'+e.lineno));
 addEventListener('unhandledrejection',e=>send('promise: '+((e.reason&&e.reason.message)||e.reason),''))})();
+/* وصول: أسماء للأزرار الأيقونية والنوافذ والحقول (تتحدث تلقائياً مع كل رسم) */
+(function(){let t=0;const emo=/^[\s\p{Extended_Pictographic}\uFE0F\u200D\d+×x✕✖]*$/u;
+const fix=()=>{t=0;try{
+document.querySelectorAll('button:not([aria-label])').forEach(b=>{const tx=(b.textContent||'').trim();if(b.title)b.setAttribute('aria-label',b.title);else if(!tx||(emo.test(tx)&&tx.length<4&&b.dataset)){const l=b.getAttribute('data-label')||({'×':'إغلاق','✕':'إغلاق','✖':'إغلاق','+':'إضافة','🔊':'الصوت','🌓':'المظهر','👍':'إعجاب','🔥':'حماس','❤️':'حب','😂':'ضحك','👏':'تصفيق'})[tx];if(l)b.setAttribute('aria-label',l)}});
+document.querySelectorAll('dialog:not([aria-label])').forEach(d=>{const h=d.querySelector('h1,h2,h3');if(h&&h.textContent.trim())d.setAttribute('aria-label',h.textContent.trim().slice(0,60))});
+document.querySelectorAll('input:not([aria-label]):not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea:not([aria-label]),select:not([aria-label])').forEach(i=>{if(i.labels&&i.labels.length)return;const l=i.getAttribute('placeholder')||i.title;if(l)i.setAttribute('aria-label',l)});
+document.querySelectorAll('img:not([alt])').forEach(i=>i.setAttribute('alt',''));
+}catch(e){}};
+new MutationObserver(()=>{if(!t)t=setTimeout(fix,400)}).observe(document.body,{childList:true,subtree:true});setTimeout(fix,800)})();
 const VC=()=>((S.config||{}).vctl)||{};
 const ovOf=(type,key)=>{const v=((VC().o)||{})[type+'|'+key];return typeof v==='number'?v:null};
 const closeWith=(def,type,key)=>{const o=ovOf(type,key);return o!=null&&o<def?o:def};
