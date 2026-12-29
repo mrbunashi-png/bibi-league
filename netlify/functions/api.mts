@@ -11,7 +11,7 @@ const SELF_WRITE = new Set(['rsvps','players','reacts','votes','inbox','views','
 const MAX_DOC = 400_000;
 const MAX_ASSET = 5_800_000;
 
-const admins = () => (process.env.ADMIN_EMAILS || 'mr.bunashi@gmail.com').toLowerCase().split(/[,\s]+/).filter(Boolean);
+const admins = () => (process.env.ADMIN_EMAILS || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const bad = (m: string, s = 400) => json({ error: m }, s);
 const okName = (s: string) => /^[A-Za-z0-9_-]{1,80}$/.test(s);
