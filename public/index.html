@@ -851,6 +851,13 @@ html[data-theme=dark] .vrkr.f1{background:linear-gradient(90deg,rgba(201,169,90,
 html[data-theme=dark] .tlock{border-color:rgba(201,169,90,.45)}
 .acct{margin-top:10px;justify-content:center;gap:8px}.hint.acct{text-align:center}.hint.acct a{color:inherit;text-decoration:underline}
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #C9A95A;outline-offset:2px;border-radius:8px}
+nav.bar a.mini{display:none!important}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.mrow b{background:#C0392B;color:#fff;border-radius:10px;padding:0 7px;font-size:12px}
+.mrow.out{margin-top:14px;color:var(--mute);font-weight:600;justify-content:center}
+.mlinks{text-align:center;font-size:13px;color:var(--mute);margin-top:10px}.mlinks a{color:inherit;text-decoration:underline}
+body:not([data-view=home]) #status{display:none}
+button.rx.more{padding:4px 12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -874,9 +881,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
     <a data-v="log"><span class="i" data-ic="calendar-days"></span>السجل</a>
     <a data-v="board"><span class="i" data-ic="trophy"></span>المتصدرين</a>
     <a data-v="awards"><span class="i" data-ic="award"></span>Bibi<br>Awards</a>
-    <a data-v="tour" id="navTour" hidden><span class="i">🏟</span>البطولات</a>
-    <a data-v="media"><span class="i" data-ic="image"></span>صور<br>وفيديو</a>
-    <a data-v="rules"><span class="i" data-ic="scroll-text"></span>قوانين<br>اللعب</a>
+    <a data-v="tour" id="navTour" class="mini" hidden><span class="i">🏟</span>البطولات</a>
+    <a data-v="media" class="mini"><span class="i" data-ic="image"></span>صور<br>وفيديو</a>
+    <a data-v="rules" class="mini"><span class="i" data-ic="scroll-text"></span>قوانين<br>اللعب</a>
+    <a id="navMore" role="button" tabindex="0" aria-haspopup="dialog"><span class="i"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>المزيد</a>
   </nav>
   <div id="toast"></div>
   <div id="status"></div>
@@ -889,11 +897,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
       <div class="tops2" id="tops2"></div>
       <div class="tdots" id="tdots" aria-hidden="true"></div>
     </div>
-    <h2>آخر الإعلانات</h2>
+    <h2>الإعلانات</h2>
     <div id="annWrap"><div id="ann"></div><div id="ann2"></div></div>
     <div id="annMore"></div>
     <div id="notifCard"></div>
-    <h2>Feed</h2>
     <div id="feed"></div>
     <div class="admin" data-admin><button class="ghost" id="addPost">+ منشور جديد</button></div>
 
@@ -998,6 +1005,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 <dialog class="sheet" id="dRole">
   <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="roleBody" style="clear:both"></div>
+</dialog>
+<dialog class="sheet" id="dMore">
+  <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="moreBody" style="clear:both"></div>
 </dialog>
 <dialog class="sheet" id="dGoal">
   <button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1318,8 +1329,25 @@ function go(v){
   if(!document.getElementById('v-'+v)){v='home';if(location.hash!=='#home')history.replaceState(null,'','#home')}
   for(const a of document.querySelectorAll('#nav a')){a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v===v){try{a.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}}
   for(const m of document.querySelectorAll('main'))m.hidden=(m.id!=='v-'+v);
+  document.body.dataset.view=v;const nm=document.getElementById('navMore');if(nm)nm.classList.toggle('on',['tour','media','rules'].includes(v));
 }
-$('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a){location.hash=a.dataset.v;}});
+function openMore(){
+  const row=(id,t,extra='')=>`<button class="mrow" data-more="${id}"><span>${t}</span>${extra}</button>`;
+  let h='<h3>المزيد</h3>';
+  if(!$('#adminBtn').hidden){const c=($('#admCnt').hidden?'':($('#admCnt').textContent||'').trim());h+=row('admin','🛠 الأدمن',c?`<b>${esc(c)}</b>`:'')}
+  if(!$('#grpBtn').hidden)h+=row('grp','🛡 قروبي');
+  if(!$('#meBtn').hidden)h+=row('me','👤 بروفايلي');
+  if(!$('#navTour').hidden)h+=row('tour','🏟 البطولات');
+  h+=row('media','📸 صور وفيديو')+row('rules','📜 قوانين اللعب');
+  h+=`<button class="mrow out" data-more="out">🚪 تسجيل الخروج</button><div class="mlinks"><a href="/privacy.html" target="_blank" rel="noopener">الخصوصية</a> · <a href="/terms.html" target="_blank" rel="noopener">الشروط</a></div>`;
+  $('#moreBody').innerHTML=h;if(!$('#dMore').open)$('#dMore').showModal();
+}
+$('#moreBody').addEventListener('click',async e=>{const b=e.target.closest('[data-more]');if(!b)return;const k=b.dataset.more;$('#dMore').close();
+  if(k==='admin')$('#adminBtn').click();else if(k==='grp')$('#grpBtn').click();else if(k==='me')$('#meBtn').click();
+  else if(k==='out'){try{await BibiAuth.logout()}catch(x){}location.reload()}
+  else location.hash=k});
+$('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.id==='navMore'){openMore();return}location.hash=a.dataset.v;});
+$('#navMore').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMore()}});
 function route(){go((location.hash||'#home').slice(1).replace(/^$/,'home'));try{markSeen(feedItems())}catch(e){}}
 addEventListener('hashchange',route);route();
 
@@ -3853,7 +3881,7 @@ function renderBoard0(){
     if(v!==prev){rank=i+1;prev=v}
     const top=v>0&&rank<=3;
     const medal=top?(rank===1?'🥇':rank===2?'🥈':'🥉'):rank;
-    return `<div class="lb ${top?'t'+rank:''} ${r.uid===myId?'mine':''}" data-uid="${esc(r.uid)}"><span class="rk">${medal}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}${lvTag(r.uid)}<small>${r.n} مباراة · ⚽ ${r.g} · 🎯 ${r.a}${r.gk||r.sv?` · 🧤 ${r.sv}`:''}${r.mv?` · 🌟 ${r.mv}`:''}${r.rk?` · 🛡 ${r.rk}`:''}${useVotes?` · 🗳 ${r.v}`:''}</small></div><div class="vcol"><span class="val ${v>0?'':'z'}">${fmt(v)}</span>${showTot?`<span class="lbtot">الإجمالي ${fmt(totOf(r.uid))}</span>`:''}</div></div>`;
+    return `<div class="lb ${top?'t'+rank:''} ${r.uid===myId?'mine':''}" data-uid="${esc(r.uid)}"><span class="rk">${medal}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}${lvTag(r.uid)}<small>⚽ ${r.g} · 🎯 ${r.a}${({sv:` · 🧤 ${r.sv}`,mv:` · 🌟 ${r.mv}`,rk:` · 🛡 ${r.rk}`,n:` · ${r.n} مباراة`})[boardTab]||''}${useVotes?` · 🗳 ${r.v}`:''}</small></div><div class="vcol"><span class="val ${v>0?'':'z'}">${fmt(v)}</span>${showTot?`<span class="lbtot">الإجمالي ${fmt(totOf(r.uid))}</span>`:''}</div></div>`;
   }).join(''):'<div class="card empty">ما فيه لاعبين مسجلين للحين</div>';
 }
 $('#lbMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){perAuto=false;per.mode=b.dataset.m;renderBoardControls();renderBoard()}});
@@ -4571,9 +4599,11 @@ function seenStats(it){
   regList().forEach(u=>{if(seenTs(u,it.id))seen.push(u);else if(!it.ts||((S.access[u]||{}).ts||0)<=it.ts)not.push(u)});
   return {seen,not};
 }
+const rxOpen=new Set();
 function feedCard(it){
   const ri=reactInfo(it.id);
-  const bar=REACTS.map(([e,l])=>`<button class="rx ${ri.mine===e?'on':''}" data-rx="${esc(it.id)}|${e}" title="${esc(l)}">${e}${ri.cnt[e]?` <b>${ri.cnt[e]}</b>`:''}</button>`).join('');
+  const tot=Object.values(ri.cnt||{}).reduce((a,b)=>a+(+b||0),0),mine1=ri.mine||'👍';
+  const bar=!rxOpen.has(it.id)?`<button class="rx ${ri.mine?'on':''}" data-rx="${esc(it.id)}|${mine1}" title="تفاعل">${mine1}${tot?` <b>${tot}</b>`:''}</button><button class="rx more" data-rxmore="${esc(it.id)}" aria-label="كل التفاعلات">＋</button>`:REACTS.map(([e,l])=>`<button class="rx ${ri.mine===e?'on':''}" data-rx="${esc(it.id)}|${e}" title="${esc(l)}">${e}${ri.cnt[e]?` <b>${ri.cnt[e]}</b>`:''}</button>`).join('')+`<button class="rx more" data-rxmore="${esc(it.id)}" aria-label="طي التفاعلات">−</button>`;
   let head,body;
   if(it.kind==='match'){
     const m=it.m,f=m.date?fmtDate(m.date):null;
@@ -4614,6 +4644,8 @@ function markSeen(items){
 $('#feed').addEventListener('toggle',e=>{if(e.target.id==='feedMore')feedMore=e.target.open},true);
 $('#feed').addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){openId=o.dataset.open;renderSheet();$('#dSheet').showModal();return}
+  const rm=e.target.closest('[data-rxmore]');
+  if(rm){const id=rm.dataset.rxmore;if(rxOpen.has(id))rxOpen.delete(id);else rxOpen.add(id);renderFeed();return}
   const r=e.target.closest('[data-rx]');
   if(r){
     if(!myId||!(myStatus()==='ok'||isAdmin()))return;
