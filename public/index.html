@@ -940,6 +940,9 @@ details.sec>summary::after{content:'';flex:none;width:8px;height:8px;border-righ
 details.sec[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
 details.sec>summary:not(:has(>b:not(:empty)))::after{margin-inline-start:auto}
 @media (max-width:560px){
+ #status .card.cta{flex-wrap:wrap}
+ #status .card.cta>div:first-child{flex:1 1 100%}
+ #status .card.cta .row{width:100%}
  #status .vgrid{grid-template-columns:1fr}
  #status .vgrid .vcard{flex-direction:row;align-items:center;padding:10px 12px}
  #status .vgrid .vcard button{width:auto;flex:none;padding:8px 16px}
