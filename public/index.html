@@ -900,7 +900,7 @@ details.kb[open]>summary{background:var(--line);color:var(--ink)}
 .fd .qg .qb{flex:1;padding:12px;border-radius:12px;border:0;background:var(--yl);color:#1A1405;font-weight:800;font-size:15px}
 .fd .qg .qs{flex:1;font-weight:700;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(79,163,123,.16)}
 .fd .qg .ghost{padding:8px 14px;font-size:13px}
-.audc{display:grid;gap:8px}.audb{display:flex;gap:8px;flex-wrap:wrap}.audb button{display:grid;gap:0;text-align:center;padding:8px 14px}.audb small{font-size:11px;color:var(--mute)}
+.audc{display:grid;gap:10px}.audbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.audbtns button{display:grid;gap:2px;text-align:center;padding:10px 8px;min-height:0}.audbtns button small{font-size:11px;font-weight:600;color:var(--mute)}
 #pushX{padding:4px 10px;font-size:13px}
 #topsBox{position:relative}
 .tnav{display:none;position:absolute;top:50%;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
@@ -928,6 +928,10 @@ body:not([data-view=home]) header.hero.isadm{padding-top:104px}
 .adm2 span{white-space:nowrap}
 .adm2{flex-direction:row}
 .mrow+h3,#moreBody h3+.mrow{margin-top:6px}
+
+.sstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sstat label{display:grid;gap:4px;font-size:12px;color:var(--mute);text-align:center}
+.sstat input{width:100%!important;text-align:center}
 </style>
 </head>
 <body>
@@ -1575,7 +1579,7 @@ function renderTops(){
   const ids=[...new Set(Object.keys(S.stats).concat(evUids()).concat(Object.values(S.motm).map(d=>d&&d.winner).filter(Boolean)).concat(Object.keys(S.rock).flatMap(rockWinners)))].filter(isOk);
   ensureNames(ids);
   const all=ids.map(uid=>({uid,...totals(uid)}));
-  const defs=[['⚽ الهدّاف','g','هدف'],['🎯 صانع الأهداف','a','أسيست'],['🔥 Top Appearances','n','مباراة'],['🌟 Man of the Match','mv','مرة'],['🛡 صخرة الدفاع','rk','مرة']];
+  const defs=[['⚽ الهدّاف','g','هدف'],['🎯 صانع الأهداف','a','أسيست'],['🔥 Top Appearances','n','مباراة'],['🌟 رجل المباراة','mv','مرة'],['🛡 صخرة الدفاع','rk','مرة']];
   const tile=(cls,title,key,unit)=>{
     const rows=all.filter(r=>r[key]>0).sort((x,y)=>y[key]-x[key]||x.uid.localeCompare(y.uid));
     if(!rows.length)return `<div class="tt ${cls}"><div class="tl">${title}</div><div class="t2">بعد أول مباراة</div></div>`;
@@ -1943,7 +1947,7 @@ function subTools(m,L){
    <div class="row wrap"><select id="srU">${aud.map(u=>`<option value="${esc(u)}">${esc(nameOf(u))}</option>`).join('')}</select><button class="ghost" data-srad="add">➕ ضيفه</button><button class="ghost" data-srad="remove">➖ شيله</button></div>
    ${hasEv?'<div class="hint">هذي المباراة فيها تسجيل أهداف مباشر، فالإحصائيات تنحسب منه (استخدم آلة المباراة).</div>':(gu.length?`<div class="payh">✏️ تصحيح إحصائية لاعب</div>
    <div class="row wrap"><select id="ssU">${gu.map(u=>`<option value="${esc(u)}">${esc(nameOf(u))}</option>`).join('')}</select></div>
-   <div class="row wrap">⚽<input id="ssG" type="number" min="0" max="30" value="${f.g}" style="width:64px"> 🎯<input id="ssA" type="number" min="0" max="30" value="${f.a}" style="width:64px"> 🧤<input id="ssS" type="number" min="0" max="30" value="${f.s}" style="width:64px"><button class="ghost" data-ssave="1">حفظ</button></div>
+   <div class="sstat"><label>⚽ أهداف<input id="ssG" type="number" min="0" max="30" value="${f.g}"></label><label>🎯 أسيست<input id="ssA" type="number" min="0" max="30" value="${f.a}"></label><label>🧤 تصديات<input id="ssS" type="number" min="0" max="30" value="${f.s}"></label></div><div class="row"><button class="ghost" data-ssave="1">حفظ</button></div>
    <div class="hint">يتنفذ فوراً ويتسجل في سجل المشرفين باسمك والقيمة القديمة والجديدة.</div>`:'')}`;
 }
 $('#shBody').addEventListener('change',e=>{if(e.target.id!=='ssU')return;const u=e.target.value,mid=openId;const r=S.stats[u]&&S.stats[u].m&&S.stats[u].m[mid];const v=r||{};const set=(id,x)=>{const i=$('#'+id);if(i)i.value=+x||0};set('ssG',v.goals);set('ssA',v.assists);set('ssS',v.saves)});
@@ -2300,7 +2304,7 @@ function renderStatus(){
     if(vh)h+=`<div class="vgrid">${vh}</div>`;
   }
   if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`;{const aw=auditWindows().filter(w=>w.type==='month'||!grpDormant(w.gid)||Object.values(S.votes||{}).some(v=>v&&v.y&&v.y[w.key]));
-    if(aw.length)h+=`<div class="card audc"><span>👁 من صوّت لمن</span><div class="audb">${aw.map(w=>`<button class="ghost" data-vaud="${w.type}|${w.key}">${w.type==='month'?'لاعب الشهر':'لاعب السنة'}<small>${esc(w.label)}</small></button>`).join('')}</div></div>`}}
+    if(aw.length)h+=`<div class="card audc"><span>👁 من صوّت لمن</span><div class="audbtns">${aw.map(w=>`<button class="ghost" data-vaud="${w.type}|${w.key}">${w.type==='month'?'لاعب الشهر':'لاعب السنة'}<small>${esc(w.label)}</small></button>`).join('')}</div></div>`}}
   el.innerHTML=h;
 }
 $('#status').addEventListener('click',e=>{
@@ -4079,7 +4083,7 @@ function achHtml(uid){
   const grp=(arr,label)=>arr.length?`<span>🏆 ${label}${arr.length>1?' ×'+arr.length:''}<br><small>${arr.map(a=>esc(periodName(a.type,a.key))).join('، ')}</small></span>`:'';
   const motmN=Object.values(S.motm).filter(x=>x&&x.winner===uid).length;
   const rockN=Object.keys(S.rock).filter(k=>rockWinners(k).includes(uid)).length;
-  const chips=[grp(list.filter(a=>a.type!=='month'),'Player of the Year'),grp(list.filter(a=>a.type==='month'),'Player of the Month'),motmN?`<span>🌟 Man of the Match${motmN>1?' ×'+motmN:''}</span>`:'',rockN?`<span>🛡 صخرة الدفاع${rockN>1?' ×'+rockN:''}</span>`:'']
+  const chips=[grp(list.filter(a=>a.type!=='month'),'Player of the Year'),grp(list.filter(a=>a.type==='month'),'Player of the Month'),motmN?`<span>🌟 رجل المباراة${motmN>1?' ×'+motmN:''}</span>`:'',rockN?`<span>🛡 صخرة الدفاع${rockN>1?' ×'+rockN:''}</span>`:'']
     .filter(Boolean).concat(fx.map(f=>`<span>⚽ Premier League Fantasy · Bibi's League ${esc(f.label)}</span>`));
   return chips.length?`<div class="chips">${chips.join('')}</div>`:'<div class="empty">ما فيه إنجازات للحين</div>';
 }
@@ -4625,9 +4629,9 @@ const hrs=ms=>{const h=Math.ceil(ms/3600000);return h>=1?h+' ساعة':'أقل �
 function motmHtml(m){
   if(!isFB(m))return '';
   const d=S.motm[m.id];
-  if(d&&d.winner)return `<div class="crown"><b>🌟 Man of the Match</b><div class="nm2">${esc(nameOf(d.winner))}</div></div>`;
+  if(d&&d.winner)return `<div class="crown"><b>🌟 رجل المباراة</b><div class="nm2">${esc(nameOf(d.winner))}</div></div>`;
   const st=motmState(m);
-  const head=(r='')=>`<h4 class="mh"><span>🌟 Man of the Match</span><span>${r}</span></h4>`;
+  const head=(r='')=>`<h4 class="mh"><span>🌟 رجل المباراة</span><span>${r}</span></h4>`;
   if(st.s==='open'){
     if(!motmEligible(m,myId))return `<div class="grp">${head()}<div class="hint">التصويت مفتوح لين يصوّت كل المسجلين Going أو لين منتصف الليل، وللمسجلين Going في هذي المباراة فقط.</div></div>`;
     return `<div class="grp motm">${head('يقفل لما يصوّت الكل أو منتصف الليل')}${voteBox(m,'o','اختر أحسن لاعب في المباراة. صوتك سرّي.')}</div>`;
