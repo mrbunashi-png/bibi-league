@@ -31,3 +31,21 @@ export async function restoreFrom(data: Record<string, any>) {
   }
   await st.setJSON('rev', { v: Date.now() + '-r' });
 }
+
+/* حالة آخر نسخة تلقائية: تنكتب بعد كل محاولة، والأدمن يشوفها كتنبيه إذا فشلت أو تأخرت */
+const STATUS_KEY = '_status';
+export async function readBkStatus() {
+  try { return (await backups().get(STATUS_KEY, { type: 'json' })) || {}; } catch { return {}; }
+}
+export async function runAutoBackup(keep = 10) {
+  const bk = backups();
+  const prev: any = await readBkStatus();
+  try {
+    const key = await saveBackup('auto-', keep);
+    await bk.setJSON(STATUS_KEY, { lastOk: new Date().toISOString(), lastKey: key, lastErr: null, lastErrAt: null, fails: 0 });
+    return key;
+  } catch (e: any) {
+    await bk.setJSON(STATUS_KEY, { ...prev, lastErr: String(e?.message || e).slice(0, 200), lastErrAt: new Date().toISOString(), fails: (prev.fails || 0) + 1 });
+    throw e;
+  }
+}

@@ -1,6 +1,6 @@
 [build]
   publish = "public"
-  command = "node build.mjs"
+  command = "node tests/run.mjs && node build.mjs"
 
 [functions]
   node_bundler = "esbuild"

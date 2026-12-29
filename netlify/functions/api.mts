@@ -2,7 +2,7 @@ import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
 import * as webpush from 'web-push';
 import { checkFull, syncTeams, onTeamsChanged, onTeamsPublished, onCancel, queueGallery, sendTests, onTourMatch, onTourResult, onWelcome, notifyUsers, sendStatSummaries } from '../lib/notify.mts';
-import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom } from '../lib/backup.mts';
+import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom, readBkStatus } from '../lib/backup.mts';
 
 /* ---- الصلاحيات (نفس قواعد النسخة القديمة، لكن تُفرض على السيرفر) ---- */
 const READ_ALL = ['matches','gallery','access','config','awards','motm','feed','teams','rsvps','stats','players','reacts','events','profiles','rock','tournaments','pmedia'];
@@ -881,7 +881,7 @@ export default async (req: Request) => {
   if (path === 'backups' && req.method === 'GET') {
     if (!admin) return bad('forbidden', 403);
     const { blobs } = await backups().list();
-    return json({ list: blobs.map((x: any) => x.key).sort().reverse() });
+    return json({ list: blobs.map((x: any) => x.key).filter((k: string) => k !== '_status').sort().reverse(), status: await readBkStatus() });
   }
   if (path === 'backups' && req.method === 'POST') {
     if (!admin) return bad('forbidden', 403);

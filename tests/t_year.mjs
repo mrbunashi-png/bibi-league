@@ -1,0 +1,25 @@
+import * as N from './.out/notify.bundle.mjs';
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+const RN=Date.now; Date.now=()=>Date.parse('2026-12-25T18:00:00+03:00');
+const set=(c,o)=>N.mutate(c,()=>o);
+const U=['a1','u2','u3','u4','u5'];
+await set('access',Object.fromEntries(U.map(u=>[u,{status:'ok'}])));
+await set('profiles',Object.fromEntries(U.map(u=>[u,{name:'ل'+u}])));
+await set('players',{});
+await set('push',{u2:{subs:[{endpoint:'x'}]},a1:{subs:[{endpoint:'y'}]}});   // الأدمن عنده push لكن نعتبره بدون
+await set('phones',{a1:{p:'+96550000001'},u3:{p:'+96550000003'},u4:{p:'+96550000004'}});
+await set('groups',{g1:{name:'الودي',members:['a1','u2','u3']},g2:{name:'الخميس',members:['u4','u5']}});
+await set('matches',{});await set('rsvps',{});
+globalThis.__BLOB.set('adminuids',{d:JSON.stringify({a1:1}),e:'ea'});
+await N.runJobs();
+const ib=Object.values(await N.readColl('inbox')),wq=Object.values(await N.readColl('wa_queue'));
+ok(ib.filter(x=>/لاعب السنة/.test(x.h)).length===5,'5 إشعارات داخل التطبيق (كل أعضاء القروبين)');
+ok(ib.some(x=>x.to==='u4'&&/«الخميس»/.test(x.t)&&!/«الودي»/.test(x.t)),'نص كل قروب فيه اسم قروبه');
+const w=wq.filter(x=>x.k==='award').map(x=>x.to).sort();
+ok(JSON.stringify(w)===JSON.stringify(['a1','u3','u4']),'واتساب: الأدمن (رغم الـpush) + اللي بدون push وعنده رقم: '+w);
+await N.runJobs();
+ok(Object.values(await N.readColl('inbox')).filter(x=>/لاعب السنة/.test(x.h)).length===5,'إعادة التشغيل: لا تكرار');
+Date.now=()=>Date.parse('2026-12-20T18:00:00+03:00');
+await set('inbox',{});await set('wa_queue',{});await set('claims',{});
+await N.runJobs();ok(Object.values(await N.readColl('inbox')).length===0,'قبل نافذة التصويت: لا إشعار');
+console.log(fails?'FAILS '+fails:'ALL PASS');

@@ -1,8 +1,9 @@
-import { saveBackup } from '../lib/backup.mts';
+import { runAutoBackup } from '../lib/backup.mts';
 
-/* نسخة احتياطية أسبوعية تلقائية، نحتفظ بآخر 8 */
+/* نسخة احتياطية تلقائية يوميًا، نحتفظ بآخر 10. إذا فشلت تنكتب الحالة وتظهر للأدمن كتنبيه أحمر */
 export default async () => {
-  await saveBackup('auto-', 8);
+  if (process.env.BIBI_STAGING === '1') return;
+  await runAutoBackup(10);
 };
 
-export const config = { schedule: '0 2 * * 0' };
+export const config = { schedule: '0 2 * * *' };
