@@ -85,4 +85,15 @@ r=await call('u2','POST','complaint',{kind:'delete'});ok(r.s===200&&r.j.ok&&r.j.
 r=await call('u2','POST','complaint',{kind:'delete'});ok(r.s===200&&r.j.dup===true,'طلب الحذف المكرر ما ينعد مرة ثانية');
 const cpd=Object.values(JSON.parse(globalThis.__BLOB.get('c/complaints').d));ok(cpd.filter(x=>x.kind==='delete'&&x.by==='u2').length===1,'طلب حذف واحد فقط محفوظ');
 r=await call('admin','POST','complaint',{kind:'delete'});ok(r.s===403,'الأدمن ما يطلب حذف حسابه من هالطريق');
+
+// مراقبة: ping + log + health
+r=await call('u2','POST','ping');ok(r.s===200,'ping يشتغل للاعب');
+await call('u2','POST','ping');await call('u3','POST','ping');
+r=await call('u2','POST','log',{m:'x is not defined',src:'index.html:10',pg:'board'});ok(r.s===200,'تسجيل خطأ واجهة');
+await call('u3','POST','log',{m:'x is not defined',src:'index.html:10',pg:'board'});
+r=await call('u2','GET','health');ok(r.s===403,'اللاعب ما يشوف صحة الموقع');
+r=await call('admin','GET','health');const hv=Object.values(r.j.errlog||{});ok(r.s===200&&hv.length===1&&hv[0].n===2&&hv[0].users.length===2,'الخطأ المكرر ينجمع: مرتين ولاعبين');
+ok(Object.values(r.j.usage)[0]===2,'عدّاد اليوم: لاعبين فريدين (ping المكرر ما ينعد)');
+r=await call('u2','POST','write',{ops:[{op:'set',path:'errlog/z',data:{m:'fake'}}]});ok(r.s===403,'اللاعب ما يكتب بسجل الأخطاء مباشرة ('+r.s+')');
+r=await call('u2','POST','write',{ops:[{op:'set',path:'usage/z',data:['u2']}]});ok(r.s===403,'اللاعب ما يكتب بعدّاد الاستخدام مباشرة ('+r.s+')');
 console.log(fails?'FAILS='+fails:'ALL PASS');

@@ -6,7 +6,7 @@ import { BK_COLLS, backups, dumpAll, saveBackup, restoreFrom, readBkStatus } fro
 
 /* ---- الصلاحيات (نفس قواعد النسخة القديمة، لكن تُفرض على السيرفر) ---- */
 const READ_ALL = ['matches','gallery','access','config','awards','motm','feed','teams','rsvps','stats','players','reacts','events','profiles','rock','tournaments','pmedia'];
-const ADMIN_ONLY = new Set(['subinv','ninv','complaints','pmedia','greq','reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','audit','phones','wa_queue','mstate']);
+const ADMIN_ONLY = new Set(['errlog','usage','subinv','ninv','complaints','pmedia','greq','reports','matches','gallery','access','config','awards','motm','feed','teams','teamsDraft','bans','events','stats','rock','alerts','groups','thanks','tournaments','emails','audit','phones','wa_queue','mstate']);
 const SELF_WRITE = new Set(['rsvps','players','reacts','votes','inbox','views','push']); // اللاعب يكتب وثيقته فقط، والأدمن يكتب أي وحدة
 const MAX_DOC = 400_000;
 const MAX_ASSET = 5_800_000;
@@ -355,6 +355,39 @@ export default async (req: Request) => {
       await bump(); return json({ ok: true });
     }
     return bad('bad act');
+  }
+  /* ---- مراقبة بسيطة: عدّاد استخدام يومي (بدون بيانات شخصية) + سجل أخطاء الواجهة ---- */
+  if (path === 'ping' && req.method === 'POST') {
+    const day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    await mutate('usage', (cur) => {
+      const a: string[] = cur[day] || [];
+      if (a.includes(uid)) return cur;
+      const next: Record<string, any> = { ...cur, [day]: [...a, uid] };
+      Object.keys(next).sort().reverse().slice(60).forEach((k) => delete next[k]);
+      return next;
+    });
+    return json({ ok: true });
+  }
+  if (path === 'log' && req.method === 'POST') {
+    let b: any; try { b = JSON.parse(await req.text()); } catch { return bad('bad json'); }
+    const m = String((b && b.m) || '').slice(0, 200), src = String((b && b.src) || '').slice(0, 120), pg = String((b && b.pg) || '').slice(0, 40);
+    if (!m) return bad('empty');
+    let h = 5381; for (const ch of m + '|' + src) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+    const k = 'e' + h.toString(36);
+    await mutate('errlog', (cur) => {
+      const e = cur[k] || { m, src, pg, n: 0, first: Date.now(), users: [] };
+      const users: string[] = e.users || [];
+      const next: Record<string, any> = { ...cur, [k]: { ...e, n: Math.min((e.n || 0) + 1, 99999), last: Date.now(), users: users.includes(uid) || users.length >= 20 ? users : [...users, uid] } };
+      const ks = Object.keys(next);
+      if (ks.length > 40) ks.sort((x, y) => (next[x].last || 0) - (next[y].last || 0)).slice(0, ks.length - 40).forEach((x) => delete next[x]);
+      return next;
+    });
+    return json({ ok: true });
+  }
+  if (path === 'health' && req.method === 'GET') {
+    if (!admin) return bad('forbidden', 403);
+    const [errlog, usage] = await Promise.all([readColl('errlog'), readColl('usage')]);
+    return json({ errlog, usage: Object.fromEntries(Object.entries<any>(usage).map(([d, a]) => [d, (a || []).length])) });
   }
   /* ---- شكوى للأدمن مباشرة ---- */
 
