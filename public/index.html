@@ -461,6 +461,7 @@ header.hero{background:none;color:var(--ink);text-align:start;padding:22px 18px 
 .hero p{color:var(--mute);opacity:1;font-size:14px}
 .me{background:var(--wood);color:#fff;border-radius:99px;min-height:40px;box-shadow:0 3px 0 rgba(11,27,58,.15)}
 header.hero.isadm{padding-top:104px}
+header.hero.isme{padding-top:70px}
 nav.bar{position:fixed;bottom:12px;left:12px;right:12px;max-width:560px;margin:0 auto;z-index:40;background:var(--wood);border:0;border-radius:26px;padding:6px;box-shadow:0 10px 24px rgba(11,27,58,.3)}
 nav.bar a{color:#fff;opacity:.72;border-radius:19px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 nav.bar a.on{background:var(--olive);color:#fff;opacity:1}
@@ -4772,7 +4773,7 @@ async function init(){
   if(!db){note('سجّل دخولك عشان تشوف البيانات');return}
   timer=setTimeout(()=>note('البيانات ما وصلت للحين، ممكن تكون قديمة'),10000);
   sub('matches','matches');sub('stats','stats',true);sub('players','players',true);sub('gallery','gallery');sub('pmedia','pmedia');sub('complaints','complaints',true);sub('phones','phones',true);sub('wa_queue','wa_queue',true);sub('rsvps','rsvps',true);sub('access','access',true);sub('config','config',true);sub('votes','votes',true);sub('awards','awards',true);sub('teams','teams',true);sub('feed','feed');sub('reacts','reacts',true);sub('motm','motm',true);sub('rock','rock',true);sub('bans','bans',true);sub('inbox','inbox',true);sub('views','views',true);sub('events','events',true);sub('tournaments','tournaments',true);sub('groups','groups',true);sub('reports','reports',true);sub('greq','greq',true);sub('gnames','gnames',true);if(isAdmin()){sub('subinv','subinv',true);sub('ninv','ninv',true);sub('teamsDraft','teamsDraft',true);sub('suggestions','suggestions',true);sub('alerts','alerts',true);sub('audit','audit',true);sub('thanks','thanks',true);sub('emails','emails',true)}
-  if(myId&&!isAdmin()){$('#meBtn').hidden=false;$('#bellBtn').hidden=false}
+  if(myId&&!isAdmin()){$('#meBtn').hidden=false;$('#bellBtn').hidden=false;document.querySelector('header.hero').classList.add('isme')}
   if(isAdmin()){$('#adminBtn').hidden=false;$('#memBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm')}
   if(user&&user.canEdit&&user.canEdit()){document.querySelectorAll('[data-admin]').forEach(e=>e.classList.add('show'))}
   if(isSub()){$('#grpBtn').hidden=false;document.querySelector('header.hero').classList.add('isadm');document.querySelectorAll('.topadd').forEach(e=>e.classList.add('show'));const ap=$('#addPhoto2');if(ap&&ap.parentNode)ap.parentNode.classList.add('show')}
