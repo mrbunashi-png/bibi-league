@@ -2043,16 +2043,28 @@ function sndBtnRender(){$('#sndBtn').textContent=SND.on?'🔊':'🔇'}
 document.addEventListener('click',e=>{if(e.target.closest('#sndBtn')){SND.on=!SND.on;try{localStorage.setItem('bibi_snd',SND.on?'1':'0')}catch(err){}sndBtnRender();if(SND.on)playSnd('in')}},true);
 
 /* ---------- تنبيهات من المنظم (الجرس) ---------- */
-const inboxMine=()=>Object.entries(S.inbox).filter(([k,v])=>v&&v.to===myId).map(([k,v])=>({key:k,...v}))
+const IN_DAY=864e5,IN_KEEP={ach:30,adm:30},IN_REM_DAYS=7;
+const inSeenKey=()=>'bibi_inseen_'+myId;
+const inSeen=()=>{try{return +localStorage.getItem(inSeenKey())||0}catch(e){return 0}};
+const matchOver=m=>!m||isDone(m)||(m.date&&m.date<todayStr());
+/* التنبيه يختفي: بعد 30 يوم (إنجاز/إدارة) أو 7 أيام (غيرها)، أو أول ما تنتهي المباراة المرتبطة فيه (إلا الإنجاز) */
+function inboxAlive(n){
+  const age=Date.now()-(n.ts||0),days=IN_KEEP[n.k]||IN_REM_DAYS;
+  if(age>days*IN_DAY)return false;
+  if(n.mid&&!IN_KEEP[n.k]&&matchOver(S.matches.find(m=>m.id===n.mid)))return false;
+  return true;
+}
+const inboxMine=()=>Object.entries(S.inbox).filter(([k,v])=>v&&v.to===myId).map(([k,v])=>({key:k,...v})).filter(inboxAlive)
   .filter(n=>!(n.k==='pay'&&(!S.matches.some(m=>m.id===n.mid)||isPaid(n.mid,myId)))).filter(n=>!(n.k==='reg'&&(!S.matches.some(m=>m.id===n.mid)||((S.rsvps[myId]||{}).m||{})[n.mid]))).sort((a,b)=>(b.ts||0)-(a.ts||0));
+const inboxUnread=()=>{const t=inSeen();return inboxMine().filter(n=>(n.ts||0)>t).length};
 function openInbox(){
-  renderInbox();$('#dInbox').showModal();
+  renderInbox();$('#dInbox').showModal();try{localStorage.setItem(inSeenKey(),String(Date.now()))}catch(e){}setTimeout(()=>{updateBell();renderStatus()},0);
   try{const heard=JSON.parse(localStorage.getItem('bibi_ach')||'[]');const fresh=inboxMine().filter(n=>n.k==='ach'&&!heard.includes(n.key));
     if(fresh.length){playSnd('ach');localStorage.setItem('bibi_ach',JSON.stringify(heard.concat(fresh.map(n=>n.key)).slice(-60)))}else playSnd('bell')}catch(e){playSnd('bell')}
 }
 function updateBell(){
   if(!myId||isAdmin())return;
-  const n=inboxMine().length,c=$('#bellCnt');c.hidden=!n;c.textContent=n;
+  const n=inboxUnread(),c=$('#bellCnt');c.hidden=!n;c.textContent=n>99?'99+':n;
   if($('#dInbox').open)renderInbox();
 }
 let inSetOpen=false;
@@ -2068,7 +2080,7 @@ function npBox(){
 }
 function renderInbox(){
   const l=inboxMine();
-  $('#inBody').innerHTML=npBox()+`<h3>🔔 تنبيهاتي</h3>`+(l.length?l.map(n=>{const m=S.matches.find(x=>x.id===n.mid);return `<div class="card inb ${n.k==='ach'?'ach':''}"><div>${n.k==='ach'?'<div class="achh">🏆 إنجاز جديد</div>':n.k==='adm'?'<div class="achh">📣 رسالة من الإدارة</div>':n.k==='sys'?'<div class="achh">'+esc(n.h||'🔔 تنبيه')+'</div>':''}${esc(n.t||'')}<small>${esc(fmtTs(n.ts||0))}</small></div><div class="row">${m?`<button data-inopen="${esc(n.mid)}">افتح المباراة</button>`:''}<button class="ghost" data-indel="${esc(n.key)}">تمام</button></div></div>`}).join(''):'<div class="empty">ما عندك تنبيهات 👌</div>');
+  $('#inBody').innerHTML=npBox()+`<h3>🔔 تنبيهاتي</h3>`+(l.length>1?`<div class="row"><button class="ghost" data-inclear="1">مسح الكل</button></div>`:'')+(l.length?l.map(n=>{const m=S.matches.find(x=>x.id===n.mid);return `<div class="card inb ${n.k==='ach'?'ach':''}"><div>${n.k==='ach'?'<div class="achh">🏆 إنجاز جديد</div>':n.k==='adm'?'<div class="achh">📣 رسالة من الإدارة</div>':n.k==='sys'?'<div class="achh">'+esc(n.h||'🔔 تنبيه')+'</div>':''}${esc(n.t||'')}<small>${esc(fmtTs(n.ts||0))}</small></div><div class="row">${m?`<button data-inopen="${esc(n.mid)}">افتح المباراة</button>`:''}<button class="ghost" data-indel="${esc(n.key)}">تمام</button></div></div>`}).join(''):'<div class="empty">ما عندك تنبيهات 👌</div>');
 }
 $('#bellBtn').onclick=openInbox;
 $('#inBody').addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')inSetOpen=e.target.open},true);
@@ -2076,6 +2088,9 @@ $('#inBody').addEventListener('change',e=>{const gm=e.target.dataset&&e.target.d
 $('#inBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ntopen){openNotif();return}
+  if(b.dataset.inclear){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد مسح الكل؟';return}
+    const keys=inboxMine().map(n=>n.key);b.disabled=true;
+    Promise.all(keys.map(k=>db.doc('inbox/'+k).delete().then(()=>{delete S.inbox[k]}))).then(()=>{updateBell();renderStatus()}).catch(()=>{note('ما انمسح الكل، جرب مرة ثانية');updateBell()});return}
   if(b.dataset.inopen){openId=b.dataset.inopen;$('#dInbox').close();renderSheet();$('#dSheet').showModal();return}
   if(b.dataset.indel){const k=b.dataset.indel;db.doc('inbox/'+k).delete().then(()=>{delete S.inbox[k];updateBell();renderStatus()}).catch(()=>note('ما انحذف'))}
 });
@@ -2167,7 +2182,7 @@ function renderStatus(){
     :st==='pending'?'<div class="card">⏳ طلبك بانتظار موافقة حمد</div>'
     :st==='no'?'<div class="card">❌ ما تمت الموافقة على طلبك</div>':'';
   h+=pushCard();
-  {const ib=isAdmin()?[]:inboxMine();if(ib.length){const hasA=ib.some(n=>n.k==='ach');h+=`<div class="card ${hasA?'cta':''}"><span>${hasA?'🏆 مبروك! عندك إنجاز جديد':`🔔 عندك ${ib.length} ${ib.length===1?'تنبيه':'تنبيهات'} من المنظم`}</span><button id="inOpen">افتح</button></div>`}}
+  {const ib=isAdmin()?[]:inboxMine().filter(n=>(n.ts||0)>inSeen());if(ib.length){const hasA=ib.some(n=>n.k==='ach');h+=`<div class="card ${hasA?'cta':''}"><span>${hasA?'🏆 مبروك! عندك إنجاز جديد':`🔔 عندك ${ib.length} ${ib.length===1?'تنبيه':'تنبيهات'} من المنظم`}</span><button id="inOpen">افتح</button></div>`}}
   {const bi0=banInfo(myId);if(bi0&&bi0.active)h+=`<div class="card ban"><div><b>${esc(banText(bi0))}</b><br><small>ما تقدر تسجل حضور في المباريات المشمولة بالحرمان. للاستفسار كلم حمد.</small></div></div>`}
   const NP=loadNP(),now=Date.now();
   if(st==='ok'||isAdmin()){

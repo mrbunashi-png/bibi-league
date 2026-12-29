@@ -12,7 +12,7 @@ await build({ ...common, entryPoints: [resolve(here, '../netlify/functions/api.m
 await build({ ...common, entryPoints: [resolve(here, '../netlify/lib/backup.mts')], outfile: resolve(out, 'backup.bundle.mjs') });
 await build({ ...common, entryPoints: [resolve(here, '../netlify/lib/notify.mts')], outfile: resolve(out, 'notify.bundle.mjs') });
 let bad = 0;
-for (const t of ['t_api', 't_notify', 't_wa', 't_year', 't_backup']) {
+for (const t of ['t_api', 't_notify', 't_wa', 't_year', 't_backup', 't_inbox_client']) {
   const r = spawnSync(process.execPath, [resolve(here, t + '.mjs')], { encoding: 'utf8' });
   const o = (r.stdout || '') + (r.stderr || '');
   const fails = (o.match(/^FAIL /gm) || []).length;
