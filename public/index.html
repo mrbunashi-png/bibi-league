@@ -857,7 +857,7 @@ nav.bar a.mini{display:none!important}
 .mrow.out{margin-top:14px;color:var(--mute);font-weight:600;justify-content:center}
 .mlinks{text-align:center;font-size:13px;color:var(--mute);margin-top:10px}.mlinks a{color:inherit;text-decoration:underline}
 body:not([data-view=home]) #status{display:none}
-button.rx.more{padding:4px 12px;font-weight:700}
+button.rx.rxm{padding:4px 12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -1398,7 +1398,7 @@ function renderAnn(){
   const t=todayStr();
   const all=S.matches.filter(m=>m.date&&!m.priv&&!isDone(m)&&!m.cancelled).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')||(a.createdAt||0)-(b.createdAt||0));
   const list=all.slice(0,ANN_CAP);
-  $('#ann').innerHTML=list.length?list.slice(0,2).map(matchCard).join(''):'<div class="card empty">ما فيه لعب قادم حاليًا، تابع Feed 👇</div>';
+  $('#ann').innerHTML=list.length?list.slice(0,2).map(matchCard).join(''):'<div class="card empty">ما فيه لعب قادم حاليًا 👇</div>';
   $('#ann2').innerHTML=list.slice(2).map(matchCard).join('');
   try{renderMyMatches()}catch(e){}
   $('#annMore').innerHTML=all.length>ANN_CAP?`<div class="row"><button class="ghost" id="annAll">عرض كل الإعلانات القادمة (${all.length})</button></div>`:'';
@@ -4603,7 +4603,7 @@ const rxOpen=new Set();
 function feedCard(it){
   const ri=reactInfo(it.id);
   const tot=Object.values(ri.cnt||{}).reduce((a,b)=>a+(+b||0),0),mine1=ri.mine||'👍';
-  const bar=!rxOpen.has(it.id)?`<button class="rx ${ri.mine?'on':''}" data-rx="${esc(it.id)}|${mine1}" title="تفاعل">${mine1}${tot?` <b>${tot}</b>`:''}</button><button class="rx more" data-rxmore="${esc(it.id)}" aria-label="كل التفاعلات">＋</button>`:REACTS.map(([e,l])=>`<button class="rx ${ri.mine===e?'on':''}" data-rx="${esc(it.id)}|${e}" title="${esc(l)}">${e}${ri.cnt[e]?` <b>${ri.cnt[e]}</b>`:''}</button>`).join('')+`<button class="rx more" data-rxmore="${esc(it.id)}" aria-label="طي التفاعلات">−</button>`;
+  const bar=!rxOpen.has(it.id)?`<button class="rx ${ri.mine?'on':''}" data-rx="${esc(it.id)}|${mine1}" title="تفاعل">${mine1}${tot?` <b>${tot}</b>`:''}</button><button class="rx rxm" data-rxmore="${esc(it.id)}" aria-label="كل التفاعلات">＋</button>`:REACTS.map(([e,l])=>`<button class="rx ${ri.mine===e?'on':''}" data-rx="${esc(it.id)}|${e}" title="${esc(l)}">${e}${ri.cnt[e]?` <b>${ri.cnt[e]}</b>`:''}</button>`).join('')+`<button class="rx rxm" data-rxmore="${esc(it.id)}" aria-label="طي التفاعلات">−</button>`;
   let head,body;
   if(it.kind==='match'){
     const m=it.m,f=m.date?fmtDate(m.date):null;
