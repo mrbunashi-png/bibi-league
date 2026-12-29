@@ -317,6 +317,7 @@ a.pl{color:var(--ink);font-weight:700;text-decoration:underline dotted;text-unde
 .stt{border-collapse:collapse;font-size:12px;white-space:nowrap}.stt th,.stt td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center}
 .stt th{position:sticky;top:0;background:#E8EEF6;cursor:pointer}.stt td:first-child,.stt th:first-child{position:sticky;right:0;background:#fff;text-align:right;font-weight:700}.stt th:first-child{background:#E8EEF6;z-index:2}
 .ent[hidden]{display:none}
+#gal[hidden],#galH[hidden]{display:none}
 .await{margin:6px 0 10px}.await h2{margin:6px 0}.await button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0;padding:10px 12px;font-size:14px;text-align:start}
 .agrp h4{margin:14px 0 2px;font-size:13px;color:var(--mute);font-weight:700}.agrp .atools{margin-top:4px}
 .admq{width:100%;margin:6px 0 8px}
@@ -910,7 +911,7 @@ button.rx.rxm{padding:4px 12px;font-weight:700}
     <div id="feed"></div>
     <div class="admin" data-admin><button class="ghost" id="addPost">+ منشور جديد</button></div>
 
-    <h2>من المباريات السابقة</h2>
+    <h2 id="galH">من المباريات السابقة</h2>
     <div class="gal v" id="gal"></div>
     <div class="admin" data-admin><button class="ghost" id="addPhoto">+ إضافة صورة أو فيديو</button></div>
   </main>
@@ -1532,8 +1533,11 @@ function mediaCard(g){
   return `<div class="mcard">${thumb(g)}${desc||g.caption||adm?`<div class="mcd">${desc}${g.caption?`<div class="mcc">${esc(g.caption)}</div>`:''}${adm}</div>`:''}</div>`;
 }
 function renderGal(){
-  const list=[...S.gallery].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,3);
-  $('#gal').innerHTML=list.length?list.map(mediaCard).join(''):'<div class="card empty">الصور تنضاف قريب</div>';
+  /* الرئيسية: آخر ما انرفع خلال يومين فقط (صور/فيديو/لينكات)، وبعدها يبقى بصفحة «صور وفيديو» */
+  const since=Date.now()-2*864e5;
+  const list=[...S.gallery].filter(g=>(g.ts||0)>=since).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,3);
+  $('#gal').innerHTML=list.map(mediaCard).join('');
+  $('#gal').hidden=$('#galH').hidden=!list.length;
 }
 function ensureAdminOk(){
   if(adminSeeded||!db||!myId||!isAdmin()||!S.ready.access||isOk(myId))return;
