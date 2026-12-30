@@ -962,6 +962,8 @@ a.pl{padding:8px 0}
  dialog.sheet details.sec .row>button{width:100%}
  dialog.sheet details.sec .grp{padding-inline:0}
 }
+
+.vcalc{display:grid;gap:6px}.vcr2{display:flex;align-items:center;gap:9px;background:rgba(120,130,160,.1);border-radius:14px;padding:7px 10px}.vcr2.f1{box-shadow:inset 0 0 0 1.5px #e8b923}.vcr2 .vn{width:22px;text-align:center;font-weight:800;opacity:.8}.vcr2 .vm{flex:1;min-width:0}.vcr2 .vnm{font-weight:700}.vcr2 small{display:block;font-size:11px;opacity:.75}.vcr2 .vfin{font-size:20px;min-width:48px;text-align:center}
 </style>
 </head>
 <body>
@@ -4247,6 +4249,8 @@ function voteAuditHtml(type,key){
       <div class="vtl"><div><b>${rows.length}</b><small>صوّتوا</small></div><div class="g"><b>${okN}</b><small>محسوبة</small></div><div class="r"><b>${rows.length-okN}</b><small>مرفوضة</small></div><div><b>${canV.length}</b><small>يقدرون ولسه</small></div></div>
       ${okN<VOTE.minVoters?`<div class="hint">⚠️ الحد الأدنى للأصوات ${VOTE.minVoters} حتى تُعتمد الجائزة</div>`:''}
       ${rkHtml}
+      ${(()=>{const R=awardRows(type,key);if(!R.length)return '';const W=auditWindows().find(w=>w.type===type&&w.key===key);const open=W&&W.closeMs>Date.now();const p0=Math.round((1-VOTE.w)*100),p1=Math.round(VOTE.w*100);const mxS=Math.max(0,...R.map(r=>r.st)),mxV=Math.max(0,...R.map(r=>r.v));
+        return `<h4 class="vh4">🧮 الحسبة النهائية (${p0}% أداء + ${p1}% أصوات)</h4>${open?'<div class="hint">التصويت لسه مفتوح، فالأرقام تتغير لين الإقفال.</div>':''}${R.vOk?'':`<div class="hint">⚠️ الأصوات المحسوبة ${R.nv} فقط، والحد الأدنى ${VOTE.minVoters}: ما انحسب التصويت، والنتيجة من الأداء بس.</div>`}<div class="vcalc">${R.slice(0,10).map((r,i)=>{const ps=mxS?r.st/mxS*p0:0,pv=R.vOk&&mxV?r.v/mxV*p1:0;return `<div class="vcr2 ${i===0?'f1':''}"><span class="vn">${i+1}</span>${avatar(r.uid)}<div class="vm"><div class="vnm">${esc(nameOf(r.uid))}</div><small>أداء ${ps.toFixed(1)} من ${p0} · أصوات ${pv.toFixed(1)} من ${p1} (${r.v} صوت)</small></div><b class="vfin">${r.fin.toFixed(1)}</b></div>`}).join('')}</div>`})()}
       <h4 class="vh4">🗳 من صوّت لمن (${rows.length})</h4>
       ${rows.length?rows.map(r=>`<div class="vrow ${r.why?'bad':'good'}"><div class="vav">${avatar(r.voter)}</div><div class="vtxt"><div class="vv">${esc(nameOf(r.voter))}</div><div class="vt">← <b>${esc(nameOf(r.t))}</b></div></div><span class="vst">${r.why?'غير محسوب':'محسوب ✅'}</span>${r.why?`<div class="vwhy">${esc(r.why)}</div>`:''}</div>`).join(''):'<div class="empty">ما صوّت أحد للحين</div>'}
       ${canV.length?`<details class="okd" open><summary>يقدرون يصوّتون وما صوّتوا (${canV.length})</summary>${canV.map(x=>`<div class="ent"><div class="who">${avatar(x.u)}<div>${esc(nameOf(x.u))} <small style="color:var(--mute)">· ${x.c} مرشح متاح</small></div></div></div>`).join('')}</details>`:''}
