@@ -449,6 +449,7 @@ details.okd[open]>summary{margin-bottom:2px}
 details.ptsx{margin:2px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 details.ptsx>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--wood)}
 .ptl{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px;color:var(--ink)}
+.ptl.aw1{grid-template-columns:1fr;line-height:1.7}
 .ptl li{background:var(--paper);border-radius:8px;padding:4px 8px}
 .ptl li.w{grid-column:1/-1}
 
@@ -3686,7 +3687,7 @@ function renderRules(){
   <li>المباراة تنحسب للاعب بعد ما تنلعب فقط (بعد 3 ساعات من وقت البداية، أو إذا حولها المنظم يدويًا إلى «انلعبت»).</li></ul>
   <h4>10) التصويت والجوائز</h4>
   <ul><li>رجل المباراة: يصوّت اللاعبين المشاركين، ويقفل التصويت منتصف الليل. ممنوع تصوت لنفسك، والأصوات سرية.</li>
-  <li>لاعب الشهر ولاعب السنة: ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. يفتح التصويت آخر ${VOTE.monthDays} أيام من الشهر وآخر ${VOTE.yearDays} أيام من ديسمبر. المنظم يعتمد الفائز، والفائز يوصله إشعار إنجاز.</li><li>لاعب السنة لكل قروب جائزته الخاصة: تصوّت وتنتخب من أعضاء قروبك بس. وتصوّت للاعب لعبت معه ${VOTE.minSharedYear} مباريات أو أكثر في قروبك (من 2027: ${VOTE.minSharedYearNext} مباريات مشتركة، وبشرط أن المرشح لعب ${VOTE.minTotalYearNext} مباراة بالسنة). لاعب الشهر: ${VOTE.minShared} مباريات أو أكثر.</li></ul>
+  <li>لاعب الشهر ولاعب السنة: ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. يفتح التصويت آخر ${VOTE.monthDays} أيام من الشهر وآخر ${VOTE.yearDays} أيام من ديسمبر. المنظم يعتمد الفائز. التفاصيل بصفحة الجوائز.</li><li>لاعب السنة لكل قروب جائزته الخاصة: تصوّت وتنتخب من أعضاء قروبك بس. وتصوّت للاعب لعبت معه ${VOTE.minSharedYear} مباريات أو أكثر في قروبك (من 2027: ${VOTE.minSharedYearNext} مباريات مشتركة، وبشرط أن المرشح لعب ${VOTE.minTotalYearNext} مباراة بالسنة). لاعب الشهر: ${VOTE.minShared} مباريات أو أكثر.</li></ul>
   <h4>11) أمور أخرى</h4>
   <p>للمنظم كامل الصلاحية في تنظيم المباريات وتعديل القوانين، ويعلن أي تغيير في القروب.</p>`;
 }
@@ -4583,6 +4584,7 @@ function renderAwardsPage(){
   const can=myStatus()==='ok'||isAdmin();
   const wins=openWindows();
   h+='<h2>🗳 التصويت</h2>';
+  h+=`<details class="ptsx"><summary>كيف تنحسب جائزة لاعب الشهر ولاعب السنة؟</summary><ul class="ptl aw1"><li><b>النتيجة من 100</b> = ${Math.round((1-VOTE.w)*100)} للأداء + ${Math.round(VOTE.w*100)} للتصويت. الأعلى يفوز، والمنظم يعتمد الفائز.</li><li><b>الأداء (من ${Math.round((1-VOTE.w)*100)}):</b> نقاط الإحصائيات خلال الفترة. صاحب أعلى نقاط ياخذ ${Math.round((1-VOTE.w)*100)} كاملة، والباقي ياخذ نسبة نقاطه من نقاطه.</li><li><b>التصويت (من ${Math.round(VOTE.w*100)}):</b> درجتك = أصواتك ÷ عدد المصوتين × ${Math.round(VOTE.w*100)}. مثال: صوّت 16 وأخذت 4، يعني 25% من ${Math.round(VOTE.w*100)} = ${(VOTE.w*25).toFixed(1)} نقطة.</li><li>لازم ${VOTE.minVoters} أصوات مقبولة على الأقل، وإلا تُحسب الجائزة من الأداء فقط.</li><li><b>لاعب الشهر:</b> يفتح التصويت آخر ${VOTE.monthDays} أيام من الشهر، وتصوّت للاعب لعبت معه ${VOTE.minShared} مباريات أو أكثر.</li><li><b>لاعب السنة:</b> يفتح التصويت آخر ${VOTE.yearDays} أيام من ديسمبر، من أعضاء قروبك، للاعب لعبت معه ${VOTE.minSharedYear} مباريات أو أكثر.</li><li class="w">الترتيب المؤقت أدناه من الأداء بس، والأصوات تنضاف عند الاعتماد.</li></ul></details>`;
   h+=wins.length?wins.map(w=>{const v=myVote(w);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span>${w.type==='month'?'لاعب الشهر':'لاعب السنة'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span>${can?`<button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button>`:''}</div>`}).join(''):`<div class="card empty">التصويت مسكّر. يفتح آخر ${VOTE.monthDays} أيام من كل شهر (لاعب الشهر)، وآخر ${VOTE.yearDays} أيام من ديسمبر (لاعب السنة).</div>`;
   if(lockedForMe()){const L=lockOn();h+=`<div class="card empty">🔒 ترتيب لاعب الشهر ولاعب السنة مقفل إلى ${kwDT(L.until).split(' · ')[0]}</div>`}else{
   h+=block('👑 لاعب الشهر',MONTHS[+ck.slice(5)-1]+' '+cy,prov('month',ck));
