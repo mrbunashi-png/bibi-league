@@ -4498,8 +4498,24 @@ $('#memBody').addEventListener('click',async e=>{
 });
 
 /* ---------- تقسيمة الفريقين ---------- */
+/* التشكيلة الحية: اللي انسحب يختفي، والاحتياط اللي صعد ياخذ مكانه بنفس الفريق (للمباريات غير المنتهية) */
+function liveTeams(mid,T0){
+  const T=T0||S.teams[mid];if(!T)return T;
+  const m=S.matches.find(x=>x.id===mid);if(!m||isDone(m))return T;
+  const L=layout(mid),gl=guestIds(L);
+  const pool=new Set(L.going.map(p=>p.uid).concat(gl.map(x=>x.id)));
+  const inT=new Set((T.g||[]).concat(T.c||[]));
+  const g=(T.g||[]).filter(u=>pool.has(u)),c=(T.c||[]).filter(u=>pool.has(u));
+  let vg=(T.g||[]).length-g.length,vc=(T.c||[]).length-c.length;
+  const gn={...(T.gn||{})};
+  L.going.map(p=>p.uid).concat(gl.map(x=>x.id)).filter(u=>!inT.has(u)).forEach(u=>{
+    if(vg>0){g.push(u);vg--}else if(vc>0){c.push(u);vc--}else return;
+    if(isGuestId(u)){const x=gl.find(y=>y.id===u);gn[u]=x?x.l:'ضيف'}
+  });
+  return {...T,g,c,gn};
+}
 function teamsHtml(mid){
-  const T=S.teams[mid];if(!T||!((T.g||[]).length||(T.c||[]).length))return '';
+  const T=liveTeams(mid);if(!T||!((T.g||[]).length||(T.c||[]).length))return '';
   const col=a=>a.length?'<ul>'+a.map(u=>isGuestId(u)?`<li><span class="gav">👤</span>${esc((T.gn||{})[u]||'ضيف')}</li>`:`<li>${avatar(u,'sm')}${nameLink(u)}</li>`).join('')+'</ul>':'<div class="none">—</div>';
   const scx=mScore(mid),sc=!!scx;
   return `<div class="grp">${sc?`<div class="score">🔵 ${scx.gs} - ${scx.cs} 🔴</div>`:''}<div class="tcols"><div class="tc g"><h5>🔵 الفريق الأزرق (${(T.g||[]).length})</h5>${col(T.g||[])}</div><div class="tc c"><h5>🔴 الفريق الأحمر (${(T.c||[]).length})</h5>${col(T.c||[])}</div></div></div>`;
@@ -4509,7 +4525,7 @@ const isGuestId=u=>typeof u==='string'&&u.startsWith('g:');
 function guestIds(L){const a=[];L.going.forEach(p=>{const n=p.gEff||0;for(let i=1;i<=n;i++)a.push({id:'g:'+p.uid+':'+i,l:'ضيف '+nameOf(p.uid)+(n>1?' '+i:'')})});return a}
 function openTeams(mid,auto){
   const L=layout(mid);const pool0=L.going.map(p=>p.uid);ensureNames(pool0);const gl0=guestIds(L);const pool=pool0.concat(gl0.map(x=>x.id));
-  const src=S.teamsDraft[mid]||S.teams[mid]||{};
+  const src0=S.teamsDraft[mid]||S.teams[mid]||{};const src=liveTeams(mid,src0)||src0;
   tm={mid,pool,g:(src.g||[]).filter(u=>pool.includes(u)),c:(src.c||[]).filter(u=>pool.includes(u)),
       ask:false,gs:Number.isFinite(src.gs)?String(src.gs):'',cs:Number.isFinite(src.cs)?String(src.cs):'',msg:'',gn:Object.fromEntries(gl0.map(x=>[x.id,x.l])),guests:0};
   tm.c=tm.c.filter(u=>!tm.g.includes(u));
