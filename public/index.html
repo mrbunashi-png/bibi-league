@@ -4343,7 +4343,7 @@ $('#awBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const {type,key}=awCtx;
   const save=(winner,tally)=>db.doc('awards/'+awardId(type,key)).set({type,key,winner,tally,ts:Date.now()}).then(async()=>{
-    if(winner)await sendAch(winner,'a'+awardId(type,key),`🏆 مبروك ${nameOf(winner)}! أنت ${type==='month'?'Player of the Month':'Player of the Year'} — ${periodName(type,key)} 👑`,null);
+    if(winner&&type==='month')await sendAch(winner,'a'+awardId(type,key),`🏆 مبروك ${nameOf(winner)}! أنت Player of the Month — ${periodName(type,key)} 👑`,null); /* لاعب السنة: بدون إشعار إنجاز، المنظم يعلنه شخصيًا */
     $('#dAward').close()}).catch(()=>note('ما انحفظت الجائزة'));
   if(b.dataset.ok&&awCtx.pick){
     const tally={};awardRows(type,key).forEach(x=>{if(x.v)tally[x.uid]=x.v});
