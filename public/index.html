@@ -2334,7 +2334,7 @@ function renderStatus(){
     }
     if(vh)h+=`<div class="vgrid">${vh}</div>`;
   }
-  if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`;{const aw=auditWindows().filter(w=>w.type==='month'||!grpDormant(w.gid)||Object.values(S.votes||{}).some(v=>v&&v.y&&v.y[w.key]));
+  if(isAdmin()){const n=pendingAwards().length;if(n)h+=`<div class="card">🔔 ${n} جائزة بانتظار اعتمادك <button id="awBtn">مراجعة</button></div>`;{const LK=VC().lock,lkEnded=!!(LK&&LK.on!==false&&+LK.until&&Date.now()>=+LK.until);const aw=auditWindows().filter(w=>!(w.type==='year'&&lkEnded)&&(w.type==='month'||!grpDormant(w.gid)||Object.values(S.votes||{}).some(v=>v&&v.y&&v.y[w.key])));
     if(aw.length)h+=`<div class="card audc"><span>👁 من صوّت لمن</span><div class="audbtns">${aw.map(w=>`<button class="ghost" data-vaud="${w.type}|${w.key}">${w.type==='month'?'لاعب الشهر':'لاعب السنة'}<small>${esc(w.label)}</small></button>`).join('')}</div></div>`}}
   el.innerHTML=h;
 }
