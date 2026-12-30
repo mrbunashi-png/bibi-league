@@ -4263,7 +4263,7 @@ function lockHtml(){
   return `<div class="lockv"><div class="gh">${[78,64,70,56,66,50,60,48].map(w=>`<div class="gr"><i></i><b style="max-width:${w}%"></b><u></u></div>`).join('')}</div><div class="ch a"></div><div class="ch b"></div><div class="ch c"></div><div class="lk"><div class="pd">🔒</div><h3>المتصدرين مقفلة</h3><p>الترتيب النهائي بيتكشف مع إعلان لاعب السنة</p><span class="dt">مقفل إلى ${esc(ds)}</span><div class="cd">باقي ${dd?dd+' يوم و ':''}${hh} ساعة</div></div></div>`;
 }
 let lastLk=null;
-setInterval(()=>{try{const l=lockedForMe();if(l!==lastLk){lastLk=l;renderBoard();renderTops()}}catch(e){}},15000);
+setInterval(()=>{try{const l=lockedForMe();if(l!==lastLk){lastLk=l;renderBoard();renderTops();renderAwardsPage()}}catch(e){}},15000);
 function vctlRows(){
   const rows=[];
   for(const w of auditWindows())rows.push({k:w.type+'|'+w.key,t:w.type==='month'?'لاعب الشهر':'لاعب السنة',sub:w.label,cur:w.closeMs,def:w.defMs});
@@ -4580,8 +4580,10 @@ function renderAwardsPage(){
   const wins=openWindows();
   h+='<h2>🗳 التصويت</h2>';
   h+=wins.length?wins.map(w=>{const v=myVote(w);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span>${w.type==='month'?'لاعب الشهر':'لاعب السنة'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span>${can?`<button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button>`:''}</div>`}).join(''):`<div class="card empty">التصويت مسكّر. يفتح آخر ${VOTE.monthDays} أيام من كل شهر (لاعب الشهر)، وآخر ${VOTE.yearDays} أيام من ديسمبر (لاعب السنة).</div>`;
+  if(lockedForMe()){const L=lockOn();h+=`<div class="card empty">🔒 ترتيب لاعب الشهر ولاعب السنة مقفل إلى ${kwDT(L.until).split(' · ')[0]}</div>`}else{
   h+=block('👑 لاعب الشهر',MONTHS[+ck.slice(5)-1]+' '+cy,prov('month',ck));
   {const gs=actGroups().filter(([id,g])=>isAdmin()||(g.members||[]).includes(myId));if(!gs.length)h+=block('👑 لاعب السنة',cy,prov('year',cy));else gs.forEach(([id,g])=>{const k=yKey(cy,id);h+=block('👑 لاعب السنة'+(manyGroups()?' · '+esc(g.name):''),cy,prov('year',k))})}
+  }
   const list=Object.values(S.awards).filter(a=>a.winner&&isOk(a.winner)).sort((x,y)=>y.key.localeCompare(x.key)||(x.type<y.type?1:-1));
   h+=fantasyHtml();
   h+='<h2>🏛 Hall of Fame</h2>';
