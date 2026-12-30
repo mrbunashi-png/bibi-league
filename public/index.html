@@ -4018,8 +4018,8 @@ function renderBoard0(){
   const pk=periodKeys();const aw=pk&&S.awards[pk.id];
   const useVotes=boardTab==='ov'&&!!(aw&&aw.tally&&Object.keys(aw.tally).length);
   if(useVotes){
-    const maxS=Math.max(0,...rows.map(r=>r.ov)),maxV=Math.max(0,...Object.values(aw.tally));
-    rows.forEach(r=>{r.v=aw.tally[r.uid]||0;r.ov=100*((1-VOTE.w)*(maxS?r.ov/maxS:0)+VOTE.w*(maxV?r.v/maxV:0))});
+    const maxS=Math.max(0,...rows.map(r=>r.ov)),totV=Object.values(aw.tally).reduce((x,y)=>x+(+y||0),0); /* الأصوات كنسبة من إجمالي المصوتين */
+    rows.forEach(r=>{r.v=aw.tally[r.uid]||0;r.ov=100*((1-VOTE.w)*(maxS?r.ov/maxS:0)+VOTE.w*(totV?r.v/totV:0))});
   }
   const gmem=grpF==='all'?null:(((S.groups||{})[grpF]||{}).members||[]);
   const list=rows.filter(r=>!gmem||gmem.includes(r.uid)||r.n>0).filter(r=>boardTab!=='sv'||r.gk||r.sv>0)
@@ -4214,8 +4214,8 @@ function awardRows(type,key){
   }
   const vOk=nv>=VOTE.minVoters;if(!vOk)for(const k of Object.keys(votes))votes[k]=0;
   const rows=(mem?[...mem]:regList()).map(uid=>{const t=totalsP(uid,pr);return {uid,...t,st:statScore(t,isGK((S.players[uid]||{}).pos)),v:votes[uid]||0}}).filter(r=>r.n>0);
-  const maxS=Math.max(0,...rows.map(r=>r.st)),maxV=Math.max(0,...rows.map(r=>r.v));
-  rows.forEach(r=>{r.fin=100*((1-VOTE.w)*(maxS?r.st/maxS:0)+VOTE.w*(vOk&&maxV?r.v/maxV:0))});
+  const maxS=Math.max(0,...rows.map(r=>r.st));
+  rows.forEach(r=>{r.fin=100*((1-VOTE.w)*(maxS?r.st/maxS:0)+VOTE.w*(vOk&&nv?r.v/nv:0))}); /* الأصوات كنسبة من إجمالي المصوتين المقبولين */
   rows.sort((x,y)=>y.fin-x.fin||y.st-x.st||y.g-x.g||y.a-x.a);rows.nv=nv;rows.vOk=vOk;return rows;
   });
 }
@@ -4249,8 +4249,8 @@ function voteAuditHtml(type,key){
       <div class="vtl"><div><b>${rows.length}</b><small>صوّتوا</small></div><div class="g"><b>${okN}</b><small>محسوبة</small></div><div class="r"><b>${rows.length-okN}</b><small>مرفوضة</small></div><div><b>${canV.length}</b><small>يقدرون ولسه</small></div></div>
       ${okN<VOTE.minVoters?`<div class="hint">⚠️ الحد الأدنى للأصوات ${VOTE.minVoters} حتى تُعتمد الجائزة</div>`:''}
       ${rkHtml}
-      ${(()=>{const R=awardRows(type,key);if(!R.length)return '';const W=auditWindows().find(w=>w.type===type&&w.key===key);const open=W&&W.closeMs>Date.now();const p0=Math.round((1-VOTE.w)*100),p1=Math.round(VOTE.w*100);const mxS=Math.max(0,...R.map(r=>r.st)),mxV=Math.max(0,...R.map(r=>r.v));
-        return `<h4 class="vh4">🧮 الحسبة النهائية (${p0}% أداء + ${p1}% أصوات)</h4>${open?'<div class="hint">التصويت لسه مفتوح، فالأرقام تتغير لين الإقفال.</div>':''}${R.vOk?'':`<div class="hint">⚠️ الأصوات المحسوبة ${R.nv} فقط، والحد الأدنى ${VOTE.minVoters}: ما انحسب التصويت، والنتيجة من الأداء بس.</div>`}<div class="vcalc">${R.slice(0,10).map((r,i)=>{const ps=mxS?r.st/mxS*p0:0,pv=R.vOk&&mxV?r.v/mxV*p1:0;return `<div class="vcr2 ${i===0?'f1':''}"><span class="vn">${i+1}</span>${avatar(r.uid)}<div class="vm"><div class="vnm">${esc(nameOf(r.uid))}</div><small>أداء ${ps.toFixed(1)} من ${p0} · أصوات ${pv.toFixed(1)} من ${p1} (${r.v} صوت)</small></div><b class="vfin">${r.fin.toFixed(1)}</b></div>`}).join('')}</div>`})()}
+      ${(()=>{const R=awardRows(type,key);if(!R.length)return '';const W=auditWindows().find(w=>w.type===type&&w.key===key);const open=W&&W.closeMs>Date.now();const p0=Math.round((1-VOTE.w)*100),p1=Math.round(VOTE.w*100);const mxS=Math.max(0,...R.map(r=>r.st));
+        return `<h4 class="vh4">🧮 الحسبة النهائية (${p0}% أداء + ${p1}% أصوات)</h4>${open?'<div class="hint">التصويت لسه مفتوح، فالأرقام تتغير لين الإقفال.</div>':''}${R.vOk?'':`<div class="hint">⚠️ الأصوات المحسوبة ${R.nv} فقط، والحد الأدنى ${VOTE.minVoters}: ما انحسب التصويت، والنتيجة من الأداء بس.</div>`}<div class="vcalc">${R.slice(0,10).map((r,i)=>{const ps=mxS?r.st/mxS*p0:0,pv=R.vOk&&R.nv?r.v/R.nv*p1:0;return `<div class="vcr2 ${i===0?'f1':''}"><span class="vn">${i+1}</span>${avatar(r.uid)}<div class="vm"><div class="vnm">${esc(nameOf(r.uid))}</div><small>أداء ${ps.toFixed(1)} من ${p0} · أصوات ${pv.toFixed(1)} من ${p1} (${r.v} من ${R.nv} صوت)</small></div><b class="vfin">${r.fin.toFixed(1)}</b></div>`}).join('')}</div>`})()}
       <h4 class="vh4">🗳 من صوّت لمن (${rows.length})</h4>
       ${rows.length?rows.map(r=>`<div class="vrow ${r.why?'bad':'good'}"><div class="vav">${avatar(r.voter)}</div><div class="vtxt"><div class="vv">${esc(nameOf(r.voter))}</div><div class="vt">← <b>${esc(nameOf(r.t))}</b></div></div><span class="vst">${r.why?'غير محسوب':'محسوب ✅'}</span>${r.why?`<div class="vwhy">${esc(r.why)}</div>`:''}</div>`).join(''):'<div class="empty">ما صوّت أحد للحين</div>'}
       ${canV.length?`<details class="okd" open><summary>يقدرون يصوّتون وما صوّتوا (${canV.length})</summary>${canV.map(x=>`<div class="ent"><div class="who">${avatar(x.u)}<div>${esc(nameOf(x.u))} <small style="color:var(--mute)">· ${x.c} مرشح متاح</small></div></div></div>`).join('')}</details>`:''}
