@@ -631,6 +631,7 @@ html[data-theme=dark] body:not(.fan) .gav{background:#1B2B4F}
 html[data-theme=dark] body:not(.fan) .pem{background:#1B2B4F}
 html[data-theme=dark] body:not(.fan) .vdone{background:#1D3322;color:#A9E5B4}
 html[data-theme=dark] body:not(.fan) button.bellb{background:#3B3414;color:#FFE08A}
+html[data-theme=dark] body:not(.fan) .card.inb.ach{background:#3B3414;border-color:#8a6d1f;color:#FFE08A}html[data-theme=dark] body:not(.fan) .card.inb.ach .achh{color:#FFD76A}html[data-theme=dark] body:not(.fan) .card.inb.ach small{color:#E2D3A0}html[data-theme=dark] body:not(.fan) .card.inb.ach button{color:#FFE08A;border-color:#8a6d1f;background:transparent}
 html[data-theme=dark] body:not(.fan) .grp.motm{background:#3B3414;color:#FFE08A}
 html[data-theme=dark] body:not(.fan) .grp li{background:var(--card)}
 html[data-theme=dark] body:not(.fan) .msg{background:#3B3414;color:#FFE08A}
@@ -3687,7 +3688,7 @@ function renderRules(){
   <li>المباراة تنحسب للاعب بعد ما تنلعب فقط (بعد 3 ساعات من وقت البداية، أو إذا حولها المنظم يدويًا إلى «انلعبت»).</li></ul>
   <h4>10) التصويت والجوائز</h4>
   <ul><li>رجل المباراة: يصوّت اللاعبين المشاركين، ويقفل التصويت منتصف الليل. ممنوع تصوت لنفسك، والأصوات سرية.</li>
-  <li>لاعب الشهر ولاعب السنة: ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. يفتح التصويت آخر ${VOTE.monthDays} أيام من الشهر وآخر ${VOTE.yearDays} أيام من ديسمبر. المنظم يعتمد الفائز. التفاصيل بصفحة الجوائز.</li><li>لاعب السنة لكل قروب جائزته الخاصة: تصوّت وتنتخب من أعضاء قروبك بس. وتصوّت للاعب لعبت معه ${VOTE.minSharedYear} مباريات أو أكثر في قروبك (من 2027: ${VOTE.minSharedYearNext} مباريات مشتركة، وبشرط أن المرشح لعب ${VOTE.minTotalYearNext} مباراة بالسنة). لاعب الشهر: ${VOTE.minShared} مباريات أو أكثر.</li></ul>
+  <li>لاعب الشهر: الأكثر أصواتًا يفوز، وعند التعادل الأعلى أداءً. لاعب السنة: ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. المنظم يعتمد الفائز. التفاصيل بصفحة الجوائز.</li><li>لاعب السنة لكل قروب جائزته الخاصة: تصوّت وتنتخب من أعضاء قروبك بس. وتصوّت للاعب لعبت معه ${VOTE.minSharedYear} مباريات أو أكثر في قروبك (من 2027: ${VOTE.minSharedYearNext} مباريات مشتركة، وبشرط أن المرشح لعب ${VOTE.minTotalYearNext} مباراة بالسنة). لاعب الشهر: ${VOTE.minShared} مباريات أو أكثر.</li></ul>
   <h4>11) أمور أخرى</h4>
   <p>للمنظم كامل الصلاحية في تنظيم المباريات وتعديل القوانين، ويعلن أي تغيير في القروب.</p>`;
 }
@@ -4020,11 +4021,11 @@ function renderBoard0(){
   const useVotes=boardTab==='ov'&&!!(aw&&aw.tally&&Object.keys(aw.tally).length);
   if(useVotes){
     const maxS=Math.max(0,...rows.map(r=>r.ov)),totV=Object.values(aw.tally).reduce((x,y)=>x+(+y||0),0); /* الأصوات كنسبة من إجمالي المصوتين */
-    rows.forEach(r=>{r.v=aw.tally[r.uid]||0;r.ov=100*((1-VOTE.w)*(maxS?r.ov/maxS:0)+VOTE.w*(totV?r.v/totV:0))});
+    rows.forEach(r=>{r.v=aw.tally[r.uid]||0;if(pk.type!=='month')r.ov=100*((1-VOTE.w)*(maxS?r.ov/maxS:0)+VOTE.w*(totV?r.v/totV:0))});
   }
   const gmem=grpF==='all'?null:(((S.groups||{})[grpF]||{}).members||[]);
   const list=rows.filter(r=>!gmem||gmem.includes(r.uid)||r.n>0).filter(r=>boardTab!=='sv'||r.gk||r.sv>0)
-    .sort((x,y)=>y[boardTab]-x[boardTab]||y.g-x.g||y.a-x.a||y.n-x.n||no(x.uid)-no(y.uid));
+    .sort((x,y)=>(boardTab==='ov'&&useVotes&&pk.type==='month'?y.v-x.v:0)||y[boardTab]-x[boardTab]||y.g-x.g||y.a-x.a||y.n-x.n||no(x.uid)-no(y.uid));
   const showTot=per.mode!=='all';
   const totOf=u=>{const t=totalsP(u,()=>true),gk=hasGK(u);const x={...t,ga:t.g+t.a,avg:t.n>=3?t.g/t.n:0,ov:statScore(t,gk)};return x[boardTab]};
   const fmt=v=>boardTab==='avg'?(v>0?v.toFixed(2):'—'):boardTab==='ov'?String(+v.toFixed(1)):String(v);
@@ -4034,7 +4035,7 @@ function renderBoard0(){
     const title=per.mode==='month'?'لاعب الشهر':per.mode==='year'?'لاعب السنة':'أفضل لاعب (الكل)';
     const winner=aw&&aw.winner?aw.winner:(top&&top.ov>0?top.uid:null);
     if(winner)note+=`<div class="crown"><b>👑 ${title}</b><span>${esc(perLabel())}${per.mode!=='all'?(aw&&aw.winner?' · معتمد ✅':' · مؤقت'):''}</span><div class="nm2">${esc(nameOf(winner))}</div></div>`;
-    note+=useVotes?`<div class="sub">النتيجة النهائية من 100 = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت</div>`:`<details class="ptsx"><summary>كيف تنحسب النقاط؟</summary><ul class="ptl"><li>مباراة: ${W.n} (الحارس ${W.nGK})</li><li>هدف: ${W.g}</li><li>أسيست: ${W.a}</li><li>تصدية: ${W.sv} (حد ${SV_CAP} بالمباراة)</li><li>فوز: ${W.win}</li><li>شباك نظيف: حارس ${W.csGK} / مدافع ${W.csDef}</li><li>رجل المباراة: ${W.motm}</li><li>صخرة الدفاع: ${W.rock}</li><li class="w">الحارس: +${W.gkb} على كل هدف وأسيست إذا لعب المباراة كاملة حارس</li>${per.mode!=='all'?'<li class="w">التصويت يُضاف بعد اعتماد الجائزة</li>':''}</ul></details>`;
+    note+=useVotes?(pk.type==='month'?`<div class="sub">لاعب الشهر: الأكثر أصواتًا، وعند التعادل الأعلى أداءً</div>`:`<div class="sub">النتيجة النهائية من 100 = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت</div>`):`<details class="ptsx"><summary>كيف تنحسب النقاط؟</summary><ul class="ptl"><li>مباراة: ${W.n} (الحارس ${W.nGK})</li><li>هدف: ${W.g}</li><li>أسيست: ${W.a}</li><li>تصدية: ${W.sv} (حد ${SV_CAP} بالمباراة)</li><li>فوز: ${W.win}</li><li>شباك نظيف: حارس ${W.csGK} / مدافع ${W.csDef}</li><li>رجل المباراة: ${W.motm}</li><li>صخرة الدفاع: ${W.rock}</li><li class="w">الحارس: +${W.gkb} على كل هدف وأسيست إذا لعب المباراة كاملة حارس</li>${per.mode!=='all'?'<li class="w">التصويت يُضاف بعد اعتماد الجائزة</li>':''}</ul></details>`;
   }else if(boardTab==='avg')note='<div class="sub">معدل الأهداف في المباراة (حد أدنى 3 مباريات)</div>';
   else if(boardTab==='sv')note='<div class="sub">تصديات الحراس</div>';
   $('#lbNote').innerHTML=note;
@@ -4193,7 +4194,8 @@ function sharedCount(a,b,pred,cache){
 }
 /* ترتيب مرشحي فترة: إحصائيات + أصوات (الأصوات يشوفها الأدمن بس) */
 /* هل هذا الصوت يُحسب؟ يرجّع سبب الرفض أو '' إذا مقبول */
-const minTotalFor=(type,key)=>type==='year'&&parseInt(keyBase(key||''),10)>=2027?VOTE.minTotalYearNext:0; /* من 2027: المرشح لازم يكون لعب 30 مباراة بالسنة (بالإضافة لـ8 مشتركة) */
+const monthMatches=key=>{const b=keyBase(key||'');return S.matches.filter(m=>isFB(m)&&isDone(m)&&(m.date||'').slice(0,7)===b).length}; /* مباريات الشهر المنتهية */
+const minTotalFor=(type,key)=>type==='month'?Math.ceil(monthMatches(key)/2):type==='year'&&parseInt(keyBase(key||''),10)>=2027?VOTE.minTotalYearNext:0; /* لاعب الشهر: المرشح لازم يلعب نصف مباريات الشهر */ /* من 2027: المرشح لازم يكون لعب 30 مباراة بالسنة (بالإضافة لـ8 مشتركة) */
 const gamesTxt=n=>n===0?'ولا مباراة':n===1?'مباراة واحدة فقط':n===2?'مباراتين فقط':n+' مباريات فقط';
 function voteReason(type,key,voter,t,pr,pc,mem){
   if(!isOk(voter)||!t||!isOk(t))return 'حساب غير معتمد';
@@ -4202,7 +4204,7 @@ function voteReason(type,key,voter,t,pr,pc,mem){
   if(!playedIds(voter,pr).size)return 'ما سُجّل له أي مباراة بالفترة (0 مباريات)';
   const sh=sharedCount(voter,t,pr,pc);
   if(sh<minSharedFor(type,key))return `غير مؤهل للتصويت له: لعبوا مع بعض ${gamesTxt(sh)} (المطلوب ${minSharedFor(type,key)})`;
-  const mt=minTotalFor(type,key);if(mt){const tn=totalsP(t,pr).n;if(tn<mt)return `غير مؤهل للتصويت له: لعب ${gamesTxt(tn)} بالسنة (المطلوب ${mt})`}
+  const mt=minTotalFor(type,key);if(mt){const tn=totalsP(t,pr).n;if(tn<mt)return `غير مؤهل للتصويت له: لعب ${gamesTxt(tn)} ${type==='month'?'بالشهر':'بالسنة'} (المطلوب ${mt})`}
   return '';
 }
 function awardRows(type,key){
@@ -4214,10 +4216,13 @@ function awardRows(type,key){
     if(t&&!voteReason(type,key,voter,t,pr,pc,mem)){votes[t]=(votes[t]||0)+1;nv++}
   }
   const vOk=nv>=VOTE.minVoters;if(!vOk)for(const k of Object.keys(votes))votes[k]=0;
-  const rows=(mem?[...mem]:regList()).map(uid=>{const t=totalsP(uid,pr);return {uid,...t,st:statScore(t,isGK((S.players[uid]||{}).pos)),v:votes[uid]||0}}).filter(r=>r.n>0);
+  const mtM=type==='month'?minTotalFor(type,key):0;
+  const rows=(mem?[...mem]:regList()).map(uid=>{const t=totalsP(uid,pr);return {uid,...t,st:statScore(t,isGK((S.players[uid]||{}).pos)),v:votes[uid]||0}}).filter(r=>r.n>0&&r.n>=mtM);
   const maxS=Math.max(0,...rows.map(r=>r.st));
   rows.forEach(r=>{r.fin=100*((1-VOTE.w)*(maxS?r.st/maxS:0)+VOTE.w*(vOk&&nv?r.v/nv:0))}); /* الأصوات كنسبة من إجمالي المصوتين المقبولين */
-  rows.sort((x,y)=>y.fin-x.fin||y.st-x.st||y.g-x.g||y.a-x.a);rows.nv=nv;rows.vOk=vOk;return rows;
+  if(type==='month'){rows.forEach(r=>{r.fin=vOk?r.v:r.st});rows.sort((x,y)=>(vOk?y.v-x.v:0)||y.st-x.st||y.g-x.g||y.a-x.a)} /* لاعب الشهر: الأكثر أصواتًا، والتعادل بالأداء */
+  else rows.sort((x,y)=>y.fin-x.fin||y.st-x.st||y.g-x.g||y.a-x.a);
+  rows.nv=nv;rows.vOk=vOk;return rows;
   });
 }
 /* كشف الأصوات للأدمن: منو صوّت لمنو، ومقبول أو لا */
@@ -4251,6 +4256,7 @@ function voteAuditHtml(type,key){
       ${okN<VOTE.minVoters?`<div class="hint">⚠️ الحد الأدنى للأصوات ${VOTE.minVoters} حتى تُعتمد الجائزة</div>`:''}
       ${rkHtml}
       ${(()=>{const R=awardRows(type,key);if(!R.length)return '';const W=auditWindows().find(w=>w.type===type&&w.key===key);const open=W&&W.closeMs>Date.now();const p0=Math.round((1-VOTE.w)*100),p1=Math.round(VOTE.w*100);const mxS=Math.max(0,...R.map(r=>r.st));
+        if(type==='month')return `<h4 class="vh4">🧮 الترتيب النهائي (الأكثر أصواتًا، والتعادل بالأداء)</h4>${open?'<div class="hint">التصويت لسه مفتوح، فالأرقام تتغير لين الإقفال.</div>':''}${R.vOk?'':`<div class="hint">⚠️ الأصوات المحسوبة ${R.nv} فقط، والحد الأدنى ${VOTE.minVoters}: ما انحسب التصويت، والترتيب من الأداء بس.</div>`}<div class="vcalc">${R.slice(0,10).map((r,i)=>`<div class="vcr2 ${i===0?'f1':''}"><span class="vn">${i+1}</span>${avatar(r.uid)}<div class="vm"><div class="vnm">${esc(nameOf(r.uid))}</div><small>${r.v} من ${R.nv} صوت · أداء ${r.st.toFixed(1)} · ${r.n} مباراة</small></div><b class="vfin">${R.vOk?r.v:r.st.toFixed(1)}</b></div>`).join('')}</div>`;
         return `<h4 class="vh4">🧮 الحسبة النهائية (${p0}% أداء + ${p1}% أصوات)</h4>${open?'<div class="hint">التصويت لسه مفتوح، فالأرقام تتغير لين الإقفال.</div>':''}${R.vOk?'':`<div class="hint">⚠️ الأصوات المحسوبة ${R.nv} فقط، والحد الأدنى ${VOTE.minVoters}: ما انحسب التصويت، والنتيجة من الأداء بس.</div>`}<div class="vcalc">${R.slice(0,10).map((r,i)=>{const ps=mxS?r.st/mxS*p0:0,pv=R.vOk&&R.nv?r.v/R.nv*p1:0;return `<div class="vcr2 ${i===0?'f1':''}"><span class="vn">${i+1}</span>${avatar(r.uid)}<div class="vm"><div class="vnm">${esc(nameOf(r.uid))}</div><small>أداء ${ps.toFixed(1)} من ${p0} · أصوات ${pv.toFixed(1)} من ${p1} (${r.v} من ${R.nv} صوت)</small></div><b class="vfin">${r.fin.toFixed(1)}</b></div>`}).join('')}</div>`})()}
       <h4 class="vh4">🗳 من صوّت لمن (${rows.length})</h4>
       ${rows.length?rows.map(r=>`<div class="vrow ${r.why?'bad':'good'}"><div class="vav">${avatar(r.voter)}</div><div class="vtxt"><div class="vv">${esc(nameOf(r.voter))}</div><div class="vt">← <b>${esc(nameOf(r.t))}</b></div></div><span class="vst">${r.why?'غير محسوب':'محسوب ✅'}</span>${r.why?`<div class="vwhy">${esc(r.why)}</div>`:''}</div>`).join(''):'<div class="empty">ما صوّت أحد للحين</div>'}
@@ -4336,7 +4342,7 @@ function renderAward(){
   const {type,key}=awCtx;const rows=awardRows(type,key);
   if(!awCtx.pick&&rows[0])awCtx.pick=rows[0].uid;
   $('#awBody').innerHTML=`<h3>🏆 ${type==='month'?'لاعب الشهر':'لاعب السنة'}</h3><div class="sub">${esc(periodName(type,key))} · اختر الفائز ثم اعتمد</div>
-    <div class="hint">النتيجة = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. الأصوات ظاهرة لك أنت بس.</div>
+    <div class="hint">${type==='month'?'الفائز: الأكثر أصواتًا، وعند التعادل الأعلى أداءً. الرقم بالقائمة = عدد الأصوات. الأصوات ظاهرة لك أنت بس.':`النتيجة = ${Math.round((1-VOTE.w)*100)}% إحصائيات + ${Math.round(VOTE.w*100)}% تصويت. الأصوات ظاهرة لك أنت بس.`}</div>
     ${rows.vOk?'':`<div class="msg ban">⚠️ الأصوات الصحيحة ${rows.nv||0} فقط، والحد الأدنى ${VOTE.minVoters}. ما ينحسب التصويت والنتيجة من الإحصائيات بس.</div>`}
     ${rows.length?rows.map((r,i)=>`<div class="lb ${r.uid===awCtx.pick?'pick':''}" data-pick="${esc(r.uid)}"><span class="rk">${i+1}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · ${r.g} أهداف · ${r.a} أسيست · نقاط ${+r.st.toFixed(1)} · ${r.v} أصوات</small></div><span class="val">${+r.fin.toFixed(1)}</span></div>`).join(''):'<div class="empty">ما فيه مرشحين</div>'}
     <div class="row"><button data-ok="1" ${awCtx.pick?'':'disabled'}>اعتماد الفائز</button><button class="ghost" data-skip="1">تخطي هذي الفترة</button></div>`;
@@ -4381,10 +4387,10 @@ function renderVote(){
   ensureNames(cands.concat(low).map(c=>c.uid));
   $('#voBody').innerHTML=`<h3>🗳 ${w.type==='month'?'لاعب الشهر':'لاعب السنة'}</h3>
     <div class="sub">${esc(w.label)} · يقفل ${esc(w.closes)}</div>
-    <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.${isM?` تصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر هذا الشهر.`:` لاعب السنة خاص بقروبك${manyGroups()&&w.gid?' «'+esc(gNameOf(w.gid))+'»':''}، وتصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر.`}</div>
+    <div class="hint">اختر لاعب واحد (مو نفسك). تقدر تغيّر صوتك أو تلغيه قبل الإقفال. الأصوات سرّية، يشوفها الأدمن بس.${isM?` تصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر هذا الشهر${minTot?`، واللي لعبوا ${minTot} مباريات أو أكثر (نصف مباريات الشهر)`:''}. الأكثر أصواتًا يفوز.`:` لاعب السنة خاص بقروبك${manyGroups()&&w.gid?' «'+esc(gNameOf(w.gid))+'»':''}، وتصوّت فقط للاعبين اللي لعبت معهم ${minSh} مباريات أو أكثر.`}</div>
     ${cur&&!cands.some(c=>c.uid===cur)?`<div class="hint" style="color:#b3261e;font-weight:700">⚠️ صوتك السابق لـ«${esc(nameOf(cur))}» غير محسوب لأنه ما حقق شرط ${minSh} مباريات معك. اختر لاعب من القائمة تحت وصوتك الجديد يحل مكانه.</div>`:''}
     ${cands.length?cands.map(r=>`<div class="lb ${r.uid===cur?'pick':''}" data-cand="${esc(r.uid)}"><span class="rk">${r.uid===cur?'✅':''}</span>${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>${r.n} مباراة · لعبتم مع بعض ${r.sh} · ${r.g} أهداف · ${r.a} أسيست</small></div></div>`).join(''):`<div class="empty">${iPlayed?'ما فيه لاعب لعبت معه '+minSh+' مباريات أو أكثر '+(isM?'هذا الشهر':'هالسنة في قروبك'):(isM?'ما لعبت أي مباراة هذا الشهر، فما تقدر تصوّت':'ما لعبت أي مباراة هالسنة في هذا القروب، فما تقدر تصوّت')}</div>`}
-    ${low.length?`<details class="vlow"><summary>غير مرشحين للتصويت (${low.length})</summary>${low.map(r=>`<div class="lb dim">${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>غير مرشح للتصويت: ${[r.sh<minSh?'لعبتم مع بعض '+gamesTxt(r.sh)+' (المطلوب '+minSh+')':'',r.n<minTot?'لعب '+gamesTxt(r.n)+' بالسنة (المطلوب '+minTot+')':''].filter(Boolean).join(' · ')} · لعب ${r.n} ${r.n===1?'مباراة':'مباريات'} بالقروب</small></div></div>`).join('')}</details>`:''}`;
+    ${low.length?`<details class="vlow"><summary>غير مرشحين للتصويت (${low.length})</summary>${low.map(r=>`<div class="lb dim">${avatar(r.uid)}<div class="nm">${esc(nameOf(r.uid))}<small>غير مرشح للتصويت: ${[r.sh<minSh?'لعبتم مع بعض '+gamesTxt(r.sh)+' (المطلوب '+minSh+')':'',r.n<minTot?'لعب '+gamesTxt(r.n)+(isM?' بالشهر':' بالسنة')+' (المطلوب '+minTot+')':''].filter(Boolean).join(' · ')} · لعب ${r.n} ${r.n===1?'مباراة':'مباريات'} بالقروب</small></div></div>`).join('')}</details>`:''}`;
 }
 $('#voBody').addEventListener('click',e=>{
   const c=e.target.closest('[data-cand]');if(!c||!voCtx||myStatus()!=='ok'&&!isAdmin())return;
@@ -4600,7 +4606,7 @@ function renderAwardsPage(){
   const can=myStatus()==='ok'||isAdmin();
   const wins=openWindows();
   h+='<h2>🗳 التصويت</h2>';
-  h+=`<details class="ptsx"><summary>كيف تنحسب جائزة لاعب الشهر ولاعب السنة؟</summary><ul class="ptl aw1"><li><b>النتيجة من 100</b> = ${Math.round((1-VOTE.w)*100)} للأداء + ${Math.round(VOTE.w*100)} للتصويت. الأعلى يفوز، والمنظم يعتمد الفائز.</li><li><b>الأداء (من ${Math.round((1-VOTE.w)*100)}):</b> نقاط الإحصائيات خلال الفترة. صاحب أعلى نقاط ياخذ ${Math.round((1-VOTE.w)*100)} كاملة، والباقي ياخذ بنسبة نقاطه إلى نقاط الأول.</li><li><b>التصويت (من ${Math.round(VOTE.w*100)}):</b> درجتك = أصواتك ÷ عدد المصوتين × ${Math.round(VOTE.w*100)}. مثال: صوّت 16 وأخذت 4، يعني 25% من ${Math.round(VOTE.w*100)} = ${(VOTE.w*25).toFixed(1)} نقطة.</li><li>لازم ${VOTE.minVoters} أصوات مقبولة على الأقل، وإلا تُحسب الجائزة من الأداء فقط.</li><li><b>لاعب الشهر:</b> يفتح التصويت آخر ${VOTE.monthDays} أيام من الشهر، وتصوّت للاعب لعبت معه ${VOTE.minShared} مباريات أو أكثر.</li><li><b>لاعب السنة:</b> يفتح التصويت آخر ${VOTE.yearDays} أيام من ديسمبر، من أعضاء قروبك، للاعب لعبت معه ${VOTE.minSharedYear} مباريات أو أكثر.</li><li class="w">الترتيب المؤقت أدناه من الأداء بس، والأصوات تنضاف عند الاعتماد.</li></ul></details>`;
+  h+=`<details class="ptsx"><summary>كيف تنحسب جائزة لاعب الشهر ولاعب السنة؟</summary><ul class="ptl aw1"><li><b>👑 لاعب الشهر:</b> الفائز هو الأكثر أصواتًا. وعند التعادل يفوز الأعلى بنقاط الأداء.</li><li>يفتح التصويت آخر ${VOTE.monthDays} أيام من الشهر. تصوّت للاعب لعبت معه ${VOTE.minShared} مباريات أو أكثر، وبشرط أن المرشح لعب نصف مباريات الشهر على الأقل.</li><li>لازم ${VOTE.minVoters} أصوات مقبولة على الأقل، وإلا تُحسب الجائزة من الأداء فقط.</li><li><b>👑 لاعب السنة:</b> النتيجة من 100 = ${Math.round((1-VOTE.w)*100)} للأداء + ${Math.round(VOTE.w*100)} للتصويت.</li><li><b>الأداء (من ${Math.round((1-VOTE.w)*100)}):</b> نقاط الإحصائيات خلال السنة. صاحب أعلى نقاط ياخذ ${Math.round((1-VOTE.w)*100)} كاملة، والباقي ياخذ بنسبة نقاطه إلى نقاط الأول.</li><li><b>التصويت (من ${Math.round(VOTE.w*100)}):</b> درجتك = أصواتك ÷ عدد المصوتين × ${Math.round(VOTE.w*100)}. مثال: صوّت 16 وأخذت 4، يعني 25% من ${Math.round(VOTE.w*100)} = ${(VOTE.w*25).toFixed(1)} نقطة.</li><li>يفتح تصويت السنة آخر ${VOTE.yearDays} أيام من ديسمبر، من أعضاء قروبك، للاعب لعبت معه ${VOTE.minSharedYear} مباريات أو أكثر.</li><li>المنظم يعتمد الفائز في الجائزتين.</li><li class="w">الترتيب المؤقت أدناه من الأداء بس، والأصوات تنضاف عند الاعتماد.</li></ul></details>`;
   h+=wins.length?wins.map(w=>{const v=myVote(w);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><span>${w.type==='month'?'لاعب الشهر':'لاعب السنة'} · ${esc(w.label)}<br><small style="color:var(--mute)">يقفل ${esc(w.closes)}${v?' · صوتك: '+esc(nameOf(v)):''}</small></span>${can?`<button data-vo="${w.type}|${w.key}">${v?'غيّر صوتك':'صوّت'}</button>`:''}</div>`}).join(''):`<div class="card empty">التصويت مسكّر. يفتح آخر ${VOTE.monthDays} أيام من كل شهر (لاعب الشهر)، وآخر ${VOTE.yearDays} أيام من ديسمبر (لاعب السنة).</div>`;
   if(lockedForMe()){const L=lockOn();h+=`<div class="card empty">🔒 ترتيب لاعب الشهر ولاعب السنة مقفل إلى ${kwDT(L.until).split(' · ')[0]}</div>`}else{
   h+=block('👑 لاعب الشهر',MONTHS[+ck.slice(5)-1]+' '+cy,prov('month',ck));

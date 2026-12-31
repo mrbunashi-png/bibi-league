@@ -511,6 +511,7 @@ export default async (req: Request) => {
       await mutate('rsvps', (cur) => { const d = { ...(cur[tu] || {}) }; const mm = { ...(d.m || {}) }; if (add) mm[mid] = { s: 'in', g: 0, ts: Date.now(), by: uid }; else delete mm[mid]; d.m = mm; return { ...cur, [tu]: d }; });
       const pr: any = (await readColl('profiles'))[tu] || {};
       await auditLog(uid, 'rsvps', add ? 'rosteradd' : 'rosterdel', mid, gidOf, pr.name || '');
+      try { await checkFull(); } catch {} try { await syncTeams(); } catch {} /* حذف/إضافة المنظم: يصعّد الاحتياط ويحدّث التشكيلة */
       try { await notifyUsers({ uids: [tu], key: 'ros_' + mid + '_' + tu + '_' + Date.now(), kind: 'welcome', h: add ? '✅ تمت إضافتك للمباراة' : 'ℹ️ تم حذفك من المباراة', t: add ? 'أضافك المشرف لقائمة المسجلين.' : 'شالك المشرف من قائمة المسجلين.' }); } catch {}
       await bump(); return json({ ok: true });
     }
